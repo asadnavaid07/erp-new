@@ -1,0 +1,1834 @@
+[
+  {
+    "key": "assets",
+    "title": "Assets",
+    "items": [
+      {
+        "label": "Asset",
+        "target": "Asset",
+        "kind": "DocType"
+      },
+      {
+        "label": "Depreciation Schedule",
+        "target": "Asset Depreciation Schedule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Capitalization",
+        "target": "Asset Capitalization",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Movement",
+        "target": "Asset Movement",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Maintenance Team",
+        "target": "Asset Maintenance Team",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Maintenance",
+        "target": "Asset Maintenance",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Maintenance Log",
+        "target": "Asset Maintenance Log",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Value Adjustment",
+        "target": "Asset Value Adjustment",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Repair",
+        "target": "Asset Repair",
+        "kind": "DocType"
+      },
+      {
+        "label": "Fixed Asset Register",
+        "target": "Fixed Asset Register",
+        "kind": "Report"
+      },
+      {
+        "label": "Asset Depreciation Ledger",
+        "target": "Asset Depreciation Ledger",
+        "kind": "Report"
+      },
+      {
+        "label": "Asset Depreciations and Balances",
+        "target": "Asset Depreciations and Balances",
+        "kind": "Report"
+      },
+      {
+        "label": "Asset Maintenance",
+        "target": "Asset Maintenance",
+        "kind": "Report"
+      },
+      {
+        "label": "Asset Activity",
+        "target": "Asset Activity",
+        "kind": "Report"
+      },
+      {
+        "label": "Item",
+        "target": "Item",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Category",
+        "target": "Asset Category",
+        "kind": "DocType"
+      },
+      {
+        "label": "Location",
+        "target": "Location",
+        "kind": "DocType"
+      },
+      {
+        "label": "Settings",
+        "target": "Accounts Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "buying",
+    "title": "Buying",
+    "items": [
+      {
+        "label": "Material Request",
+        "target": "Material Request",
+        "kind": "DocType"
+      },
+      {
+        "label": "Request for Quotation",
+        "target": "Request for Quotation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier Quotation",
+        "target": "Supplier Quotation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Order",
+        "target": "Purchase Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Invoice",
+        "target": "Purchase Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier",
+        "target": "Supplier",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier Group",
+        "target": "Supplier Group",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item",
+        "target": "Item",
+        "kind": "DocType"
+      },
+      {
+        "label": "Price List",
+        "target": "Price List",
+        "kind": "DocType"
+      },
+      {
+        "label": "Address",
+        "target": "Address",
+        "kind": "DocType"
+      },
+      {
+        "label": "Contacts",
+        "target": "Contact",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier Scorecard",
+        "target": "Supplier Scorecard",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier Scorecard Criteria",
+        "target": "Supplier Scorecard Criteria",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier Scorecard Variable",
+        "target": "Supplier Scorecard Variable",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier Scorecard Standing",
+        "target": "Supplier Scorecard Standing",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Analytics",
+        "target": "Purchase Analytics",
+        "kind": "Report"
+      },
+      {
+        "label": "Purchase Order Analysis",
+        "target": "Purchase Order Analysis",
+        "kind": "Report"
+      },
+      {
+        "label": "Requested Items to Order and Receive",
+        "target": "Requested Items to Order and Receive",
+        "kind": "Report"
+      },
+      {
+        "label": "Items To Be Requested",
+        "target": "Items To Be Requested",
+        "kind": "Report"
+      },
+      {
+        "label": "Item-wise Purchase History",
+        "target": "Item-wise Purchase History",
+        "kind": "Report"
+      },
+      {
+        "label": "Purchase Receipt Trends ",
+        "target": "Purchase Receipt Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Purchase Invoice Trends",
+        "target": "Purchase Invoice Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Purchase Order Trends",
+        "target": "Purchase Order Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Procurement Tracker",
+        "target": "Procurement Tracker",
+        "kind": "Report"
+      },
+      {
+        "label": "Item Wise Consumption",
+        "target": "Item Wise Consumption",
+        "kind": "Report"
+      },
+      {
+        "label": "Supplier Quotation Comparison",
+        "target": "Supplier Quotation Comparison",
+        "kind": "Report"
+      },
+      {
+        "label": "Supplier Addresses And Contacts",
+        "target": "Address And Contacts",
+        "kind": "Report"
+      },
+      {
+        "label": "Settings",
+        "target": "Buying Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "crm",
+    "title": "CRM",
+    "items": [
+      {
+        "label": "Lead",
+        "target": "Lead",
+        "kind": "DocType"
+      },
+      {
+        "label": "Opportunity",
+        "target": "Opportunity",
+        "kind": "DocType"
+      },
+      {
+        "label": "Customer",
+        "target": "Customer",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Analytics",
+        "target": "Sales Analytics",
+        "kind": "Report"
+      },
+      {
+        "label": "Lead Details",
+        "target": "Lead Details",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Pipeline Analytics",
+        "target": "Sales Pipeline Analytics",
+        "kind": "Report"
+      },
+      {
+        "label": "Opportunity Summary by Sales Stage",
+        "target": "Opportunity Summary by Sales Stage",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Funnel",
+        "target": "sales-funnel",
+        "kind": "Page"
+      },
+      {
+        "label": "Prospects Engaged But Not Converted",
+        "target": "Prospects Engaged But Not Converted",
+        "kind": "Report"
+      },
+      {
+        "label": "First Response Time for Opportunity",
+        "target": "First Response Time for Opportunity",
+        "kind": "Report"
+      },
+      {
+        "label": "Campaign Efficiency",
+        "target": "Campaign Efficiency",
+        "kind": "Report"
+      },
+      {
+        "label": "Lead Owner Efficiency",
+        "target": "Lead Owner Efficiency",
+        "kind": "Report"
+      },
+      {
+        "label": "Maintenance Schedule",
+        "target": "Maintenance Schedule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Maintenance Visit",
+        "target": "Maintenance Visit",
+        "kind": "DocType"
+      },
+      {
+        "label": "Warranty Claim",
+        "target": "Warranty Claim",
+        "kind": "DocType"
+      },
+      {
+        "label": "Lead",
+        "target": "Lead",
+        "kind": "DocType"
+      },
+      {
+        "label": "Opportunity",
+        "target": "Opportunity",
+        "kind": "DocType"
+      },
+      {
+        "label": "Customer",
+        "target": "Customer",
+        "kind": "DocType"
+      },
+      {
+        "label": "Contract",
+        "target": "Contract",
+        "kind": "DocType"
+      },
+      {
+        "label": "Appointment",
+        "target": "Appointment",
+        "kind": "DocType"
+      },
+      {
+        "label": "Communication",
+        "target": "Communication",
+        "kind": "DocType"
+      },
+      {
+        "label": "Campaign",
+        "target": "Campaign",
+        "kind": "DocType"
+      },
+      {
+        "label": "Email Campaign",
+        "target": "Email Campaign",
+        "kind": "DocType"
+      },
+      {
+        "label": "SMS Center",
+        "target": "SMS Center",
+        "kind": "DocType"
+      },
+      {
+        "label": "SMS Log",
+        "target": "SMS Log",
+        "kind": "DocType"
+      },
+      {
+        "label": "Email Group",
+        "target": "Email Group",
+        "kind": "DocType"
+      },
+      {
+        "label": "Territory",
+        "target": "Territory",
+        "kind": "DocType"
+      },
+      {
+        "label": "Customer Group",
+        "target": "Customer Group",
+        "kind": "DocType"
+      },
+      {
+        "label": "Contact",
+        "target": "Contact",
+        "kind": "DocType"
+      },
+      {
+        "label": "Prospect",
+        "target": "Prospect",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Person",
+        "target": "Sales Person",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Stage",
+        "target": "Sales Stage",
+        "kind": "DocType"
+      },
+      {
+        "label": "Lead Source",
+        "target": "UTM Source",
+        "kind": "DocType"
+      },
+      {
+        "label": "CRM Settings",
+        "target": "CRM Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "SMS Settings",
+        "target": "SMS Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "erpnext_settings",
+    "title": "ERPNext Settings",
+    "items": [
+      {
+        "label": "Global Defaults",
+        "target": "Global Defaults",
+        "kind": "DocType"
+      },
+      {
+        "label": "System Settings",
+        "target": "System Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Accounts Settings",
+        "target": "Accounts Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "POS Settings",
+        "target": "POS Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Selling Settings",
+        "target": "Selling Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Buying Settings",
+        "target": "Buying Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Settings",
+        "target": "Stock Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Manufacturing Settings",
+        "target": "Manufacturing Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Projects Settings",
+        "target": "Projects Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "CRM Settings",
+        "target": "CRM Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Support Settings",
+        "target": "Support Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Subscription Settings",
+        "target": "Subscription Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item Variant Settings",
+        "target": "Item Variant Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Delivery Settings",
+        "target": "Delivery Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Currency Exchange Settings",
+        "target": "Currency Exchange Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Appointment Booking Settings",
+        "target": "Appointment Booking Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Reposting Settings",
+        "target": "Stock Reposting Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "financial_reports",
+    "title": "Accounts",
+    "items": [
+      {
+        "label": "Chart of Accounts",
+        "target": "Account",
+        "kind": "DocType"
+      },
+      {
+        "label": "Balance Sheet",
+        "target": "Balance Sheet",
+        "kind": "Report"
+      },
+      {
+        "label": "Profit and Loss",
+        "target": "Profit and Loss Statement",
+        "kind": "Report"
+      },
+      {
+        "label": "Cash Flow",
+        "target": "Cash Flow",
+        "kind": "Report"
+      },
+      {
+        "label": "Trial Balance",
+        "target": "Trial Balance",
+        "kind": "Report"
+      },
+      {
+        "label": "Consolidated Report",
+        "target": "Consolidated Financial Statement",
+        "kind": "Report"
+      },
+      {
+        "label": "Custom Financial Statement",
+        "target": "Custom Financial Statement",
+        "kind": "Report"
+      },
+      {
+        "label": "Financial Report Template",
+        "target": "Financial Report Template",
+        "kind": "DocType"
+      },
+      {
+        "label": "General Ledger",
+        "target": "General Ledger",
+        "kind": "Report"
+      },
+      {
+        "label": "Customer Ledger",
+        "target": "Customer Ledger Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Supplier Ledger",
+        "target": "Supplier Ledger Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Accounts Receivable",
+        "target": "Accounts Receivable",
+        "kind": "Report"
+      },
+      {
+        "label": "Accounts Payable",
+        "target": "Accounts Payable",
+        "kind": "Report"
+      },
+      {
+        "label": "AR Summary",
+        "target": "Accounts Receivable Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "AP Summary",
+        "target": "Accounts Payable Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Register",
+        "target": "Sales Register",
+        "kind": "Report"
+      },
+      {
+        "label": "Purchase Register",
+        "target": "Purchase Register",
+        "kind": "Report"
+      },
+      {
+        "label": "Item-wise sales Register",
+        "target": "Item-wise Sales Register",
+        "kind": "Report"
+      },
+      {
+        "label": "Item-wise Purchase Register",
+        "target": "Item-wise Purchase Register",
+        "kind": "Report"
+      },
+      {
+        "label": "Gross Profit",
+        "target": "Gross Profit",
+        "kind": "Report"
+      },
+      {
+        "label": "Profitability Analysis",
+        "target": "Profitability Analysis",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Invoice Trends",
+        "target": "Sales Invoice Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Purchase Invoice Trends",
+        "target": "Purchase Invoice Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Trial Balance for Party",
+        "target": "Trial Balance for Party",
+        "kind": "Report"
+      },
+      {
+        "label": "Payment Period Based On Invoice Date",
+        "target": "Payment Period Based On Invoice Date",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Partners Commission",
+        "target": "Sales Partners Commission",
+        "kind": "Report"
+      },
+      {
+        "label": "Customer Credit Balance",
+        "target": "Customer Credit Balance",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Payment Summary",
+        "target": "Sales Payment Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Address And Contacts",
+        "target": "Address And Contacts",
+        "kind": "Report"
+      },
+      {
+        "label": "UAE VAT 201",
+        "target": "UAE VAT 201",
+        "kind": "Report"
+      }
+    ]
+  },
+  {
+    "key": "home",
+    "title": "Core Records",
+    "items": [
+      {
+        "label": "Item",
+        "target": "Item",
+        "kind": "DocType"
+      },
+      {
+        "label": "Customer",
+        "target": "Customer",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier",
+        "target": "Supplier",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Invoice",
+        "target": "Sales Invoice",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "invoicing",
+    "title": "Invoicing",
+    "items": [
+      {
+        "label": "Chart of Accounts",
+        "target": "Account",
+        "kind": "DocType"
+      },
+      {
+        "label": "Customer",
+        "target": "Customer",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Invoice",
+        "target": "Sales Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "Credit Note",
+        "target": "Sales Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "Accounts Receivable",
+        "target": "Accounts Receivable",
+        "kind": "Report"
+      },
+      {
+        "label": "Supplier",
+        "target": "Supplier",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Invoice",
+        "target": "Purchase Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "Debit Note",
+        "target": "Purchase Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "Accounts Payable",
+        "target": "Accounts Payable",
+        "kind": "Report"
+      },
+      {
+        "label": "Payment Entry",
+        "target": "Payment Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Journal Entry",
+        "target": "Journal Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Request",
+        "target": "Payment Request",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Order",
+        "target": "Payment Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Reconciliation",
+        "target": "Payment Reconciliation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Unreconcile Payment",
+        "target": "Unreconcile Payment",
+        "kind": "DocType"
+      },
+      {
+        "label": "Process Payment Reconciliation",
+        "target": "Process Payment Reconciliation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Repost Accounting Ledger",
+        "target": "Repost Accounting Ledger",
+        "kind": "DocType"
+      },
+      {
+        "label": "Repost Payment Ledger",
+        "target": "Repost Payment Ledger",
+        "kind": "DocType"
+      },
+      {
+        "label": "General Ledger",
+        "target": "General Ledger",
+        "kind": "Report"
+      },
+      {
+        "label": "Trial Balance",
+        "target": "Trial Balance",
+        "kind": "Report"
+      },
+      {
+        "label": "Financial Reports",
+        "target": "Financial Reports",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Settings",
+        "target": "Accounts Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "manufacturing",
+    "title": "Manufacturing",
+    "items": [
+      {
+        "label": "BOM",
+        "target": "BOM",
+        "kind": "DocType"
+      },
+      {
+        "label": "Work Order",
+        "target": "Work Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Job Card",
+        "target": "Job Card",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Entry",
+        "target": "Stock Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Shop Floor",
+        "target": "shop-floor",
+        "kind": "Page"
+      },
+      {
+        "label": "Item Lead Time",
+        "target": "Item Lead Time",
+        "kind": "DocType"
+      },
+      {
+        "label": "Production Plan",
+        "target": "Production Plan",
+        "kind": "DocType"
+      },
+      {
+        "label": "Forecasting",
+        "target": "Exponential Smoothing Forecasting",
+        "kind": "Report"
+      },
+      {
+        "label": "Master Production Schedule",
+        "target": "Master Production Schedule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Forecast",
+        "target": "Sales Forecast",
+        "kind": "DocType"
+      },
+      {
+        "label": "Production Planning Report",
+        "target": "Production Planning Report",
+        "kind": "Report"
+      },
+      {
+        "label": "BOM Creator",
+        "target": "BOM Creator",
+        "kind": "DocType"
+      },
+      {
+        "label": "BOM Update Tool",
+        "target": "BOM Update Tool",
+        "kind": "DocType"
+      },
+      {
+        "label": "BOM Comparison Tool",
+        "target": "bom-comparison-tool",
+        "kind": "Page"
+      },
+      {
+        "label": "Downtime Entry",
+        "target": "Downtime Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Production Planning Report",
+        "target": "Production Planning Report",
+        "kind": "Report"
+      },
+      {
+        "label": "Work Order Summary",
+        "target": "Work Order Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Quality Inspection Summary",
+        "target": "Quality Inspection Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Downtime Analysis",
+        "target": "Downtime Analysis",
+        "kind": "Report"
+      },
+      {
+        "label": "Job Card Summary",
+        "target": "Job Card Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "BOM Search",
+        "target": "BOM Search",
+        "kind": "Report"
+      },
+      {
+        "label": "Production Analytics",
+        "target": "Production Analytics",
+        "kind": "Report"
+      },
+      {
+        "label": "BOM Operations Time",
+        "target": "BOM Operations Time",
+        "kind": "Report"
+      },
+      {
+        "label": "Work Order Consumed Materials",
+        "target": "Work Order Consumed Materials",
+        "kind": "Report"
+      },
+      {
+        "label": "Item",
+        "target": "Item",
+        "kind": "DocType"
+      },
+      {
+        "label": "Warehouse",
+        "target": "Warehouse",
+        "kind": "DocType"
+      },
+      {
+        "label": "Operation",
+        "target": "Operation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Workstation",
+        "target": "Workstation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Workstation Type",
+        "target": "Workstation Type",
+        "kind": "DocType"
+      },
+      {
+        "label": "Plant Floor",
+        "target": "Plant Floor",
+        "kind": "DocType"
+      },
+      {
+        "label": "Routing",
+        "target": "Routing",
+        "kind": "DocType"
+      },
+      {
+        "label": "Settings",
+        "target": "Manufacturing Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "payments",
+    "title": "Payments",
+    "items": [
+      {
+        "label": "Payment Entry",
+        "target": "Payment Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Journal Entry",
+        "target": "Journal Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Request",
+        "target": "Payment Request",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Order",
+        "target": "Payment Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Reconciliation",
+        "target": "Payment Reconciliation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Unreconcile Payment",
+        "target": "Unreconcile Payment",
+        "kind": "DocType"
+      },
+      {
+        "label": "Process Payment Reconciliation",
+        "target": "Process Payment Reconciliation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Repost Accounting Ledger",
+        "target": "Repost Accounting Ledger",
+        "kind": "DocType"
+      },
+      {
+        "label": "Repost Payment Ledger",
+        "target": "Repost Payment Ledger",
+        "kind": "DocType"
+      },
+      {
+        "label": "Accounts Receivable",
+        "target": "Accounts Receivable",
+        "kind": "Report"
+      },
+      {
+        "label": "Accounts Payable",
+        "target": "Accounts Payable",
+        "kind": "Report"
+      },
+      {
+        "label": "General Ledger",
+        "target": "General Ledger",
+        "kind": "Report"
+      },
+      {
+        "label": "Trial Balance",
+        "target": "Trial Balance",
+        "kind": "Report"
+      },
+      {
+        "label": "Financial Reports",
+        "target": "Financial Reports",
+        "kind": "Workspace"
+      }
+    ]
+  },
+  {
+    "key": "projects",
+    "title": "Projects",
+    "items": [
+      {
+        "label": "Project",
+        "target": "Project",
+        "kind": "DocType"
+      },
+      {
+        "label": "Task",
+        "target": "Task",
+        "kind": "DocType"
+      },
+      {
+        "label": "Timesheet",
+        "target": "Timesheet",
+        "kind": "DocType"
+      },
+      {
+        "label": "Activity Type",
+        "target": "Activity Type",
+        "kind": "DocType"
+      },
+      {
+        "label": "Activity Cost",
+        "target": "Activity Cost",
+        "kind": "DocType"
+      },
+      {
+        "label": "Project Template",
+        "target": "Project Template",
+        "kind": "DocType"
+      },
+      {
+        "label": "Project Type",
+        "target": "Project Type",
+        "kind": "DocType"
+      },
+      {
+        "label": "Project Update",
+        "target": "Project Update",
+        "kind": "DocType"
+      },
+      {
+        "label": "Project Summary",
+        "target": "Project Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Daily Timesheet Summary",
+        "target": "Daily Timesheet Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Timesheet Billing Summary",
+        "target": "Timesheet Billing Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Project wise Stock Tracking",
+        "target": "Project wise Stock Tracking",
+        "kind": "Report"
+      },
+      {
+        "label": "Delayed Tasks Summary",
+        "target": "Delayed Tasks Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Settings",
+        "target": "Projects Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "quality",
+    "title": "Quality",
+    "items": [
+      {
+        "label": "Quality Inspection",
+        "target": "Quality Inspection",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Goal",
+        "target": "Quality Goal",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Review",
+        "target": "Quality Review",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Action",
+        "target": "Quality Action",
+        "kind": "DocType"
+      },
+      {
+        "label": "Non Conformance",
+        "target": "Non Conformance",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Feedback",
+        "target": "Quality Feedback",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Meeting",
+        "target": "Quality Meeting",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Procedure",
+        "target": "Quality Procedure",
+        "kind": "DocType"
+      },
+      {
+        "label": "Feedback Template",
+        "target": "Quality Feedback Template",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Inspection Template",
+        "target": "Quality Inspection Template",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "selling",
+    "title": "Selling",
+    "items": [
+      {
+        "label": "Quotation",
+        "target": "Quotation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Order",
+        "target": "Sales Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Invoice",
+        "target": "Sales Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "POS",
+        "target": "point-of-sale",
+        "kind": "Page"
+      },
+      {
+        "label": "POS Profile",
+        "target": "POS Profile",
+        "kind": "DocType"
+      },
+      {
+        "label": "POS Invoice",
+        "target": "POS Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "POS Opening Entry",
+        "target": "POS Opening Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "POS Closing Entry",
+        "target": "POS Closing Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "POS Invoice Merge Log",
+        "target": "POS Invoice Merge Log",
+        "kind": "DocType"
+      },
+      {
+        "label": "POS Settings",
+        "target": "POS Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Loyalty Program",
+        "target": "Loyalty Program",
+        "kind": "DocType"
+      },
+      {
+        "label": "Loyalty Point Entry",
+        "target": "Loyalty Point Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item",
+        "target": "Item",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item Group",
+        "target": "Item Group",
+        "kind": "DocType"
+      },
+      {
+        "label": "Price List",
+        "target": "Price List",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item Price",
+        "target": "Item Price",
+        "kind": "DocType"
+      },
+      {
+        "label": "Pricing Rule",
+        "target": "Pricing Rule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Promotional Scheme",
+        "target": "Promotional Scheme",
+        "kind": "DocType"
+      },
+      {
+        "label": "Coupon Code",
+        "target": "Coupon Code",
+        "kind": "DocType"
+      },
+      {
+        "label": "Blanket Order",
+        "target": "Blanket Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Customer",
+        "target": "Customer",
+        "kind": "DocType"
+      },
+      {
+        "label": "Customer Group",
+        "target": "Customer Group",
+        "kind": "DocType"
+      },
+      {
+        "label": "Address",
+        "target": "Address",
+        "kind": "DocType"
+      },
+      {
+        "label": "Contact",
+        "target": "Contact",
+        "kind": "DocType"
+      },
+      {
+        "label": "Territory",
+        "target": "Territory",
+        "kind": "DocType"
+      },
+      {
+        "label": "Campaign",
+        "target": "Campaign",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Person",
+        "target": "Sales Person",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Partner",
+        "target": "Sales Partner",
+        "kind": "DocType"
+      },
+      {
+        "label": "Monthly Distribution",
+        "target": "Monthly Distribution",
+        "kind": "DocType"
+      },
+      {
+        "label": "Terms Template",
+        "target": "Terms and Conditions",
+        "kind": "DocType"
+      },
+      {
+        "label": "Tax Template",
+        "target": "Sales Taxes and Charges Template",
+        "kind": "DocType"
+      },
+      {
+        "label": "Product Bundle",
+        "target": "Product Bundle",
+        "kind": "DocType"
+      },
+      {
+        "label": "UTM Source",
+        "target": "UTM Source",
+        "kind": "DocType"
+      },
+      {
+        "label": "Shipping Rule",
+        "target": "Shipping Rule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Register",
+        "target": "Sales Register",
+        "kind": "Report"
+      },
+      {
+        "label": "Item-wise Sales Register",
+        "target": "Item-wise Sales Register",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Analytics",
+        "target": "Sales Analytics",
+        "kind": "Report"
+      },
+      {
+        "label": "Customer Addresses And Contacts",
+        "target": "Address And Contacts",
+        "kind": "Report"
+      },
+      {
+        "label": "Inactive Customers",
+        "target": "Inactive Customers",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Invoice Trends",
+        "target": "Sales Invoice Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Customer Credit Balance",
+        "target": "Customer Credit Balance",
+        "kind": "Report"
+      },
+      {
+        "label": "Customers Without Any Sales Transactions",
+        "target": "Customers Without Any Sales Transactions",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Partners Commission",
+        "target": "Sales Partners Commission",
+        "kind": "Report"
+      },
+      {
+        "label": "Available Stock for Packing Items",
+        "target": "Available Stock for Packing Items",
+        "kind": "Report"
+      },
+      {
+        "label": "Territory Target Variance Based On Item Group",
+        "target": "Territory Target Variance Based On Item Group",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Person Target Variance Based On Item Group",
+        "target": "Sales Person Target Variance Based On Item Group",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Partner Target Variance Based On Item Group",
+        "target": "Sales Partner Target Variance based on Item Group",
+        "kind": "Report"
+      },
+      {
+        "label": "Pending SO Items For Purchase Request",
+        "target": "Pending SO Items For Purchase Request",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Funnel",
+        "target": "sales-funnel",
+        "kind": "Page"
+      },
+      {
+        "label": "Sales Order Analysis",
+        "target": "Sales Order Analysis",
+        "kind": "Report"
+      },
+      {
+        "label": "Customer Acquisition and Loyalty",
+        "target": "Customer Acquisition and Loyalty",
+        "kind": "Report"
+      },
+      {
+        "label": "Quotation Trends",
+        "target": "Quotation Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Order Trends",
+        "target": "Sales Order Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Item-wise Sales History",
+        "target": "Item-wise Sales History",
+        "kind": "Report"
+      },
+      {
+        "label": "Sales Person-wise Transaction Summary",
+        "target": "Sales Person-wise Transaction Summary",
+        "kind": "Report"
+      },
+      {
+        "label": "Settings",
+        "target": "Selling Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "stock",
+    "title": "Stock",
+    "items": [
+      {
+        "label": "Stock Entry",
+        "target": "Stock Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Receipt",
+        "target": "Purchase Receipt",
+        "kind": "DocType"
+      },
+      {
+        "label": "Delivery Note",
+        "target": "Delivery Note",
+        "kind": "DocType"
+      },
+      {
+        "label": "Material Request",
+        "target": "Material Request",
+        "kind": "DocType"
+      },
+      {
+        "label": "Pick List",
+        "target": "Pick List",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Reconciliation",
+        "target": "Stock Reconciliation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Landed Cost Voucher",
+        "target": "Landed Cost Voucher",
+        "kind": "DocType"
+      },
+      {
+        "label": "Repost Item Valuation",
+        "target": "Repost Item Valuation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Packing Slip",
+        "target": "Packing Slip",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Inspection",
+        "target": "Quality Inspection",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item",
+        "target": "Item",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item Group",
+        "target": "Item Group",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item Attribute",
+        "target": "Item Attribute",
+        "kind": "DocType"
+      },
+      {
+        "label": "Brand",
+        "target": "Brand",
+        "kind": "DocType"
+      },
+      {
+        "label": "Warehouse",
+        "target": "Warehouse",
+        "kind": "DocType"
+      },
+      {
+        "label": "Unit of Measure (UOM)",
+        "target": "UOM",
+        "kind": "DocType"
+      },
+      {
+        "label": "UOM Conversion Factor",
+        "target": "UOM Conversion Factor",
+        "kind": "DocType"
+      },
+      {
+        "label": "Serial No",
+        "target": "Serial No",
+        "kind": "DocType"
+      },
+      {
+        "label": "Batch No",
+        "target": "Batch",
+        "kind": "DocType"
+      },
+      {
+        "label": "Serial and Batch Bundle",
+        "target": "Serial and Batch Bundle",
+        "kind": "DocType"
+      },
+      {
+        "label": "Inventory Dimension",
+        "target": "Inventory Dimension",
+        "kind": "DocType"
+      },
+      {
+        "label": "Shipping Rule",
+        "target": "Shipping Rule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item Alternative",
+        "target": "Item Alternative",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Inspection Template",
+        "target": "Quality Inspection Template",
+        "kind": "DocType"
+      },
+      {
+        "label": "Delivery Trip",
+        "target": "Delivery Trip",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Ledger",
+        "target": "Stock Ledger",
+        "kind": "Report"
+      },
+      {
+        "label": "Stock Balance",
+        "target": "Stock Balance",
+        "kind": "Report"
+      },
+      {
+        "label": "Quick Stock Balance",
+        "target": "Quick Stock Balance",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Projected Qty",
+        "target": "Stock Projected Qty",
+        "kind": "Report"
+      },
+      {
+        "label": "Stock Analytics",
+        "target": "Stock Analytics",
+        "kind": "Report"
+      },
+      {
+        "label": "Stock Ageing",
+        "target": "Stock Ageing",
+        "kind": "Report"
+      },
+      {
+        "label": "Purchase Receipt Trends",
+        "target": "Purchase Receipt Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Delivery Note Trends",
+        "target": "Delivery Note Trends",
+        "kind": "Report"
+      },
+      {
+        "label": "Item Price Stock",
+        "target": "Item Price Stock",
+        "kind": "Report"
+      },
+      {
+        "label": "Warehouse Wise Stock Balance",
+        "target": "Warehouse Wise Stock Balance",
+        "kind": "Report"
+      },
+      {
+        "label": "Item Shortage Report",
+        "target": "Item Shortage Report",
+        "kind": "Report"
+      },
+      {
+        "label": "Serial No and Batch Traceability",
+        "target": "Serial No and Batch Traceability",
+        "kind": "Report"
+      },
+      {
+        "label": "Serial No Status",
+        "target": "Serial No Status",
+        "kind": "Report"
+      },
+      {
+        "label": "Serial No Ledger",
+        "target": "Serial No Ledger",
+        "kind": "Report"
+      },
+      {
+        "label": "Serial No Warranty Expiry",
+        "target": "Serial No Warranty Expiry",
+        "kind": "Report"
+      },
+      {
+        "label": "Batch-Wise Balance History",
+        "target": "Batch-Wise Balance History",
+        "kind": "Report"
+      },
+      {
+        "label": "Batch Item Expiry Status",
+        "target": "Batch Item Expiry Status",
+        "kind": "Report"
+      },
+      {
+        "label": "Requested Items To Be Transferred",
+        "target": "Requested Items To Be Transferred",
+        "kind": "Report"
+      },
+      {
+        "label": "Itemwise Recommended Reorder Level",
+        "target": "Itemwise Recommended Reorder Level",
+        "kind": "Report"
+      },
+      {
+        "label": "Item Variant Details",
+        "target": "Item Variant Details",
+        "kind": "Report"
+      },
+      {
+        "label": "Stock Settings",
+        "target": "Stock Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Item Variant Settings",
+        "target": "Item Variant Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Reposting Settings",
+        "target": "Stock Reposting Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Delivery Settings",
+        "target": "Delivery Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "support",
+    "title": "Support",
+    "items": [
+      {
+        "label": "Issue",
+        "target": "Issue",
+        "kind": "DocType"
+      },
+      {
+        "label": "Maintenance Schedule",
+        "target": "Maintenance Schedule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Maintenance Visit",
+        "target": "Maintenance Visit",
+        "kind": "DocType"
+      },
+      {
+        "label": "Warranty Claim",
+        "target": "Warranty Claim",
+        "kind": "DocType"
+      },
+      {
+        "label": "Issue Type",
+        "target": "Issue Type",
+        "kind": "DocType"
+      },
+      {
+        "label": "Issue Priority",
+        "target": "Issue Priority",
+        "kind": "DocType"
+      },
+      {
+        "label": "Service Level Agreement",
+        "target": "Service Level Agreement",
+        "kind": "DocType"
+      },
+      {
+        "label": "First Response Time for Issues",
+        "target": "First Response Time for Issues",
+        "kind": "Report"
+      },
+      {
+        "label": "Settings",
+        "target": "Support Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "banking",
+    "title": "Banking",
+    "items": [
+      {
+        "label": "Bank Reconciliation",
+        "target": "Bank Reconciliation",
+        "kind": "Page"
+      },
+      {
+        "label": "Statement Importer",
+        "target": "Statement Importer",
+        "kind": "Page"
+      },
+      {
+        "label": "Import Log",
+        "target": "Bank Statement Import Log",
+        "kind": "DocType"
+      },
+      {
+        "label": "Bank Account",
+        "target": "Bank Account",
+        "kind": "DocType"
+      },
+      {
+        "label": "Bank Transaction",
+        "target": "Bank Transaction",
+        "kind": "DocType"
+      },
+      {
+        "label": "Settings",
+        "target": "Banking Settings",
+        "kind": "Page"
+      }
+    ]
+  },
+  {
+    "key": "arg_projects",
+    "title": "ARG Projects",
+    "items": [
+      {
+        "label": "Project",
+        "target": "Project",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "other_tools",
+    "title": "Other Tools",
+    "items": [
+      {
+        "label": "VoiceScribe",
+        "target": "VoiceScribe",
+        "kind": "Page"
+      }
+    ]
+  }
+]
