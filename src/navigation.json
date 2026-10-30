@@ -1828,6 +1828,11 @@
         "label": "VoiceScribe",
         "target": "VoiceScribe",
         "kind": "Page"
+      },
+      {
+        "label": "Project Management Tool",
+        "target": "Project Management Tool",
+        "kind": "Page"
       }
     ]
   }
