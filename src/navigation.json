@@ -1833,6 +1833,11 @@
         "label": "Project Management Tool",
         "target": "Project Management Tool",
         "kind": "Page"
+      },
+      {
+        "label": "FreightCore Shipping Platform",
+        "target": "FreightCore Shipping Platform",
+        "kind": "Page"
       }
     ]
   }
