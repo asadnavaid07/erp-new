@@ -1,6 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Mic, Check, ChevronDown, ClipboardCheck, Clock3, Download, Factory, FilePlus2, Filter, MoreHorizontal, Package, Plus, Search, SlidersHorizontal, Sparkles, Target, Trash2, TrendingUp, Truck, Users, Wallet, X } from 'lucide-react';
 import argMark from '../../assets/arg-mark-light.png';
+
+const ASSETS_API = 'http://localhost:8000/api/assets';
+
+type ApiAsset = {
+  id: number;
+  asset_code: string;
+  asset_name: string;
+  asset_category: string;
+  location: string;
+  available_for_use_date: string | null;
+  gross_purchase_amount: string | number;
+  status: string;
+  created_at: string;
+  updated_at: string;
+};
+
+function mapApiAsset(asset: ApiAsset): Record<string, unknown> {
+  return {
+    ...asset,
+    id: String(asset.id),
+    name: asset.asset_code,
+  };
+}
 
 export type FieldSchema = { fieldname:string; label?:string; fieldtype:string; options?:string|null; reqd?:number|null; read_only?:number|null; in_list_view?:number|null; in_standard_filter?:number|null; depends_on?:string|null; default?:string|null; description?:string|null; hidden?:number|null };
 export type ScreenSchema = { kind:'DocType'|'Report'; name:string; module?:string; fields?:FieldSchema[]; tabs?:string[]; ref_doctype?:string; roles?:string[]; report_type?:string; filters?:unknown[]; columns?:unknown[]; source?:string };
@@ -75,19 +98,1297 @@ export function ModuleDashboard({moduleKey,title,onNavigate,notify,theme}:{modul
 
 function FieldControl({field,value,onChange}:{field:FieldSchema;value:unknown;onChange:(v:unknown)=>void}){const type=field.fieldtype;const common={value:String(value??''),onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>)=>onChange(type==='Currency'||type==='Float'||type==='Int'||type==='Percent'?Number(e.target.value):e.target.value)};if(type==='Check')return <input type="checkbox" checked={Boolean(value)} onChange={e=>onChange(e.target.checked)} />;if(type==='Select'||type==='Link'||type==='Dynamic Link'){const options=type==='Select'?(field.options||'').split('\n').filter(Boolean):[];return <><input list={type==='Link'?'link-'+field.fieldname:undefined} {...common} placeholder={type==='Select'?'Choose…':`Select ${field.options||field.label}`} />{type==='Select'&&<datalist id={'link-'+field.fieldname}>{options.map(x=><option key={x} value={x}/>)}</datalist>}</>}if(['Text','Small Text','Text Editor','Code'].includes(type))return <textarea {...common} rows={type==='Text'?3:2}/>;if(type==='Date')return <input type="date" {...common}/>;if(type==='Time')return <input type="time" {...common}/>;if(['Currency','Float','Int','Percent'].includes(type))return <input type="number" step={type==='Int'?'1':'0.01'} {...common}/>;if(type==='Email')return <input type="email" {...common}/>;return <input type="text" {...common}/>}
 
-export function DomainWorkspace({moduleKey,moduleTitle,title,target,kind,schema,globalQuery,onNavigate,notify}:{moduleKey:string;moduleTitle:string;title:string;target:string;kind:string;schema?:ScreenSchema;globalQuery:string;onNavigate:(path:string)=>void;notify:(message:string)=>void}){const formFields=useMemo(()=>{const all=schema?.fields?.filter(f=>f.label&&!f.read_only&&!['Read Only','HTML','Table','Button','Attach Image','Attach'].includes(f.fieldtype))||fallbackFields(target);const required=all.filter(f=>f.reqd);return [...required,...all.filter(f=>!required.includes(f))].slice(0,12)},[schema,target]);const columns=useMemo(()=>viewFields(target,schema),[target,schema]);const [rows,setRows]=useState(()=>readRecords(target,schema,moduleKey));const [search,setSearch]=useState('');const [status,setStatus]=useState('All statuses');const [sort,setSort]=useState(false);const [page,setPage]=useState(1);const [selected,setSelected]=useState<string[]>([]);const [showForm,setShowForm]=useState(false);const [form,setForm]=useState<Record<string,unknown>>({});const [errors,setErrors]=useState<Record<string,string>>({});const [confirmDelete,setConfirmDelete]=useState(false);const statuses=['All statuses',...Array.from(new Set(rows.map(r=>String(r.status||'Active'))))];const filtered=useMemo(()=>rows.filter(r=>{const q=(search+' '+globalQuery).toLowerCase();const hay=columns.map(c=>String(r[c.fieldname]??'')).join(' ').toLowerCase();return (!q.trim()||hay.includes(q.trim()))&&(status==='All statuses'||String(r.status||'Active')===status)}).sort((a,b)=>sort?String(b[columns[0]?.fieldname]||'').localeCompare(String(a[columns[0]?.fieldname]||'')):0),[rows,search,globalQuery,status,sort,columns]);const pages=Math.max(1,Math.ceil(filtered.length/7));const visible=filtered.slice((page-1)*7,page*7);const pageBase='/'+(moduleKey==='financial_reports'?'accounts':moduleKey)+'/'+slug(title);function persist(next:Record<string,unknown>[]){setRows(next);writeRecords(target,next,moduleKey)}function openCreate(){setForm({...Object.fromEntries(formFields.map(f=>[f.fieldname,f.default==='Today'?'2026-10-28':f.default==='Now'?'10:00':f.fieldtype==='Check'?false:''])),...(moduleKey==='arg_projects'?{customer:'QARC'}:{})});setErrors({});setShowForm(true)}function createRow(){const next:Record<string,string>={};const validation:Record<string,string>={};for(const f of formFields){const val=form[f.fieldname];if(f.reqd&&!String(val??'').trim())validation[f.fieldname]=`${f.label||f.fieldname} is required`;else if(f.fieldtype==='Email'&&val&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val)))validation[f.fieldname]='Enter a valid email address';next[f.fieldname]=String(val??'')}if(Object.keys(validation).length){setErrors(validation);notify('Check the highlighted required fields');return}const code=`${prefixFor(target)}-2026-${String(419+rows.length).padStart(4,'0')}`;const created={...seedRecords(target,schema,1)[0],...form,...next,name:code,status:'Draft',...(moduleKey==='arg_projects'?{customer:'QARC'}:{})};persist([created,...rows]);setShowForm(false);setPage(1);notify(`${target} draft saved locally`)}function bulk(action:string){if(!selected.length)return;const next=rows.map(r=>selected.includes(String(r.name))?{...r,status:action}:r);persist(next);setSelected([]);notify(`${selected.length} ${target} records marked ${action.toLowerCase()}`)}function toggle(name:string){setSelected(s=>s.includes(name)?s.filter(x=>x!==name):[...s,name])}const badge=(target==='Report'?'Report':kind==='Page'?'Workflow':'DocType');
- return <div className="domainWorkspace"><div className="domainSummary card"><div className="domainGlyph">{kind==='Report'?<BarChart3 size={19}/>:kind==='Page'?<Activity size={19}/>:<Package size={19}/>}</div><div className="domainSummaryText"><span>{moduleTitle} <i>·</i> {badge} {schema?.module?`· ${schema.module}`:''}</span><h2>{title}</h2><p>{kind==='Report'?`${schema?.report_type||'Report'}${schema?.ref_doctype?` based on ${schema.ref_doctype}`:''} · mock data only`:kind==='Page'?`Interactive ${title.toLowerCase()} workflow · local preview`:schema?`${schema.name} · ${schema.fields?.length||0} fields from ERPNext schema`:`${title} records in the ${moduleTitle} workspace`}</p></div>{kind!=='Page'&&<div className="domainActions"><button className="button secondary" onClick={()=>saveCsv(target,filtered,columns,notify)}><Download size={15}/> Export</button><button className="button primary" onClick={openCreate}><Plus size={16}/> New {title}</button></div>}</div>
- {kind==='Report'?<ReportControls target={target} scope={moduleKey} schema={schema} rows={filtered} columns={columns} notify={notify}/>:kind==='Page'?<WorkflowWorkspace title={title} target={target} moduleKey={moduleKey} notify={notify}/>:null}
-  <div className="domainMetrics"><div className="card"><small>{kind==='Report'?'Rows in report':'Records in view'}</small><b>{filtered.length}</b><span>From local sample set</span></div><div className="card"><small>{status==='All statuses'?'Open / active':status}</small><b>{rows.filter(r=>String(r.status||'Active')!=='Paid'&&String(r.status||'Active')!=='Closed').length}</b><span>Current {moduleTitle.toLowerCase()} items</span></div><div className="card"><small>Value in view</small><b>{formatAmount(filtered.reduce((a,r)=>a+Number(r.amount||r.grand_total||r.opportunity_amount||r.paid_amount||r.standard_rate||0),0))}</b><span>{target} sample values</span></div><div className="card"><small>Source definition</small><b>{schema?.kind==='Report'?schema.ref_doctype||'Report filters':`${schema?.fields?.length||0} fields`}</b><span>Read from ERPNext metadata</span></div></div>
- {kind!=='Page'&&(<section className="card domainList"><div className="domainListHead"><div><h3>{kind==='Report'?`${title} results`:kind==='Page'?`${title} work queue`:`${title} list`}</h3><p>{schema?.kind==='Report'?`Filters and columns follow the ${schema.ref_doctype||'report'} definition.`:'Search and manage mock records; changes stay in this browser.'}</p></div><button className="iconButton" title="Refresh mock data" onClick={()=>{const next=readRecords(target,schema,moduleKey);setRows(next);notify(`${target} list refreshed`)}}><Activity size={16}/></button></div><div className="domainTools"><label className="tableSearch"><Search size={16}/><input placeholder={`Search ${title.toLowerCase()}…`} value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/></label><select value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}>{statuses.map(s=><option key={s}>{s}</option>)}</select><button className="button secondary" onClick={()=>setSort(!sort)}><Filter size={15}/>{sort?'Name A–Z':'Sort records'}</button>{selected.length>0&&<><button className="button secondary" onClick={()=>bulk('Reviewed')}><Check size={15}/> Mark reviewed ({selected.length})</button><button className="iconButton" onClick={()=>setConfirmDelete(true)} title="Delete selected"><Trash2 size={16}/></button></>}</div><div className="tableScroll"><table className="domainTable"><thead><tr><th><input type="checkbox" aria-label="Select page" checked={visible.length>0&&visible.every(r=>selected.includes(String(r.name)))} onChange={e=>setSelected(e.target.checked?Array.from(new Set([...selected,...visible.map(r=>String(r.name))])):selected.filter(x=>!visible.some(r=>String(r.name)===x)))}/></th>{columns.map(f=><th key={f.fieldname}>{f.label||f.fieldname}</th>)}<th>STATUS</th><th/></tr></thead><tbody>{visible.map((r,i)=><tr key={String(r.name||i)} onClick={()=>onNavigate(`${pageBase}/${encodeURIComponent(String(r.name))}`)}><td onClick={e=>e.stopPropagation()}><input type="checkbox" aria-label={`Select ${r.name}`} checked={selected.includes(String(r.name))} onChange={()=>toggle(String(r.name))}/></td>{columns.map((f,j)=><td key={f.fieldname}>{j===0?<button className="recordId" onClick={e=>{e.stopPropagation();onNavigate(`${pageBase}/${encodeURIComponent(String(r.name))}`)}}>{displayValue(r,f)}</button>:displayValue(r,f)}</td>)}<td><StatusBadge value={String(r.status||'Active')}/></td><td><button className="iconButton" onClick={e=>{e.stopPropagation();onNavigate(`${pageBase}/${encodeURIComponent(String(r.name))}`)}}><MoreHorizontal size={16}/></button></td></tr>)}</tbody></table>{visible.length===0&&<div className="noRows"><Search size={20}/><b>No {title.toLowerCase()} match your filters</b><span>Change the search or status filter to see more rows.</span></div>}</div><div className="domainPagination"><span>Showing {filtered.length?((page-1)*7+1):0}–{Math.min(page*7,filtered.length)} of {filtered.length}</span><div><button disabled={page===1} onClick={()=>setPage(page-1)}>‹</button><b>{page}</b><span>of {pages}</span><button disabled={page===pages} onClick={()=>setPage(page+1)}>›</button></div><button className="textButton" onClick={()=>notify(`Showing 7 rows per page`)}>7 / page <ChevronDown size={13}/></button></div></section>)}
- {showForm&&<div className="modalShade" onClick={()=>setShowForm(false)}><section className="modal domainForm" onClick={e=>e.stopPropagation()}><header><div><span className="modalIcon"><FilePlus2 size={19}/></span><div><h2>New {target}</h2><p>Fields follow the current ERPNext DocType schema. Saved to local mock data.</p></div></div><button className="iconButton" onClick={()=>setShowForm(false)}><X size={18}/></button></header><div className="schemaFields">{formFields.map((f,i)=><label className={'fieldLabel '+(f.fieldtype==='Check'?'checkField':'')} key={f.fieldname}>{f.label||f.fieldname}{f.reqd?<span> *</span>:null}{f.fieldtype==='Check'?<FieldControl field={f} value={form[f.fieldname]} onChange={v=>setForm({...form,[f.fieldname]:v})}/>:<FieldControl field={f} value={form[f.fieldname]} onChange={v=>setForm({...form,[f.fieldname]:v})}/>}{errors[f.fieldname]&&<small className="fieldError">{errors[f.fieldname]}</small>}{f.description&&i<2&&<small className="fieldHint">{f.description}</small>}</label>)}</div><div className="modalActions"><button className="button secondary" onClick={()=>setShowForm(false)}>Cancel</button><button className="button primary" onClick={createRow}><Check size={15}/> Save as draft</button></div></section></div>}{confirmDelete&&<div className="modalShade" onClick={()=>setConfirmDelete(false)}><section className="modal confirmModal" onClick={e=>e.stopPropagation()}><h2>Delete {selected.length} mock records?</h2><p>This removes the selected rows from this browser's local preview data.</p><div className="modalActions"><button className="button secondary" onClick={()=>setConfirmDelete(false)}>Cancel</button><button className="button danger" onClick={()=>{persist(rows.filter(r=>!selected.includes(String(r.name))));setSelected([]);setConfirmDelete(false);notify('Selected mock records deleted')}}><Trash2 size={15}/> Delete records</button></div></section></div>}</div>
+
+export function DomainWorkspace({
+  moduleKey,
+  moduleTitle,
+  title,
+  target,
+  kind,
+  schema,
+  globalQuery,
+  onNavigate,
+  notify
+}: {
+  moduleKey: string;
+  moduleTitle: string;
+  title: string;
+  target: string;
+  kind: string;
+  schema?: ScreenSchema;
+  globalQuery: string;
+  onNavigate: (path: string) => void;
+  notify: (message: string) => void;
+}) {
+  const formFields = useMemo(() => {
+    const all = schema?.fields?.filter(
+      f =>
+        f.label &&
+        !f.read_only &&
+        !['Read Only', 'HTML', 'Table', 'Button', 'Attach Image', 'Attach'].includes(f.fieldtype)
+    ) || fallbackFields(target);
+
+    const required = all.filter(f => f.reqd);
+
+    return [...required, ...all.filter(f => !required.includes(f))].slice(0, 12);
+  }, [schema, target]);
+
+  const columns = useMemo(() => viewFields(target, schema), [target, schema]);
+
+  const [rows, setRows] = useState<Record<string, unknown>[]>(
+    () => readRecords(target, schema, moduleKey)
+  );
+
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('All statuses');
+  const [sort, setSort] = useState(false);
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState<Record<string, unknown>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const isAssets = target === 'Asset';
+
+  // Load real Assets from the Python backend.
+  useEffect(() => {
+    if (!isAssets) return;
+
+    let cancelled = false;
+
+    async function loadAssets() {
+      try {
+        const response = await fetch(ASSETS_API);
+
+        if (!response.ok) {
+          throw new Error('Unable to load assets');
+        }
+
+        const assets: ApiAsset[] = await response.json();
+
+        if (!cancelled) {
+          setRows(assets.map(mapApiAsset));
+        }
+      } catch {
+        if (!cancelled) {
+          notify('Unable to load assets. Check that the backend is running.');
+        }
+      }
+    }
+
+    void loadAssets();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAssets]);
+
+  const statuses = [
+    'All statuses',
+    ...Array.from(new Set(rows.map(r => String(r.status || 'Active'))))
+  ];
+
+  const filtered = useMemo(
+    () =>
+      rows
+        .filter(r => {
+          const q = (search + ' ' + globalQuery).toLowerCase();
+
+          const hay = columns
+            .map(c => String(r[c.fieldname] ?? ''))
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            (!q.trim() || hay.includes(q.trim())) &&
+            (status === 'All statuses' || String(r.status || 'Active') === status)
+          );
+        })
+        .sort((a, b) =>
+          sort
+            ? String(b[columns[0]?.fieldname] || '').localeCompare(
+                String(a[columns[0]?.fieldname] || '')
+              )
+            : 0
+        ),
+    [rows, search, globalQuery, status, sort, columns]
+  );
+
+  const pages = Math.max(1, Math.ceil(filtered.length / 7));
+  const visible = filtered.slice((page - 1) * 7, page * 7);
+
+  const pageBase =
+    '/' +
+    (moduleKey === 'financial_reports' ? 'accounts' : moduleKey) +
+    '/' +
+    slug(title);
+
+  function persist(next: Record<string, unknown>[]) {
+    setRows(next);
+
+    if (!isAssets) {
+      writeRecords(target, next, moduleKey);
+    }
+  }
+
+  async function refreshList() {
+    if (isAssets) {
+      try {
+        const response = await fetch(ASSETS_API);
+
+        if (!response.ok) {
+          throw new Error('Unable to refresh assets');
+        }
+
+        const assets: ApiAsset[] = await response.json();
+
+        setRows(assets.map(mapApiAsset));
+        notify('Assets refreshed from the backend');
+      } catch {
+        notify('Could not refresh assets. Check the backend connection.');
+      }
+
+      return;
+    }
+
+    const next = readRecords(target, schema, moduleKey);
+    setRows(next);
+    notify(`${target} list refreshed`);
+  }
+
+  function openCreate() {
+    setForm({
+      ...Object.fromEntries(
+        formFields.map(f => [
+          f.fieldname,
+          f.default === 'Today'
+            ? '2026-10-28'
+            : f.default === 'Now'
+              ? '10:00'
+              : f.fieldtype === 'Check'
+                ? false
+                : ''
+        ])
+      ),
+      ...(moduleKey === 'arg_projects' ? { customer: 'QARC' } : {})
+    });
+
+    setErrors({});
+    setShowForm(true);
+  }
+
+  async function createRow() {
+    const next: Record<string, string> = {};
+    const validation: Record<string, string> = {};
+
+    for (const f of formFields) {
+      const val = form[f.fieldname];
+
+      if (f.reqd && !String(val ?? '').trim()) {
+        validation[f.fieldname] = `${f.label || f.fieldname} is required`;
+      } else if (
+        f.fieldtype === 'Email' &&
+        val &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val))
+      ) {
+        validation[f.fieldname] = 'Enter a valid email address';
+      }
+
+      next[f.fieldname] = String(val ?? '');
+    }
+
+    if (Object.keys(validation).length) {
+      setErrors(validation);
+      notify('Check the highlighted required fields');
+      return;
+    }
+
+    // Create Assets through FastAPI.
+    if (isAssets) {
+      try {
+        const response = await fetch(ASSETS_API + '/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            asset_name: String(form.asset_name ?? '').trim(),
+            asset_category: String(form.asset_category ?? '').trim(),
+            location: String(form.location ?? '').trim(),
+            available_for_use_date: form.available_for_use_date || null,
+            gross_purchase_amount: Number(form.gross_purchase_amount ?? 0),
+            status: String(form.status || 'Draft')
+          })
+        });
+
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+
+          const detail = Array.isArray(error.detail)
+            ? error.detail.map((item: { msg?: string }) => item.msg).join(', ')
+            : error.detail;
+
+          throw new Error(detail || 'Could not create asset');
+        }
+
+        const created: ApiAsset = await response.json();
+
+        setRows(current => [mapApiAsset(created), ...current]);
+        setShowForm(false);
+        setPage(1);
+        setForm({});
+        notify(`Asset ${created.asset_code} created successfully`);
+      } catch (error) {
+        notify(
+          error instanceof Error
+            ? error.message
+            : 'Could not create asset'
+        );
+      }
+
+      return;
+    }
+
+    // Existing local creation for all other modules.
+    const code = `${prefixFor(target)}-2026-${String(419 + rows.length).padStart(4, '0')}`;
+
+    const created = {
+      ...seedRecords(target, schema, 1)[0],
+      ...form,
+      ...next,
+      name: code,
+      status: 'Draft',
+      ...(moduleKey === 'arg_projects' ? { customer: 'QARC' } : {})
+    };
+
+    persist([created, ...rows]);
+    setShowForm(false);
+    setPage(1);
+    notify(`${target} draft saved locally`);
+  }
+
+  async function bulk(action: string) {
+    if (!selected.length) return;
+
+    if (isAssets) {
+      try {
+        const selectedRecords = rows.filter(r =>
+          selected.includes(String(r.name))
+        );
+
+        await Promise.all(
+          selectedRecords.map(async record => {
+            const response = await fetch(
+              `${ASSETS_API}/${Number(record.id)}`,
+              {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: action })
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error('Could not update selected assets');
+            }
+
+            return response.json();
+          })
+        );
+
+        await refreshList();
+        setSelected([]);
+        notify(`${selected.length} assets marked ${action.toLowerCase()}`);
+      } catch {
+        notify('Some assets could not be updated');
+      }
+
+      return;
+    }
+
+    const next = rows.map(r =>
+      selected.includes(String(r.name))
+        ? { ...r, status: action }
+        : r
+    );
+
+    persist(next);
+    setSelected([]);
+    notify(`${selected.length} ${target} records marked ${action.toLowerCase()}`);
+  }
+
+  function toggle(name: string) {
+    setSelected(s =>
+      s.includes(name)
+        ? s.filter(x => x !== name)
+        : [...s, name]
+    );
+  }
+
+  async function deleteSelected() {
+    if (isAssets) {
+      try {
+        const selectedRecords = rows.filter(r =>
+          selected.includes(String(r.name))
+        );
+
+        await Promise.all(
+          selectedRecords.map(async record => {
+            const response = await fetch(
+              `${ASSETS_API}/${Number(record.id)}`,
+              { method: 'DELETE' }
+            );
+
+            if (!response.ok) {
+              throw new Error('Could not delete selected assets');
+            }
+          })
+        );
+
+        setRows(current =>
+          current.filter(r => !selected.includes(String(r.name)))
+        );
+
+        setSelected([]);
+        setConfirmDelete(false);
+        notify('Selected assets deleted successfully');
+      } catch {
+        notify('Could not delete all selected assets');
+      }
+
+      return;
+    }
+
+    persist(
+      rows.filter(r => !selected.includes(String(r.name)))
+    );
+
+    setSelected([]);
+    setConfirmDelete(false);
+    notify('Selected mock records deleted');
+  }
+
+  const badge = target === 'Report'
+    ? 'Report'
+    : kind === 'Page'
+      ? 'Workflow'
+      : 'DocType';
+
+  return (
+    <div className="domainWorkspace">
+      <div className="domainSummary card">
+        <div className="domainGlyph">
+          {kind === 'Report' ? (
+            <BarChart3 size={19} />
+          ) : kind === 'Page' ? (
+            <Activity size={19} />
+          ) : (
+            <Package size={19} />
+          )}
+        </div>
+
+        <div className="domainSummaryText">
+          <span>
+            {moduleTitle} <i>·</i> {badge} {schema?.module ? `· ${schema.module}` : ''}
+          </span>
+
+          <h2>{title}</h2>
+
+          <p>
+            {kind === 'Report'
+              ? `${schema?.report_type || 'Report'}${schema?.ref_doctype ? ` based on ${schema.ref_doctype}` : ''} · mock data only`
+              : kind === 'Page'
+                ? `Interactive ${title.toLowerCase()} workflow · local preview`
+                : isAssets
+                  ? 'Live asset records connected to the ARG ERP backend'
+                  : schema
+                    ? `${schema.name} · ${schema.fields?.length || 0} fields from ERPNext schema`
+                    : `${title} records in the ${moduleTitle} workspace`}
+          </p>
+        </div>
+
+        {kind !== 'Page' && (
+          <div className="domainActions">
+            <button
+              className="button secondary"
+              onClick={() => saveCsv(target, filtered, columns, notify)}
+            >
+              <Download size={15} /> Export
+            </button>
+
+            <button className="button primary" onClick={openCreate}>
+              <Plus size={16} /> New {title}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {kind === 'Report' ? (
+        <ReportControls
+          target={target}
+          scope={moduleKey}
+          schema={schema}
+          rows={filtered}
+          columns={columns}
+          notify={notify}
+        />
+      ) : kind === 'Page' ? (
+        <WorkflowWorkspace
+          title={title}
+          target={target}
+          moduleKey={moduleKey}
+          notify={notify}
+        />
+      ) : null}
+
+      <div className="domainMetrics">
+        <div className="card">
+          <small>{kind === 'Report' ? 'Rows in report' : 'Records in view'}</small>
+          <b>{filtered.length}</b>
+          <span>{isAssets ? 'Live records from database' : 'From local sample set'}</span>
+        </div>
+
+        <div className="card">
+          <small>{status === 'All statuses' ? 'Open / active' : status}</small>
+          <b>
+            {rows.filter(
+              r =>
+                String(r.status || 'Active') !== 'Paid' &&
+                String(r.status || 'Active') !== 'Closed'
+            ).length}
+          </b>
+          <span>Current {moduleTitle.toLowerCase()} items</span>
+        </div>
+
+        <div className="card">
+          <small>Value in view</small>
+          <b>
+            {formatAmount(
+              filtered.reduce(
+                (a, r) =>
+                  a +
+                  Number(
+                    r.amount ||
+                    r.grand_total ||
+                    r.opportunity_amount ||
+                    r.paid_amount ||
+                    r.standard_rate ||
+                    r.gross_purchase_amount ||
+                    0
+                  ),
+                0
+              )
+            )}
+          </b>
+          <span>{isAssets ? 'Gross purchase value' : `${target} sample values`}</span>
+        </div>
+
+        <div className="card">
+          <small>Source definition</small>
+          <b>
+            {schema?.kind === 'Report'
+              ? schema.ref_doctype || 'Report filters'
+              : `${schema?.fields?.length || 0} fields`}
+          </b>
+          <span>{isAssets ? 'Python FastAPI database' : 'Read from ERPNext metadata'}</span>
+        </div>
+      </div>
+
+      {kind !== 'Page' && (
+        <section className="card domainList">
+          <div className="domainListHead">
+            <div>
+              <h3>{kind === 'Report' ? `${title} results` : `${title} list`}</h3>
+              <p>
+                {schema?.kind === 'Report'
+                  ? `Filters and columns follow the ${schema.ref_doctype || 'report'} definition.`
+                  : isAssets
+                    ? 'Search and manage assets stored in the ARG ERP database.'
+                    : 'Search and manage mock records; changes stay in this browser.'}
+              </p>
+            </div>
+
+            <button
+              className="iconButton"
+              title={isAssets ? 'Refresh assets from backend' : 'Refresh mock data'}
+              onClick={refreshList}
+            >
+              <Activity size={16} />
+            </button>
+          </div>
+
+          <div className="domainTools">
+            <label className="tableSearch">
+              <Search size={16} />
+              <input
+                placeholder={`Search ${title.toLowerCase()}…`}
+                value={search}
+                onChange={e => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </label>
+
+            <select
+              value={status}
+              onChange={e => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
+            >
+              {statuses.map(s => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+
+            <button className="button secondary" onClick={() => setSort(!sort)}>
+              <Filter size={15} />
+              {sort ? 'Name A–Z' : 'Sort records'}
+            </button>
+
+            {selected.length > 0 && (
+              <>
+                <button
+                  className="button secondary"
+                  onClick={() => bulk('Reviewed')}
+                >
+                  <Check size={15} /> Mark reviewed ({selected.length})
+                </button>
+
+                <button
+                  className="iconButton"
+                  onClick={() => setConfirmDelete(true)}
+                  title="Delete selected"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="tableScroll">
+            <table className="domainTable">
+              <thead>
+                <tr>
+                  <th>
+                    <input
+                      type="checkbox"
+                      aria-label="Select page"
+                      checked={
+                        visible.length > 0 &&
+                        visible.every(r => selected.includes(String(r.name)))
+                      }
+                      onChange={e =>
+                        setSelected(
+                          e.target.checked
+                            ? Array.from(
+                                new Set([
+                                  ...selected,
+                                  ...visible.map(r => String(r.name))
+                                ])
+                              )
+                            : selected.filter(
+                                x => !visible.some(r => String(r.name) === x)
+                              )
+                        )
+                      }
+                    />
+                  </th>
+
+                  {columns.map(f => (
+                    <th key={f.fieldname}>{f.label || f.fieldname}</th>
+                  ))}
+
+                  <th>STATUS</th>
+                  <th />
+                </tr>
+              </thead>
+
+              <tbody>
+                {visible.map((r, i) => (
+                  <tr
+                    key={String(r.name || i)}
+                    onClick={() =>
+                      onNavigate(
+                        `${pageBase}/${encodeURIComponent(String(r.name))}`
+                      )
+                    }
+                  >
+                    <td onClick={e => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${r.name}`}
+                        checked={selected.includes(String(r.name))}
+                        onChange={() => toggle(String(r.name))}
+                      />
+                    </td>
+
+                    {columns.map((f, j) => (
+                      <td key={f.fieldname}>
+                        {j === 0 ? (
+                          <button
+                            className="recordId"
+                            onClick={e => {
+                              e.stopPropagation();
+                              onNavigate(
+                                `${pageBase}/${encodeURIComponent(String(r.name))}`
+                              );
+                            }}
+                          >
+                            {displayValue(r, f)}
+                          </button>
+                        ) : (
+                          displayValue(r, f)
+                        )}
+                      </td>
+                    ))}
+
+                    <td>
+                      <StatusBadge value={String(r.status || 'Active')} />
+                    </td>
+
+                    <td>
+                      <button
+                        className="iconButton"
+                        onClick={e => {
+                          e.stopPropagation();
+                          onNavigate(
+                            `${pageBase}/${encodeURIComponent(String(r.name))}`
+                          );
+                        }}
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {visible.length === 0 && (
+              <div className="noRows">
+                <Search size={20} />
+                <b>No {title.toLowerCase()} match your filters</b>
+                <span>Change the search or status filter to see more rows.</span>
+              </div>
+            )}
+          </div>
+
+          <div className="domainPagination">
+            <span>
+              Showing {filtered.length ? (page - 1) * 7 + 1 : 0}–
+              {Math.min(page * 7, filtered.length)} of {filtered.length}
+            </span>
+
+            <div>
+              <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+                ‹
+              </button>
+              <b>{page}</b>
+              <span>of {pages}</span>
+              <button disabled={page === pages} onClick={() => setPage(page + 1)}>
+                ›
+              </button>
+            </div>
+
+            <button
+              className="textButton"
+              onClick={() => notify('Showing 7 rows per page')}
+            >
+              7 / page <ChevronDown size={13} />
+            </button>
+          </div>
+        </section>
+      )}
+
+      {showForm && (
+        <div className="modalShade" onClick={() => setShowForm(false)}>
+          <section
+            className="modal domainForm"
+            onClick={e => e.stopPropagation()}
+          >
+            <header>
+              <div>
+                <span className="modalIcon">
+                  <FilePlus2 size={19} />
+                </span>
+
+                <div>
+                  <h2>New {target}</h2>
+                  <p>
+                    {isAssets
+                      ? 'Enter asset details. The record will be saved to the ARG ERP database.'
+                      : 'Fields follow the current ERPNext DocType schema. Saved to local mock data.'}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                className="iconButton"
+                onClick={() => setShowForm(false)}
+              >
+                <X size={18} />
+              </button>
+            </header>
+
+            <div className="schemaFields">
+              {formFields.map((f, i) => (
+                <label
+                  className={
+                    'fieldLabel ' + (f.fieldtype === 'Check' ? 'checkField' : '')
+                  }
+                  key={f.fieldname}
+                >
+                  {f.label || f.fieldname}
+                  {f.reqd ? <span> *</span> : null}
+
+                  <FieldControl
+                    field={f}
+                    value={form[f.fieldname]}
+                    onChange={v => setForm({ ...form, [f.fieldname]: v })}
+                  />
+
+                  {errors[f.fieldname] && (
+                    <small className="fieldError">{errors[f.fieldname]}</small>
+                  )}
+
+                  {f.description && i < 2 && (
+                    <small className="fieldHint">{f.description}</small>
+                  )}
+                </label>
+              ))}
+            </div>
+
+            <div className="modalActions">
+              <button
+                className="button secondary"
+                onClick={() => setShowForm(false)}
+              >
+                Cancel
+              </button>
+
+              <button className="button primary" onClick={createRow}>
+                <Check size={15} /> Save as draft
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {confirmDelete && (
+        <div className="modalShade" onClick={() => setConfirmDelete(false)}>
+          <section
+            className="modal confirmModal"
+            onClick={e => e.stopPropagation()}
+          >
+            <h2>Delete {selected.length} {isAssets ? 'assets' : 'mock records'}?</h2>
+
+            <p>
+              {isAssets
+                ? 'This permanently deletes the selected assets from the ARG ERP database.'
+                : "This removes the selected rows from this browser's local preview data."}
+            </p>
+
+            <div className="modalActions">
+              <button
+                className="button secondary"
+                onClick={() => setConfirmDelete(false)}
+              >
+                Cancel
+              </button>
+
+              <button className="button danger" onClick={deleteSelected}>
+                <Trash2 size={15} /> Delete records
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  );
 }
+
 
 function ReportControls({target,scope,schema,rows,columns,notify}:{target:string;scope:string;schema?:ScreenSchema;rows:Record<string,unknown>[];columns:FieldSchema[];notify:(message:string)=>void}){const [from,setFrom]=useState('2026-07-01');const [to,setTo]=useState('2027-06-30');const [group,setGroup]=useState('Monthly');const [company,setCompany]=useState('ARG Textiles Lahore');const source=readRecords(schema?.ref_doctype||target,schema,scope);const data=source.length?source:rows;return <section className="card reportFilterPanel"><div className="reportFilterHeading"><div><span className="filterTag"><BarChart3 size={13}/>{schema?.report_type||'ERPNext report'}{schema?.roles?.length?` · ${schema.roles.length} source roles`:''}</span><h3>Report filters</h3><p>Set a period and grouping. Results and chart update locally from the mock records.</p></div><button className="button secondary" onClick={()=>{setFrom('2026-07-01');setTo('2027-06-30');setGroup('Monthly');setCompany('ARG Textiles Lahore');notify('Report filters reset')}}>Reset filters</button></div><div className="reportControls"><label>Company<select value={company} onChange={e=>setCompany(e.target.value)}><option>ARG Textiles Lahore</option><option>ARG Textiles Karachi</option><option>Export Division</option></select></label><label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><label>Periodicity<select value={group} onChange={e=>setGroup(e.target.value)}><option>Monthly</option><option>Quarterly</option><option>Weekly</option></select></label><button className="button primary" onClick={()=>notify(`${target} regenerated for ${company}`)}><Activity size={15}/> Run report</button></div><div className="reportResults"><div><h3>{target}</h3><p>{schema?.ref_doctype?`Reference: ${schema.ref_doctype} · `:''}{from} through {to} · {group.toLowerCase()}</p></div><div className="reportTotals"><span>{data.length} rows</span><b>{target==='Project Summary'?'Not provided':formatAmount(data.reduce((sum,r)=>sum+Number(r.amount||r.grand_total||r.opportunity_amount||r.paid_amount||r.standard_rate||0),0))}</b><small>{target==='Project Summary'?'No project values entered':'Mock total'}</small></div></div>{target==='Project Summary'?<div className="projectReportEmpty">Project dates, budgets, and progress will appear here after those details are added to the register.</div>:<div className="reportMiniChart">{data.slice(0,12).map((r,i)=>{const n=Number(r.amount||r.grand_total||r.opportunity_amount||r.paid_amount||r.standard_rate||AMOUNTS[i%10]);return <div key={String(r.name||i)} title={`${r.name}: ${formatAmount(n)}`}><i style={{height:`${Math.min(95,22+n/30000)}%`}}/><small>{['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'][i%12]}</small></div>})}</div>}</section>}
 
 function WorkflowWorkspace({title,target,moduleKey,notify}:{title:string;target:string;moduleKey:string;notify:(message:string)=>void}){const [step,setStep]=useState(0);const [units,setUnits]=useState(3);const [cart,setCart]=useState<string[]>([]);if(moduleKey==='banking')return <BankingWorkflow title={title} target={target} notify={notify}/>;const isPos=title==='POS';const isShop=title==='Shop Floor';const isFunnel=title==='Sales Funnel';const cards=isFunnel?[['New',28],['Qualified',16],['Proposal',9],['Won',5]]:isShop?[['Ready',4],['In progress',7],['Blocked',2],['Quality check',3]]:[['Draft',12],['Awaiting action',8],['Completed today',19],['Needs review',3]];const items=['Combed Cotton 30s','Dyed Poplin Fabric','Finished Shirt · Navy','Packaging carton'];return <section className="card workflowPanel"><div className="workflowHead"><span className="filterTag"><Activity size={14}/>{moduleKey==='manufacturing'?'Production workflow':moduleKey==='crm'?'Pipeline workflow':moduleKey==='selling'?'Point of sale':'ERPNext page workflow'}</span><h3>{title}</h3><p>{isPos?'Build a local sales cart and simulate a mock checkout.':isShop?'Start, pause, and complete the sample shop-floor jobs.':isFunnel?'Move sample prospects through actual sales stages.':`A task workspace for ${title} with local preview state.`}</p></div>{isPos?<div className="posWorkspace"><div className="posCatalog"><h4>Quick add items</h4>{items.map((x,i)=><button key={x} onClick={()=>setCart([...cart,x])}><Package size={17}/><span><b>{x}</b><small>{formatAmount(12500+i*6400)} · In stock</small></span><Plus size={15}/></button>)}</div><div className="posCart"><h4>Current cart <span>{cart.length} items</span></h4>{cart.map((x,i)=><div key={i}><span>{x}</span><b>{formatAmount(12500+i*6400)}</b><button onClick={()=>setCart(cart.filter((_,j)=>j!==i))}><X size={14}/></button></div>)}<footer><span>Total</span><b>{formatAmount(cart.reduce((a,_,i)=>a+12500+i*6400,0))}</b></footer><button className="button primary" disabled={!cart.length} onClick={()=>{setCart([]);notify('Mock POS invoice saved as a draft')}}>Complete mock checkout</button></div></div>:<><div className="workflowStats">{cards.map(([label,num])=><button className={'workflowStat '+(step===cards.findIndex(c=>c[0]===label)?'chosen':'')} key={String(label)} onClick={()=>setStep(cards.findIndex(c=>c[0]===label))}><small>{label}</small><b>{num}</b></button>)}</div><div className="workflowItems">{items.slice(0,3).map((name,i)=><article key={name}><span className="workflowItemIcon">{isShop?<Factory size={17}/>:isFunnel?<Target size={17}/>:<ClipboardCheck size={17}/>}</span><div><b>{isShop?`WO-2026-0${56+i} · ${name}`:isFunnel?`${name} · ${PEOPLE[i]}`:`${target}-${String(214-i).padStart(3,'0')} · ${name}`}</b><small>{isShop?`${[1200,860,2400][i]} units · ${['Loom line 2','Knitting line 1','Finishing line'][i]}`:isFunnel?`Expected value ${formatAmount(AMOUNTS[i])} · close ${['04 Nov','12 Nov','28 Nov'][i]}`:`Assigned to ${PEOPLE[i]} · updated ${i+1}h ago`}</small></div><button className="button secondary" onClick={()=>notify(isShop?`Work order ${['started','paused','completed'][step%3]}`:isFunnel?'Opportunity moved to '+cards[(step+1)%cards.length][0]:'Workflow step updated')}>{isShop?['Start','Pause','Complete'][step%3]:isFunnel?'Move stage':'Update'}</button></article>)}</div>{isFunnel&&<button className="textButton" onClick={()=>setStep((step+1)%cards.length)}>Advance pipeline stage <ArrowRight size={15}/></button>}</>}</section>}
 
-export function DomainDetail({target,scope,title,recordId,schema,tab,setTab,notify,onBack}:{target:string;scope?:string;title:string;recordId:string;schema?:ScreenSchema;tab:string;setTab:(tab:string)=>void;notify:(message:string)=>void;onBack:()=>void}){const fields=schema?.fields?.filter(f=>f.label&&!f.hidden&&!['HTML','Table','Button','Attach','Attach Image'].includes(f.fieldtype))||fallbackFields(target);const [data,setData]=useState(()=>readRecords(target,schema,scope));const [editing,setEditing]=useState(false);const [form,setForm]=useState<Record<string,unknown>>(()=>data.find(r=>String(r.name)===recordId)||{...seedRecords(target,schema,1)[0],name:recordId});const [confirmDelete,setConfirmDelete]=useState(false);const tabs=Array.from(new Set(['Overview',...(schema?.tabs||[]).filter(name=>!['Overview','Activity','Related'].includes(name)).slice(0,4),'Activity','Related']));const status=String(form.status||'Active');function updateStatus(){const next=status==='Paid'?'Submitted':target==='Issue'?'Resolved':target==='Work Order'?'In Process':target==='Quality Inspection'?'Accepted':'Submitted';const updated:Record<string,unknown>={...form,status:next};setForm(updated);const rows=data.map(r=>String(r.name)===recordId?updated:r);if(!rows.some(r=>String(r.name)===recordId))rows.unshift(updated);setData(rows);writeRecords(target,rows,scope);notify(`${target} status changed to ${next}`)}function saveEdit(){const rows=data.map(r=>String(r.name)===recordId?form:r);if(!rows.some(r=>String(r.name)===recordId))rows.unshift(form);writeRecords(target,rows,scope);setData(rows);setEditing(false);notify(`${target} changes saved locally`)}const detailFields=fields.filter(f=>f.fieldtype!=='Check').slice(0,18);return <div className="domainDetail"><section className="card detailHero"><div><button className="textButton" onClick={onBack}><ArrowDownRight size={14}/> Back to {title} list</button><div className="detailTitle"><span className="domainGlyph"><Package size={19}/></span><div><span>{schema?.module||'ERPNext'} · {target}</span><h2>{String(form.name||recordId)}</h2><p>{String(form.customer_name||form.supplier_name||form.customer||form.supplier||form.item_name||form.project_name||form.subject||form.party_name||'ARG Textiles Lahore')}</p></div></div></div><div className="detailHeroActions"><StatusBadge value={status}/><button className="button secondary" onClick={()=>setEditing(!editing)}>{editing?'Cancel':'Edit record'}</button><button className="button primary" onClick={updateStatus}>{target==='Issue'?'Resolve issue':target==='Work Order'?'Advance work order':status==='Paid'?'Reopen payment':'Submit record'}</button></div></section><div className="recordToolbar card"><div className="tabRow">{tabs.map(t=><button className={tab===t?'tabActive':''} onClick={()=>setTab(t)} key={t}>{t}</button>)}</div></div>{tab==='Activity'?<section className="card activityPanel"><h3>Activity timeline</h3>{[['Record created','28 Oct 2026 · Ahmed Raza'],['Status reviewed',`28 Oct 2026 · ${status}`],['Party linked',String(form.customer_name||form.supplier_name||form.customer||form.supplier||'ARG Textiles Lahore')]].map(([a,b])=><div className="timeline" key={a}><i/><div><b>{a}</b><small>{b}</small></div></div>)}</section>:tab==='Related'?<div className="relatedCards">{(schema?.tabs||['Transactions','Communications','Attachments']).map(x=><button className="card relatedCard" key={x} onClick={()=>notify(`${x} related records opened`)}><Activity size={17}/><b>{x}</b><span>View linked {x.toLowerCase()}</span><ArrowRight size={15}/></button>)}</div>:<section className="card detailFieldsPanel"><div className="cardHead"><div><h3>{tab==='Overview'?'Document details':tab}</h3><p>Field labels and types follow the ERPNext DocType definition.</p></div><span className="sourceTag">{fields.length} source fields</span></div><div className="detailFieldGrid">{detailFields.map((f,i)=><label className={'detailField '+(editing?'editing':'')} key={f.fieldname}><span>{f.label||f.fieldname}{f.reqd?' *':''}</span>{editing&&!f.read_only&&!(scope==='arg_projects'&&f.fieldname==='customer')?<FieldControl field={f} value={form[f.fieldname]} onChange={v=>setForm({...form,[f.fieldname]:v})}/>:<b>{displayValue(form,f)||'—'}</b>}</label>)}</div>{editing&&<div className="detailSave"><button className="button primary" onClick={saveEdit}><Check size={15}/> Save changes</button></div>}<div className="detailBottomActions"><button className="button secondary" onClick={()=>notify('Print preview prepared for '+recordId)}>Print document</button><button className="button secondary" onClick={()=>notify('Mock communication composer opened')}>Add comment</button></div></section>}</div>}
+
+export function DomainDetail({
+  target,
+  scope,
+  title,
+  recordId,
+  schema,
+  tab,
+  setTab,
+  notify,
+  onBack
+}: {
+  target: string;
+  scope?: string;
+  title: string;
+  recordId: string;
+  schema?: ScreenSchema;
+  tab: string;
+  setTab: (tab: string) => void;
+  notify: (message: string) => void;
+  onBack: () => void;
+}) {
+  const fields =
+    schema?.fields?.filter(
+      f =>
+        f.label &&
+        !f.hidden &&
+        !['HTML', 'Table', 'Button', 'Attach', 'Attach Image'].includes(f.fieldtype)
+    ) || fallbackFields(target);
+
+  const isAssets = target === 'Asset';
+
+  const [data, setData] = useState(() =>
+    readRecords(target, schema, scope)
+  );
+
+  const [editing, setEditing] = useState(false);
+
+  const [form, setForm] = useState<Record<string, unknown>>(
+    () =>
+      data.find(r => String(r.name) === recordId) ||
+      { ...seedRecords(target, schema, 1)[0], name: recordId }
+  );
+
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Load the selected Asset from the Python backend.
+  useEffect(() => {
+    if (!isAssets) return;
+
+    let cancelled = false;
+
+    async function loadAsset() {
+      try {
+        const response = await fetch(ASSETS_API);
+
+        if (!response.ok) {
+          throw new Error('Could not load assets');
+        }
+
+        const assets: ApiAsset[] = await response.json();
+
+        const mappedAssets = assets.map(mapApiAsset);
+
+        const selectedAsset = mappedAssets.find(
+          asset => String(asset.name) === recordId
+        );
+
+        if (!selectedAsset) {
+          throw new Error(`Asset ${recordId} was not found`);
+        }
+
+        if (!cancelled) {
+          setData(mappedAssets);
+          setForm(selectedAsset);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          notify(
+            error instanceof Error
+              ? error.message
+              : 'Unable to load asset details'
+          );
+        }
+      }
+    }
+
+    void loadAsset();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAssets, recordId]);
+
+  const tabs = Array.from(
+    new Set([
+      'Overview',
+      ...(schema?.tabs || [])
+        .filter(name => !['Overview', 'Activity', 'Related'].includes(name))
+        .slice(0, 4),
+      'Activity',
+      'Related'
+    ])
+  );
+
+  const status = String(form.status || 'Active');
+
+  async function updateStatus() {
+    const next =
+      status === 'Paid'
+        ? 'Submitted'
+        : target === 'Issue'
+          ? 'Resolved'
+          : target === 'Work Order'
+            ? 'In Process'
+            : target === 'Quality Inspection'
+              ? 'Accepted'
+              : 'Submitted';
+
+    const updated: Record<string, unknown> = {
+      ...form,
+      status: next
+    };
+
+    // Save Asset status through FastAPI.
+    if (isAssets) {
+      try {
+        const response = await fetch(
+          `${ASSETS_API}/${Number(form.id)}`,
+          {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              status: next
+            })
+          }
+        );
+
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+
+          throw new Error(
+            typeof error.detail === 'string'
+              ? error.detail
+              : 'Could not update asset status'
+          );
+        }
+
+        const savedAsset: ApiAsset = await response.json();
+        const mappedAsset = mapApiAsset(savedAsset);
+
+        setForm(mappedAsset);
+
+        setData(current =>
+          current.map(r =>
+            String(r.name) === recordId ? mappedAsset : r
+          )
+        );
+
+        notify(`Asset status updated to ${next}`);
+      } catch (error) {
+        notify(
+          error instanceof Error
+            ? error.message
+            : 'Could not update asset status'
+        );
+      }
+
+      return;
+    }
+
+    // Existing local status update for other modules.
+    setForm(updated);
+
+    const rows = data.map(r =>
+      String(r.name) === recordId ? updated : r
+    );
+
+    if (!rows.some(r => String(r.name) === recordId)) {
+      rows.unshift(updated);
+    }
+
+    setData(rows);
+    writeRecords(target, rows, scope);
+
+    notify(`${target} status changed to ${next}`);
+  }
+
+  async function saveEdit() {
+    // Save Asset edits through FastAPI.
+    if (isAssets) {
+      try {
+        const response = await fetch(
+          `${ASSETS_API}/${Number(form.id)}`,
+          {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              asset_name: String(form.asset_name ?? '').trim(),
+              asset_category: String(form.asset_category ?? '').trim(),
+              location: String(form.location ?? '').trim(),
+              available_for_use_date:
+                form.available_for_use_date || null,
+              gross_purchase_amount: Number(
+                form.gross_purchase_amount ?? 0
+              ),
+              status: String(form.status || 'Draft')
+            })
+          }
+        );
+
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+
+          const detail = Array.isArray(error.detail)
+            ? error.detail
+                .map((item: { msg?: string }) => item.msg)
+                .join(', ')
+            : error.detail;
+
+          throw new Error(detail || 'Could not save asset changes');
+        }
+
+        const savedAsset: ApiAsset = await response.json();
+        const mappedAsset = mapApiAsset(savedAsset);
+
+        setForm(mappedAsset);
+
+        setData(current =>
+          current.map(r =>
+            String(r.name) === recordId ? mappedAsset : r
+          )
+        );
+
+        setEditing(false);
+
+        notify('Asset changes saved successfully');
+      } catch (error) {
+        notify(
+          error instanceof Error
+            ? error.message
+            : 'Could not save asset changes'
+        );
+      }
+
+      return;
+    }
+
+    // Existing local save for all other modules.
+    const rows = data.map(r =>
+      String(r.name) === recordId ? form : r
+    );
+
+    if (!rows.some(r => String(r.name) === recordId)) {
+      rows.unshift(form);
+    }
+
+    writeRecords(target, rows, scope);
+    setData(rows);
+    setEditing(false);
+
+    notify(`${target} changes saved locally`);
+  }
+
+  const detailFields = fields
+    .filter(f => f.fieldtype !== 'Check')
+    .slice(0, 18);
+
+  return (
+    <div className="domainDetail">
+      <section className="card detailHero">
+        <div>
+          <button className="textButton" onClick={onBack}>
+            <ArrowDownRight size={14} /> Back to {title} list
+          </button>
+
+          <div className="detailTitle">
+            <span className="domainGlyph">
+              <Package size={19} />
+            </span>
+
+            <div>
+              <span>{schema?.module || 'ERPNext'} · {target}</span>
+
+              <h2>{String(form.name || recordId)}</h2>
+
+              <p>
+                {String(
+                  form.customer_name ||
+                  form.supplier_name ||
+                  form.customer ||
+                  form.supplier ||
+                  form.item_name ||
+                  form.project_name ||
+                  form.subject ||
+                  form.party_name ||
+                  form.asset_name ||
+                  'ARG Textiles Lahore'
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="detailHeroActions">
+          <StatusBadge value={status} />
+
+          <button
+            className="button secondary"
+            onClick={() => setEditing(!editing)}
+          >
+            {editing ? 'Cancel' : 'Edit record'}
+          </button>
+
+          <button className="button primary" onClick={updateStatus}>
+            {target === 'Issue'
+              ? 'Resolve issue'
+              : target === 'Work Order'
+                ? 'Advance work order'
+                : status === 'Paid'
+                  ? 'Reopen payment'
+                  : 'Submit record'}
+          </button>
+        </div>
+      </section>
+
+      <div className="recordToolbar card">
+        <div className="tabRow">
+          {tabs.map(t => (
+            <button
+              className={tab === t ? 'tabActive' : ''}
+              onClick={() => setTab(t)}
+              key={t}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {tab === 'Activity' ? (
+        <section className="card activityPanel">
+          <h3>Activity timeline</h3>
+
+          {[
+            ['Record created', '28 Oct 2026 · Ahmed Raza'],
+            ['Status reviewed', `28 Oct 2026 · ${status}`],
+            [
+              'Party linked',
+              String(
+                form.customer_name ||
+                form.supplier_name ||
+                form.customer ||
+                form.supplier ||
+                'ARG Textiles Lahore'
+              )
+            ]
+          ].map(([a, b]) => (
+            <div className="timeline" key={a}>
+              <i />
+              <div>
+                <b>{a}</b>
+                <small>{b}</small>
+              </div>
+            </div>
+          ))}
+        </section>
+      ) : tab === 'Related' ? (
+        <div className="relatedCards">
+          {(schema?.tabs || [
+            'Transactions',
+            'Communications',
+            'Attachments'
+          ]).map(x => (
+            <button
+              className="card relatedCard"
+              key={x}
+              onClick={() =>
+                notify(`${x} related records opened`)
+              }
+            >
+              <Activity size={17} />
+              <b>{x}</b>
+              <span>View linked {x.toLowerCase()}</span>
+              <ArrowRight size={15} />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <section className="card detailFieldsPanel">
+          <div className="cardHead">
+            <div>
+              <h3>{tab === 'Overview' ? 'Document details' : tab}</h3>
+              <p>
+                Field labels and types follow the ERPNext DocType definition.
+              </p>
+            </div>
+
+            <span className="sourceTag">
+              {fields.length} source fields
+            </span>
+          </div>
+
+          <div className="detailFieldGrid">
+            {detailFields.map(f => (
+              <label
+                className={
+                  'detailField ' + (editing ? 'editing' : '')
+                }
+                key={f.fieldname}
+              >
+                <span>
+                  {f.label || f.fieldname}
+                  {f.reqd ? ' *' : ''}
+                </span>
+
+                {editing &&
+                !f.read_only &&
+                !(scope === 'arg_projects' && f.fieldname === 'customer') ? (
+                  <FieldControl
+                    field={f}
+                    value={form[f.fieldname]}
+                    onChange={v =>
+                      setForm({
+                        ...form,
+                        [f.fieldname]: v
+                      })
+                    }
+                  />
+                ) : (
+                  <b>{displayValue(form, f) || '—'}</b>
+                )}
+              </label>
+            ))}
+          </div>
+
+          {editing && (
+            <div className="detailSave">
+              <button className="button primary" onClick={saveEdit}>
+                <Check size={15} /> Save changes
+              </button>
+            </div>
+          )}
+
+          <div className="detailBottomActions">
+            <button
+              className="button secondary"
+              onClick={() =>
+                notify('Print preview prepared for ' + recordId)
+              }
+            >
+              Print document
+            </button>
+
+            <button
+              className="button secondary"
+              onClick={() =>
+                notify('Mock communication composer opened')
+              }
+            >
+              Add comment
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
 
 function BankingWorkflow({title,target,notify}:{title:string;target:string;notify:(message:string)=>void}){const [tab,setTab]=useState('Unmatched');const [matched,setMatched]=useState<string[]>([]);const [loaded,setLoaded]=useState(false);const [imported,setImported]=useState(false);const lines=[['BT-2026-0142','28 Oct','Office supplies','ARG Stationers','42,600'],['BT-2026-0143','28 Oct','Customer payment · INV-0418','Nexa Retail Group','318,000'],['BT-2026-0144','27 Oct','Utility payment','Lahore Electric Supply','186,400'],['BT-2026-0145','27 Oct','Customer payment · INV-0396','Mira Garments','224,000']];if(title==='Statement Importer')return <section className="card workflowPanel bankWorkflow"><div className="workflowHead"><span className="filterTag"><Activity size={14}/>Bank statement intake</span><h3>Import a bank statement</h3><p>Load a sample file, check the column mapping, then create local Bank Transaction records.</p></div><div className="importSteps">{['Select account','Map columns','Review & import'].map((x,i)=><button className={i===(loaded?imported?2:1:0)?'active':''} key={x} onClick={()=>setLoaded(i>0||loaded)}><b>{i+1}</b>{x}</button>)}</div><div className="importSetup"><label>Company<select><option>ARG Textiles Lahore</option><option>ARG Textiles Karachi</option></select></label><label>Bank account<select><option>HBL · PKR Operating ··· 2048</option><option>Meezan Bank · Payroll ··· 8812</option></select></label><div className="importFile"><Package size={21}/><b>{loaded?'arg_hbl_statement_oct_2026.csv':'No file selected'}</b><small>{loaded?'12 transactions · CSV · 28 Oct 2026':'Use a sample CSV statement for this local preview'}</small><button className="button secondary" onClick={()=>{setLoaded(true);setImported(false)}}>{loaded?'Replace sample':'Load sample CSV'}</button></div></div>{loaded&&<><h4 className="bankMapTitle">Column mapping</h4><div className="mappingGrid">{[['Date','date'],['Description','description'],['Withdrawal','withdrawal'],['Deposit','deposit'],['Reference','reference']].map(([a,b])=><label key={a}>{a}<select defaultValue={b}><option value={b}>{b}</option><option>Skip column</option></select></label>)}</div><div className="bankNotice"><Check size={15}/>Date, description and at least one amount column are mapped.</div><button className="button primary" onClick={()=>{setImported(true);notify('12 bank transactions imported to local mock data')}}><Check size={15}/> {imported?'Imported 12 transactions':'Import 12 transactions'}</button></>}</section>;return <section className="card workflowPanel bankWorkflow"><div className="workflowHead"><span className="filterTag"><Activity size={14}/>Bank reconciliation workspace</span><h3>Match statement lines to ERP transactions</h3><p>Review unmatched entries and reconcile sample data locally. No live bank or ERP connection is active.</p></div><div className="bankSummary"><div><small>Bank account</small><b>HBL · PKR Operating ··· 2048</b></div><div><small>Statement balance</small><b>PKR 8,642,300</b></div><div><small>ERP balance</small><b>PKR 8,238,300</b></div><div><small>Difference</small><b className="bankDiff">PKR 404,000</b></div></div><div className="bankTabs">{['Unmatched','Matched','Incorrectly cleared','Rules'].map(t=><button className={tab===t?'active':''} key={t} onClick={()=>setTab(t)}>{t}<span>{t==='Unmatched'?lines.length-matched.length:t==='Matched'?matched.length:t==='Rules'?3:1}</span></button>)}</div>{tab==='Rules'?<div className="bankRuleList">{['Match by exact amount and reference','Auto-match invoices within 3 days','Ignore bank fees below PKR 500'].map((x,i)=><label key={x}><input type="checkbox" defaultChecked={i<2}/>{x}<small>{i===0?'Exact amount':'Enabled'}</small></label>)}<button className="button primary" onClick={()=>notify('Reconciliation rules saved locally')}>Save rules</button></div>:tab==='Incorrectly cleared'?<div className="bankNotice warn">One payment was cleared against a transaction with a different amount. Review it before reconciliation.</div>:<div className="bankLines"><div className="bankLineHead"><span>Statement line</span><span>ERP transaction match</span><span>Action</span></div>{lines.filter((_,i)=>tab==='Unmatched'?!matched.includes(lines[i][0]):matched.includes(lines[i][0])).map((r,i)=><div className="bankLine" key={r[0]}><div><b>{r[0]} · {r[2]}</b><small>{r[1]} Oct 2026 · {r[3]}</small><strong>PKR {r[4]}</strong></div><select defaultValue={i===1?'Sales Invoice · SINV-2026-0418':'suggest'}><option value="suggest">Suggested: {i===1?'SINV-2026-0418':'Select transaction…'}</option><option>Sales Invoice · SINV-2026-0418</option><option>Payment Entry · ACC-PAY-2026-103</option><option>Journal Entry · ACC-JV-2026-028</option></select><button className="button secondary" disabled={matched.includes(r[0])} onClick={()=>{setMatched([...matched,r[0]]);notify(`${r[0]} matched and reconciled locally`)}}>{matched.includes(r[0])?'Matched':'Match'}</button></div>)}</div>}{tab!=='Rules'&&<div className="bankFooter"><span>{matched.length} of {lines.length} statement lines reconciled</span><button className="button primary" disabled={!matched.length} onClick={()=>notify(`${matched.length} bank transactions reconciled locally`)}><Check size={15}/> Reconcile selected</button></div>}</section>}
 export function AllWorkspaceLinks({module,onNavigate}:{module:{key:string;title:string;items:{label:string;target:string;kind:string}[]};onNavigate:(path:string)=>void}){const route=module.key==='financial_reports'?'accounts':module.key;return <section className="allLinks"><div className="card allLinksIntro"><span className="emptyIcon"><Package size={20}/></span><div><h2>{module.title} workspace links</h2><p>Destinations discovered from ERPNext workspace and application routes.</p></div><strong>{module.items.length} links</strong></div><div className="allLinksGrid">{module.items.map((item,i)=><button className="card workspaceLink" key={`${item.kind}-${item.target}-${i}`} onClick={()=>onNavigate('/'+route+'/'+slug(item.label))}><span className="linkIcon">{item.kind==='Report'?<BarChart3 size={17}/>:item.kind==='Page'?<Activity size={17}/>:<Package size={17}/>}</span><span><b>{item.label}</b><small>{item.kind} · {item.target}</small></span><ArrowRight size={16}/></button>)}</div></section>}
