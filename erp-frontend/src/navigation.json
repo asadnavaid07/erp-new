@@ -163,6 +163,16 @@
                           "kind":  "DocType"
                       },
                       {
+                          "label":  "General Ledger",
+                          "target":  "General Ledger",
+                          "kind":  "Report"
+                      },
+                      {
+                          "label":  "Trial Balance",
+                          "target":  "Trial Balance",
+                          "kind":  "Report"
+                      },
+                      {
                           "label":  "Balance Sheet",
                           "target":  "Balance Sheet",
                           "kind":  "Report"
@@ -173,46 +183,6 @@
                           "kind":  "Report"
                       },
                       {
-                          "label":  "Cash Flow",
-                          "target":  "Cash Flow",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Trial Balance",
-                          "target":  "Trial Balance",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Consolidated Report",
-                          "target":  "Consolidated Financial Statement",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Custom Financial Statement",
-                          "target":  "Custom Financial Statement",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Financial Report Template",
-                          "target":  "Financial Report Template",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "General Ledger",
-                          "target":  "General Ledger",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Customer Ledger",
-                          "target":  "Customer Ledger Summary",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Supplier Ledger",
-                          "target":  "Supplier Ledger Summary",
-                          "kind":  "Report"
-                      },
-                      {
                           "label":  "Accounts Receivable",
                           "target":  "Accounts Receivable",
                           "kind":  "Report"
@@ -220,91 +190,6 @@
                       {
                           "label":  "Accounts Payable",
                           "target":  "Accounts Payable",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "AR Summary",
-                          "target":  "Accounts Receivable Summary",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "AP Summary",
-                          "target":  "Accounts Payable Summary",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Sales Register",
-                          "target":  "Sales Register",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Purchase Register",
-                          "target":  "Purchase Register",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Item-wise sales Register",
-                          "target":  "Item-wise Sales Register",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Item-wise Purchase Register",
-                          "target":  "Item-wise Purchase Register",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Gross Profit",
-                          "target":  "Gross Profit",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Profitability Analysis",
-                          "target":  "Profitability Analysis",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Sales Invoice Trends",
-                          "target":  "Sales Invoice Trends",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Purchase Invoice Trends",
-                          "target":  "Purchase Invoice Trends",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Trial Balance for Party",
-                          "target":  "Trial Balance for Party",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Payment Period Based On Invoice Date",
-                          "target":  "Payment Period Based On Invoice Date",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Sales Partners Commission",
-                          "target":  "Sales Partners Commission",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Customer Credit Balance",
-                          "target":  "Customer Credit Balance",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Sales Payment Summary",
-                          "target":  "Sales Payment Summary",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Address And Contacts",
-                          "target":  "Address And Contacts",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "UAE VAT 201",
-                          "target":  "UAE VAT 201",
                           "kind":  "Report"
                       }
                   ]
