@@ -91,6 +91,66 @@ function MiniDonut({parts,color}:{parts:[string,string][];color:string}){return 
 function StatusBadge({value}:{value:string}){return <span className={'status '+slug(value)}><i/>{value}</span>}
 function ARGProjectPortfolio({onNavigate}:{onNavigate:(path:string)=>void}){return <section className="card argProjectPortfolio"><div className="cardHead"><div><h2>ARG project register</h2><p>Projects provided by ARG · Customer: QARC</p></div><button className="button primary" onClick={()=>onNavigate('/arg_projects/project')}><Plus size={15}/> Add project</button></div><div className="argProjectList">{ARG_PROJECT_NAMES.map((name,i)=><button key={name} onClick={()=>onNavigate(`/arg_projects/project/QARC-PROJ-${String(i+1).padStart(3,'0')}`)}><span className="argProjectIndex">{String(i+1).padStart(2,'0')}</span><span className="argProjectName"><b>{name}</b><small>Customer · QARC</small></span><span className="argProjectDetail">Project details to be added</span><ArrowRight size={16}/></button>)}</div></section>}
 
+export function ARGERPOverviewDashboard({onNavigate}:{onNavigate:(path:string)=>void}){
+  const sections=[
+    {key:'financial_reports',title:'Accounts & Finance',path:'/accounts/dashboard'},
+    {key:'buying',title:'Buying',path:'/buying/dashboard'},
+    {key:'crm',title:'CRM',path:'/crm/dashboard'},
+    {key:'erpnext_settings',title:'Settings',path:'/erpnext_settings/dashboard'},
+    {key:'invoicing',title:'Invoicing',path:'/invoicing/dashboard'},
+    {key:'manufacturing',title:'Manufacturing',path:'/manufacturing/dashboard'},
+    {key:'payments',title:'Payments',path:'/payments/dashboard'},
+    {key:'quality',title:'Quality',path:'/quality/dashboard'},
+    {key:'selling',title:'Selling',path:'/selling/dashboard'},
+    {key:'stock',title:'Stock',path:'/stock/dashboard'},
+    {key:'assets',title:'Assets',path:'/assets/dashboard'},
+    {key:'support',title:'Support',path:'/support/dashboard'},
+    {key:'banking',title:'Banking',path:'/banking/dashboard'},
+    {key:'arg_projects',title:'ARG Projects',path:'/arg_projects/dashboard'},
+    {key:'other_tools',title:'Other Tools',path:'/other_tools/dashboard'}
+  ];
+
+  return <div className="moduleBoard overviewBoard">
+    <div className="boardIntro">
+      <div>
+        <span className="boardEyebrow"><Sparkles size={13}/> ARG · BUSINESS OVERVIEW</span>
+        <h2>One view across ARG</h2>
+        <p>A consolidated snapshot of your departments, operations and workspaces. Select any section to explore its dashboard.</p>
+      </div>
+      <span className="overviewPeriod">FY 2026–27 · PKR</span>
+    </div>
+    <div className="overviewGrid">
+      {sections.map(section=>{
+        const config=boards[section.key];
+        return <section className="card overviewModuleCard" key={section.key}>
+          <div className="cardHead">
+            <div>
+              <span className="boardEyebrow">WORKSPACE</span>
+              <h2>{section.title}</h2>
+            </div>
+            <button className="textButton" onClick={()=>onNavigate(section.path)}>Open <ArrowRight size={15}/></button>
+          </div>
+          {config?<>
+            <div className="overviewStats">
+              {config.kpis.slice(0,3).map((label,i)=><div className="overviewStat" key={label}>
+                <span>{label}</span>
+                <strong>{config.values[i]}</strong>
+              </div>)}
+            </div>
+            <div className="overviewReportLinks">
+              <span>{config.chartTitle}</span>
+              <span>{config.queueTitle}</span>
+            </div>
+          </>:<div className="overviewEmpty">
+            {section.key==='banking'
+              ? 'Bank accounts, transactions and reconciliation workspace.'
+              : 'Access connected applications and project tools.'}
+          </div>}
+        </section>;
+      })}
+    </div>
+  </div>;
+}
 export function ARGERPIntroDashboard({onNavigate}:{onNavigate:(path:string)=>void}){return <section className="erpIntroDashboard"><div className="erpIntroHero"><div className="erpIntroCopy"><span className="erpIntroEyebrow"><Sparkles size={14}/> ARG · VISION BEYOND HORIZON</span><h1>One connected workspace.<br/><em>Built for what’s next.</em></h1><p>Welcome to ARG ERP — a shared space for the people, processes, and progress that move ARG forward.</p><button className="erpIntroCta" onClick={()=>onNavigate('/accounts/dashboard')}>Explore your workspace <ArrowRight size={16}/></button></div><div className="erpIntroVisual" aria-hidden="true"><div className="erpIntroRing erpIntroRingOne"/><div className="erpIntroRing erpIntroRingTwo"/><div className="erpIntroCore"><img src={argMark} alt=""/></div><span className="erpIntroDot erpIntroDotOne"/><span className="erpIntroDot erpIntroDotTwo"/></div><div className="erpIntroRibbon"><span>CONNECTED OPERATIONS</span><i/><span>CLARITY AT EVERY STEP</span><i/><span>READY FOR WHAT’S NEXT</span></div></div><div className="erpIntroFooter"><span>One place to begin.</span><span>Choose a workspace from the sections to get started.</span></div></section>}
 
 function OtherToolsDashboard({theme}:{theme:'light'|'dark'}){const tools=[{name:'VoiceScribe',category:'VOICE · AI',description:'Turn conversations into clear, searchable notes.',href:`https://voice-scribe-frontend-vercel.vercel.app/?theme=${theme}&colorScheme=${theme}`,icon:Mic},{name:'Project Management Tool',category:'PROJECT MANAGEMENT',description:'Plan and manage ARG projects in one workspace.',href:'https://project-management-tool-lt42.vercel.app/',icon:Package},{name:'FreightCore Shipping Platform',category:'SHIPPING · LOGISTICS',description:'Coordinate freight, shipments, and delivery operations.',href:'https://freightcore-shipping-platform-backu.vercel.app/',icon:Truck}];return <section className="otherToolsDashboard"><div className="otherToolsWelcome"><div><span className="otherToolsEyebrow"><Sparkles size={14}/> ARG DIGITAL WORKSPACE</span><h2>Tools for what’s next.</h2><p>A focused home for the apps that help ARG teams work smarter.</p></div><span className="otherToolsAccent"><Sparkles size={25}/></span></div><div className="otherToolsGrid">{tools.map(tool=>{const Icon=tool.icon;return <a className="otherToolCard" href={tool.href} target="_blank" rel="noopener noreferrer" key={tool.name} aria-label={`Open ${tool.name} in a new tab`}><span className="otherToolIcon"><Icon size={21}/></span><span className="otherToolCopy"><small>{tool.category}</small><b>{tool.name}</b><em>{tool.description}</em></span><span className="otherToolLaunch"><ArrowUpRight size={17}/></span></a>})}</div><p className="otherToolsFootnote">More tools will appear here as they join the ARG workspace.</p></section>}
@@ -785,12 +845,12 @@ export function DomainWorkspace({
 
             <div>
               <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-                ‹
+                &lt;
               </button>
               <b>{page}</b>
               <span>of {pages}</span>
               <button disabled={page === pages} onClick={() => setPage(page + 1)}>
-                ›
+                &gt;
               </button>
             </div>
 

@@ -437,3 +437,123 @@ input[type=checkbox]{accent-color:#123f91}.workflowStat.chosen{border-color:#8eb
 .erpIntroVisual:before{animation:erpIntroOrbitBefore 24s linear infinite}.erpIntroVisual:after{animation:erpIntroOrbitAfter 31s linear infinite}.erpIntroRingOne{animation:erpIntroOrbitRingOne 38s linear infinite}.erpIntroRingTwo{animation:erpIntroOrbitRingTwo 46s linear infinite}.erpIntroCore img{width:38%;height:38%;object-fit:contain;filter:drop-shadow(0 2px 2px #73581c22)}
 @keyframes erpIntroOrbitBefore{from{transform:rotate(28deg)}to{transform:rotate(388deg)}}@keyframes erpIntroOrbitAfter{from{transform:rotate(-28deg)}to{transform:rotate(332deg)}}@keyframes erpIntroOrbitRingOne{from{transform:rotate(-35deg)}to{transform:rotate(325deg)}}@keyframes erpIntroOrbitRingTwo{from{transform:rotate(35deg)}to{transform:rotate(395deg)}}
 @media(prefers-reduced-motion:reduce){.erpIntroVisual:before,.erpIntroVisual:after,.erpIntroRingOne,.erpIntroRingTwo{animation:none}}
+
+/* Consolidated ARG overview dashboard */
+.overviewPeriod{
+  flex:none;
+  padding:8px 11px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--card,#fff);
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+}
+.overviewGrid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+.overviewModuleCard{
+  min-width:0;
+  padding:17px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+.overviewModuleCard .cardHead{
+  align-items:center;
+  gap:10px;
+}
+.overviewModuleCard .cardHead h2{
+  margin:5px 0 0;
+  overflow-wrap:anywhere;
+}
+.overviewModuleCard .textButton{
+  flex:none;
+  white-space:nowrap;
+}
+.overviewStats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.overviewStat{
+  min-width:0;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--canvas);
+}
+.overviewStat span{
+  display:block;
+  min-height:29px;
+  color:var(--muted);
+  font-size:9px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.overviewStat strong{
+  display:block;
+  margin-top:6px;
+  color:var(--ink);
+  font:750 17px Manrope,Inter,system-ui,sans-serif;
+  overflow-wrap:anywhere;
+}
+.overviewReportLinks{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  padding-top:11px;
+  border-top:1px solid var(--line);
+}
+.overviewReportLinks span{
+  padding:5px 8px;
+  border-radius:7px;
+  background:var(--canvas);
+  color:var(--muted);
+  font-size:9px;
+  line-height:1.4;
+}
+.overviewEmpty{
+  min-height:65px;
+  display:flex;
+  align-items:center;
+  padding:12px;
+  border:1px dashed var(--line);
+  border-radius:10px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+.theme-dark .overviewPeriod{
+  background:#201e18;
+  border-color:#494131;
+  color:#c3baa4;
+}
+.theme-dark .overviewStat{
+  background:#25231d;
+  border-color:#403b2e;
+}
+.theme-dark .overviewStat span,
+.theme-dark .overviewEmpty{
+  color:#c3baa4;
+}
+.theme-dark .overviewStat strong{
+  color:#f1ecdf;
+}
+.theme-dark .overviewReportLinks span{
+  background:#292720;
+  color:#c3baa4;
+}
+@media(max-width:1100px){
+  .overviewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .overviewGrid{grid-template-columns:1fr}
+  .overviewModuleCard{padding:14px}
+  .overviewStats{gap:6px}
+  .overviewStat{padding:8px}
+  .overviewStat strong{font-size:15px}
+  .overviewPeriod{align-self:flex-start}
+}
