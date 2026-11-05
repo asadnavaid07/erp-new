@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database import Base, engine
 from app.models.asset import Asset
 from app.api.assets import router as assets_router
+from app.crm.models import CRMRecord, CRMEvent, CRMEmailIdentity
+from app.crm.api import router as crm_router
 
 # Create database tables automatically
 Base.metadata.create_all(bind=engine)
@@ -19,7 +21,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "http://localhost:4178",
+        "http://127.0.0.1:4178"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -46,3 +50,4 @@ def health():
 
 
 app.include_router(assets_router)
+app.include_router(crm_router)

@@ -91,7 +91,7 @@ function MiniDonut({parts,color}:{parts:[string,string][];color:string}){return 
 function StatusBadge({value}:{value:string}){return <span className={'status '+slug(value)}><i/>{value}</span>}
 function ARGProjectPortfolio({onNavigate}:{onNavigate:(path:string)=>void}){return <section className="card argProjectPortfolio"><div className="cardHead"><div><h2>ARG project register</h2><p>Projects provided by ARG · Customer: QARC</p></div><button className="button primary" onClick={()=>onNavigate('/arg_projects/project')}><Plus size={15}/> Add project</button></div><div className="argProjectList">{ARG_PROJECT_NAMES.map((name,i)=><button key={name} onClick={()=>onNavigate(`/arg_projects/project/QARC-PROJ-${String(i+1).padStart(3,'0')}`)}><span className="argProjectIndex">{String(i+1).padStart(2,'0')}</span><span className="argProjectName"><b>{name}</b><small>Customer · QARC</small></span><span className="argProjectDetail">Project details to be added</span><ArrowRight size={16}/></button>)}</div></section>}
 
-export function ARGERPOverviewDashboard({onNavigate}:{onNavigate:(path:string)=>void}){
+export function ARGERPOverviewDashboard({onNavigate,crmCard}:{onNavigate:(path:string)=>void;crmCard?:React.ReactNode}){
   const sections=[
     {key:'financial_reports',title:'Accounts & Finance',path:'/accounts/dashboard'},
     {key:'buying',title:'Buying',path:'/buying/dashboard'},
@@ -121,6 +121,7 @@ export function ARGERPOverviewDashboard({onNavigate}:{onNavigate:(path:string)=>
     </div>
     <div className="overviewGrid">
       {sections.map(section=>{
+        if(section.key==='crm'&&crmCard)return <div key={section.key} className="overviewCRMCard">{crmCard}</div>;
         const config=boards[section.key];
         return <section className="card overviewModuleCard" key={section.key}>
           <div className="cardHead">

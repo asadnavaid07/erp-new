@@ -1,5 +1,11 @@
 # ARG ERP Frontend Handoff
 
+CRM now has operational backend saving in this project. Run the Python backend
+as well as Vite; see `docs/CRM_IMPLEMENTATION.md` for commands and
+`docs/CRM_COMPARISON.md` for the selection and merge decisions. The preview
+description below still applies to other sample-data modules.
+
+
 An isolated React frontend preview for ARG ERP. It uses illustrative, browser-local data and does not connect to or write to the real ERPNext backend.
 
 ## Start the preview
