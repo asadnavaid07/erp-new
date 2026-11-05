@@ -2,24 +2,29 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import Base, engine
+from app.migrations import migrate_and_seed
 from app.models.asset import Asset
 from app.api.assets import router as assets_router
+from app.api.auth import router as auth_router
+from app.api.cash_management import router as cash_management_router
+from app.api.employee_cash import router as employee_cash_router
 
-# Create database tables automatically
-Base.metadata.create_all(bind=engine)
+# Apply additive, idempotent schema setup and cash reference-data initialization.
+migrate_and_seed()
 
 app = FastAPI(
     title="ARG ERP Backend",
-    description="ARG ERP - Assets Management System",
-    version="1.0.0"
+    description="ARG ERP backend with Assets and Cash Management APIs",
+    version="1.1.0"
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "http://localhost:4178",
+        "http://127.0.0.1:4178",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -46,3 +51,6 @@ def health():
 
 
 app.include_router(assets_router)
+app.include_router(auth_router)
+app.include_router(cash_management_router)
+app.include_router(employee_cash_router)

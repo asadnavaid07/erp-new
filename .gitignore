@@ -1,11 +1,21 @@
-**/node_modules/
-**/dist/
-erp-backend/venv/
-**/__pycache__/
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
 *.py[cod]
+
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Local databases
 *.db
 *.sqlite
 *.sqlite3
+# Node dependencies
+node_modules/
+# Frontend build output
+dist/
