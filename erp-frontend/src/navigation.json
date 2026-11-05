@@ -1,578 +1,497 @@
 [
-    {
-        "key":  "assets",
-        "title":  "Assets",
-        "items":  [
-                      {
-                          "label":  "Asset Register",
-                          "target":  "Asset",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Asset Categories",
-                          "target":  "Asset Category",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Locations",
-                          "target":  "Location",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Depreciation",
-                          "target":  "Asset Depreciation Schedule",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Asset Maintenance",
-                          "target":  "Asset Maintenance",
-                          "kind":  "DocType"
-                      }
-                  ]
-    },
-    {
-        "key":  "buying",
-        "title":  "Buying",
-        "items":  [
-                      {
-                          "label":  "Suppliers",
-                          "target":  "Supplier",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Item",
-                          "target":  "Item",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Material Request",
-                          "target":  "Material Request",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Request for Quotation",
-                          "target":  "Request for Quotation",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Supplier Quotation",
-                          "target":  "Supplier Quotation",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Purchase Order",
-                          "target":  "Purchase Order",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Purchase Invoice",
-                          "target":  "Purchase Invoice",
-                          "kind":  "DocType"
-                      }
-                  ]
-    },
-    {
-        "key":  "crm",
-        "title":  "CRM",
-        "items":  [
-                      {
-                          "label":  "Lead",
-                          "target":  "Lead",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Prospect",
-                          "target":  "Prospect",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Opportunity",
-                          "target":  "Opportunity",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Customer",
-                          "target":  "Customer",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Contact",
-                          "target":  "Contact",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Campaign",
-                          "target":  "Campaign",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Sales Funnel",
-                          "target":  "sales-funnel",
-                          "kind":  "Page"
-                      }
-                  ]
-    },
-    {
-        "key":  "erpnext_settings",
-        "title":  "ERPNext Settings",
-        "items":  [
-                      {
-                          "label":  "Global Defaults",
-                          "target":  "Global Defaults",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "System Settings",
-                          "target":  "System Settings",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Accounts Settings",
-                          "target":  "Accounts Settings",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Selling Settings",
-                          "target":  "Selling Settings",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Buying Settings",
-                          "target":  "Buying Settings",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Stock Settings",
-                          "target":  "Stock Settings",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Manufacturing Settings",
-                          "target":  "Manufacturing Settings",
-                          "kind":  "DocType"
-                      }
-                  ]
-    },
-    {
-        "key":  "financial_reports",
-        "title":  "Accounts",
-        "items":  [
-                      {
-                          "label":  "Chart of Accounts",
-                          "target":  "Account",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "General Ledger",
-                          "target":  "General Ledger",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Trial Balance",
-                          "target":  "Trial Balance",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Balance Sheet",
-                          "target":  "Balance Sheet",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Profit and Loss",
-                          "target":  "Profit and Loss Statement",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Accounts Receivable",
-                          "target":  "Accounts Receivable",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Accounts Payable",
-                          "target":  "Accounts Payable",
-                          "kind":  "Report"
-                      }
-                  ]
-    },
-    {
-        "key":  "home",
-        "title":  "Core Records",
-        "items":  [
-                      {
-                          "label":  "Item",
-                          "target":  "Item",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Customer",
-                          "target":  "Customer",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Supplier",
-                          "target":  "Supplier",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Sales Invoice",
-                          "target":  "Sales Invoice",
-                          "kind":  "DocType"
-                      }
-                  ]
-    },
-    {
-        "key":  "invoicing",
-        "title":  "Invoicing",
-        "items":  [
-                      {
-                          "label":  "Chart of Accounts",
-                          "target":  "Account",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Sales Invoice",
-                          "target":  "Sales Invoice",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Credit Note",
-                          "target":  "Sales Invoice",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Purchase Invoice",
-                          "target":  "Purchase Invoice",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Debit Note",
-                          "target":  "Purchase Invoice",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Accounts Receivable",
-                          "target":  "Accounts Receivable",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Accounts Payable",
-                          "target":  "Accounts Payable",
-                          "kind":  "Report"
-                      }
-                  ]
-    },
-    {
-        "key":  "manufacturing",
-        "title":  "Manufacturing",
-        "items":  [
-                      {
-                          "label":  "BOM",
-                          "target":  "BOM",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Production Plan",
-                          "target":  "Production Plan",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Work Order",
-                          "target":  "Work Order",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Job Card",
-                          "target":  "Job Card",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Stock Entry",
-                          "target":  "Stock Entry",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Shop Floor",
-                          "target":  "shop-floor",
-                          "kind":  "Page"
-                      },
-                      {
-                          "label":  "Workstation",
-                          "target":  "Workstation",
-                          "kind":  "DocType"
-                      }
-                  ]
-    },
-    {
-        "key":  "payments",
-        "title":  "Payments",
-        "items":  [
-                      {
-                          "label":  "Payment Request",
-                          "target":  "Payment Request",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Payment Entry",
-                          "target":  "Payment Entry",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Payment Order",
-                          "target":  "Payment Order",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Journal Entry",
-                          "target":  "Journal Entry",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Payment Reconciliation",
-                          "target":  "Payment Reconciliation",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Accounts Receivable",
-                          "target":  "Accounts Receivable",
-                          "kind":  "Report"
-                      },
-                      {
-                          "label":  "Accounts Payable",
-                          "target":  "Accounts Payable",
-                          "kind":  "Report"
-                      }
-                  ]
-    },
-    {
-        "key":  "quality",
-        "title":  "Quality",
-        "items":  [
-                      {
-                          "label":  "Quality Inspection",
-                          "target":  "Quality Inspection",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Quality Inspection Template",
-                          "target":  "Quality Inspection Template",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Non Conformance",
-                          "target":  "Non Conformance",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Quality Action",
-                          "target":  "Quality Action",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Quality Review",
-                          "target":  "Quality Review",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Quality Goal",
-                          "target":  "Quality Goal",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Quality Feedback",
-                          "target":  "Quality Feedback",
-                          "kind":  "DocType"
-                      }
-                  ]
-    },
-    {
-        "key":  "selling",
-        "title":  "Selling",
-        "items":  [
-                      {
-                          "label":  "Customers",
-                          "target":  "Customer",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Items",
-                          "target":  "Item",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Quotation",
-                          "target":  "Quotation",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Sales Order",
-                          "target":  "Sales Order",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Delivery Note",
-                          "target":  "Delivery Note",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Sales Invoice",
-                          "target":  "Sales Invoice",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "POS",
-                          "target":  "point-of-sale",
-                          "kind":  "Page"
-                      }
-                  ]
-    },
-    {
-        "key":  "stock",
-        "title":  "Stock",
-        "items":  [
-                      {
-                          "label":  "Item",
-                          "target":  "Item",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Warehouse",
-                          "target":  "Warehouse",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Stock Entry",
-                          "target":  "Stock Entry",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Purchase Receipt",
-                          "target":  "Purchase Receipt",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Delivery Note",
-                          "target":  "Delivery Note",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Stock Reconciliation",
-                          "target":  "Stock Reconciliation",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Stock Balance",
-                          "target":  "Stock Balance",
-                          "kind":  "Report"
-                      }
-                  ]
-    },
-    {
-        "key":  "support",
-        "title":  "Support",
-        "items":  [
-                      {
-                          "label":  "Issue",
-                          "target":  "Issue",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Issue Type",
-                          "target":  "Issue Type",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Issue Priority",
-                          "target":  "Issue Priority",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Service Level Agreement",
-                          "target":  "Service Level Agreement",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Maintenance Schedule",
-                          "target":  "Maintenance Schedule",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Maintenance Visit",
-                          "target":  "Maintenance Visit",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Warranty Claim",
-                          "target":  "Warranty Claim",
-                          "kind":  "DocType"
-                      }
-                  ]
-    },
-    {
-        "key":  "banking",
-        "title":  "Banking",
-        "items":  [
-                      {
-                          "label":  "Bank Reconciliation",
-                          "target":  "Bank Reconciliation",
-                          "kind":  "Page"
-                      },
-                      {
-                          "label":  "Statement Importer",
-                          "target":  "Statement Importer",
-                          "kind":  "Page"
-                      },
-                      {
-                          "label":  "Import Log",
-                          "target":  "Bank Statement Import Log",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Bank Account",
-                          "target":  "Bank Account",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Bank Transaction",
-                          "target":  "Bank Transaction",
-                          "kind":  "DocType"
-                      },
-                      {
-                          "label":  "Settings",
-                          "target":  "Banking Settings",
-                          "kind":  "Page"
-                      }
-                  ]
-    },
-    {
-        "key":  "arg_projects",
-        "title":  "ARG Projects",
-        "items":  [
-                      {
-                          "label":  "Project",
-                          "target":  "Project",
-                          "kind":  "DocType"
-                      }
-                  ]
-    },
-    {
-        "key":  "other_tools",
-        "title":  "Other Tools",
-        "items":  [
-                      {
-                          "label":  "VoiceScribe",
-                          "target":  "VoiceScribe",
-                          "kind":  "Page"
-                      },
-                      {
-                          "label":  "Project Management Tool",
-                          "target":  "Project Management Tool",
-                          "kind":  "Page"
-                      },
-                      {
-                          "label":  "FreightCore Shipping Platform",
-                          "target":  "FreightCore Shipping Platform",
-                          "kind":  "Page"
-                      }
-                  ]
-    }
+  {
+    "key": "assets",
+    "title": "Assets",
+    "items": [
+      {
+        "label": "Asset Register",
+        "target": "Asset",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Categories",
+        "target": "Asset Category",
+        "kind": "DocType"
+      },
+      {
+        "label": "Locations",
+        "target": "Location",
+        "kind": "DocType"
+      },
+      {
+        "label": "Depreciation",
+        "target": "Asset Depreciation Schedule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Asset Maintenance",
+        "target": "Asset Maintenance",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "buying",
+    "title": "Buying",
+    "items": [
+      {
+        "label": "Suppliers",
+        "target": "Supplier",
+        "kind": "DocType"
+      },
+      {
+        "label": "Material Request",
+        "target": "Material Request",
+        "kind": "DocType"
+      },
+      {
+        "label": "Request for Quotation",
+        "target": "Request for Quotation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Supplier Quotation",
+        "target": "Supplier Quotation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Order",
+        "target": "Purchase Order",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "crm",
+    "title": "CRM",
+    "items": [
+      {
+        "label": "Lead",
+        "target": "Lead",
+        "kind": "DocType"
+      },
+      {
+        "label": "Prospect",
+        "target": "Prospect",
+        "kind": "DocType"
+      },
+      {
+        "label": "Opportunity",
+        "target": "Opportunity",
+        "kind": "DocType"
+      },
+      {
+        "label": "Contact",
+        "target": "Contact",
+        "kind": "DocType"
+      },
+      {
+        "label": "Campaign",
+        "target": "Campaign",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Funnel",
+        "target": "sales-funnel",
+        "kind": "Page"
+      }
+    ]
+  },
+  {
+    "key": "erpnext_settings",
+    "title": "ERPNext Settings",
+    "items": [
+      {
+        "label": "Global Defaults",
+        "target": "Global Defaults",
+        "kind": "DocType"
+      },
+      {
+        "label": "System Settings",
+        "target": "System Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Accounts Settings",
+        "target": "Accounts Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Selling Settings",
+        "target": "Selling Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Buying Settings",
+        "target": "Buying Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Settings",
+        "target": "Stock Settings",
+        "kind": "DocType"
+      },
+      {
+        "label": "Manufacturing Settings",
+        "target": "Manufacturing Settings",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "financial_reports",
+    "title": "Accounts",
+    "items": [
+      {
+        "label": "Chart of Accounts",
+        "target": "Account",
+        "kind": "DocType"
+      },
+      {
+        "label": "Journal Entry",
+        "target": "Journal Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "General Ledger",
+        "target": "General Ledger",
+        "kind": "Report"
+      },
+      {
+        "label": "Trial Balance",
+        "target": "Trial Balance",
+        "kind": "Report"
+      },
+      {
+        "label": "Balance Sheet",
+        "target": "Balance Sheet",
+        "kind": "Report"
+      },
+      {
+        "label": "Profit and Loss",
+        "target": "Profit and Loss Statement",
+        "kind": "Report"
+      },
+      {
+        "label": "Accounts Receivable",
+        "target": "Accounts Receivable",
+        "kind": "Report"
+      },
+      {
+        "label": "Accounts Payable",
+        "target": "Accounts Payable",
+        "kind": "Report"
+      }
+    ]
+  },
+  {
+    "key": "invoicing",
+    "title": "Invoicing",
+    "items": [
+      {
+        "label": "Sales Invoice",
+        "target": "Sales Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "Credit Note",
+        "target": "Sales Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Invoice",
+        "target": "Purchase Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "Debit Note",
+        "target": "Purchase Invoice",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "manufacturing",
+    "title": "Manufacturing",
+    "items": [
+      {
+        "label": "BOM",
+        "target": "BOM",
+        "kind": "DocType"
+      },
+      {
+        "label": "Production Plan",
+        "target": "Production Plan",
+        "kind": "DocType"
+      },
+      {
+        "label": "Work Order",
+        "target": "Work Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Job Card",
+        "target": "Job Card",
+        "kind": "DocType"
+      },
+      {
+        "label": "Shop Floor",
+        "target": "shop-floor",
+        "kind": "Page"
+      },
+      {
+        "label": "Workstation",
+        "target": "Workstation",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "payments",
+    "title": "Payments",
+    "items": [
+      {
+        "label": "Payment Request",
+        "target": "Payment Request",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Entry",
+        "target": "Payment Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Order",
+        "target": "Payment Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Payment Reconciliation",
+        "target": "Payment Reconciliation",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "quality",
+    "title": "Quality",
+    "items": [
+      {
+        "label": "Quality Inspection",
+        "target": "Quality Inspection",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Inspection Template",
+        "target": "Quality Inspection Template",
+        "kind": "DocType"
+      },
+      {
+        "label": "Non Conformance",
+        "target": "Non Conformance",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Action",
+        "target": "Quality Action",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Review",
+        "target": "Quality Review",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Goal",
+        "target": "Quality Goal",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quality Feedback",
+        "target": "Quality Feedback",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "selling",
+    "title": "Selling",
+    "items": [
+      {
+        "label": "Customers",
+        "target": "Customer",
+        "kind": "DocType"
+      },
+      {
+        "label": "Quotation",
+        "target": "Quotation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Order",
+        "target": "Sales Order",
+        "kind": "DocType"
+      },
+      {
+        "label": "Delivery Note",
+        "target": "Delivery Note",
+        "kind": "DocType"
+      },
+      {
+        "label": "Sales Invoice",
+        "target": "Sales Invoice",
+        "kind": "DocType"
+      },
+      {
+        "label": "POS",
+        "target": "point-of-sale",
+        "kind": "Page"
+      }
+    ]
+  },
+  {
+    "key": "stock",
+    "title": "Stock",
+    "items": [
+      {
+        "label": "Item",
+        "target": "Item",
+        "kind": "DocType"
+      },
+      {
+        "label": "Warehouse",
+        "target": "Warehouse",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Entry",
+        "target": "Stock Entry",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Receipt",
+        "target": "Purchase Receipt",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Reconciliation",
+        "target": "Stock Reconciliation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Stock Balance",
+        "target": "Stock Balance",
+        "kind": "Report"
+      }
+    ]
+  },
+  {
+    "key": "support",
+    "title": "Support",
+    "items": [
+      {
+        "label": "Issue",
+        "target": "Issue",
+        "kind": "DocType"
+      },
+      {
+        "label": "Issue Type",
+        "target": "Issue Type",
+        "kind": "DocType"
+      },
+      {
+        "label": "Issue Priority",
+        "target": "Issue Priority",
+        "kind": "DocType"
+      },
+      {
+        "label": "Service Level Agreement",
+        "target": "Service Level Agreement",
+        "kind": "DocType"
+      },
+      {
+        "label": "Maintenance Schedule",
+        "target": "Maintenance Schedule",
+        "kind": "DocType"
+      },
+      {
+        "label": "Maintenance Visit",
+        "target": "Maintenance Visit",
+        "kind": "DocType"
+      },
+      {
+        "label": "Warranty Claim",
+        "target": "Warranty Claim",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "banking",
+    "title": "Banking",
+    "items": [
+      {
+        "label": "Bank Reconciliation",
+        "target": "Bank Reconciliation",
+        "kind": "Page"
+      },
+      {
+        "label": "Statement Importer",
+        "target": "Statement Importer",
+        "kind": "Page"
+      },
+      {
+        "label": "Import Log",
+        "target": "Bank Statement Import Log",
+        "kind": "DocType"
+      },
+      {
+        "label": "Bank Account",
+        "target": "Bank Account",
+        "kind": "DocType"
+      },
+      {
+        "label": "Bank Transaction",
+        "target": "Bank Transaction",
+        "kind": "DocType"
+      },
+      {
+        "label": "Settings",
+        "target": "Banking Settings",
+        "kind": "Page"
+      }
+    ]
+  },
+  {
+    "key": "arg_projects",
+    "title": "ARG Projects",
+    "items": [
+      {
+        "label": "Project",
+        "target": "Project",
+        "kind": "DocType"
+      }
+    ]
+  },
+  {
+    "key": "other_tools",
+    "title": "Other Tools",
+    "items": [
+      {
+        "label": "VoiceScribe",
+        "target": "VoiceScribe",
+        "kind": "Page"
+      },
+      {
+        "label": "Project Management Tool",
+        "target": "Project Management Tool",
+        "kind": "Page"
+      },
+      {
+        "label": "FreightCore Shipping Platform",
+        "target": "FreightCore Shipping Platform",
+        "kind": "Page"
+      }
+    ]
+  }
 ]
