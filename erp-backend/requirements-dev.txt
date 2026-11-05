@@ -1,2 +1,6 @@
 -r requirements.txt
+<<<<<<< HEAD
 httpx>=0.27,<1.0
+=======
+pytest==9.2.0
+>>>>>>> origin/ajiya-development

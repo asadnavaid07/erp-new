@@ -1,0 +1,40 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const TOKEN_KEY = 'arg-erp-session-token';
+
+export class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  const response = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  if (response.status === 401 && token) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    window.dispatchEvent(new Event('arg-session-expired'));
+  }
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try { const body = await response.json(); message = body.detail || message; } catch { /* keep status message */ }
+    throw new ApiError(message, response.status);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+export async function apiBlob(path: string): Promise<Blob> {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const response = await fetch(`${API_BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (response.status === 401 && token) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    window.dispatchEvent(new Event('arg-session-expired'));
+  }
+  if (!response.ok) throw new ApiError(`Download failed (${response.status})`, response.status);
+  return response.blob();
+}
+
+export function saveToken(token: string) { sessionStorage.setItem(TOKEN_KEY, token); }
+export function clearToken() { sessionStorage.removeItem(TOKEN_KEY); }
+export function getToken() { return sessionStorage.getItem(TOKEN_KEY); }
