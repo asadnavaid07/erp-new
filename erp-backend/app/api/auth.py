@@ -1,15 +1,19 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.security import User
-from app.schemas.security import LoginRequest, TokenResponse, UserResponse, user_response
+from app.models.security import AuthSession, User
+from app.schemas.security import LoginRequest, PasswordChange, TokenResponse, UserResponse, user_response
 from app.security import (
     TOKEN_TTL_MINUTES,
     get_current_session,
     issue_session,
     revoke_session,
+    hash_password,
+    verify_password,
     verify_password,
 )
 
@@ -41,3 +45,18 @@ def logout(current=Depends(get_current_session), db: Session = Depends(get_db)):
 def current_user(current=Depends(get_current_session)):
     user, _session = current
     return user_response(user)
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(payload: PasswordChange, current=Depends(get_current_session), db: Session = Depends(get_db)):
+    user, active_session = current
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
+    if verify_password(payload.new_password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Choose a different password")
+    user.password_hash = hash_password(payload.new_password)
+    now = datetime.utcnow()
+    db.query(AuthSession).filter(AuthSession.user_id == user.id,
+        AuthSession.id != active_session.id, AuthSession.revoked_at.is_(None)).update(
+            {AuthSession.revoked_at: now}, synchronize_session=False)
+    db.commit()

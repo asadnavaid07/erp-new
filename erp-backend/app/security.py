@@ -101,6 +101,10 @@ def require_roles(*role_names: str):
     return dependency
 
 
+EMPLOYEE_ROLE_NAMES = (
+    "EMPLOYEE", "FINANCE_EMPLOYEE", "SALES_EMPLOYEE", "BUYING_EMPLOYEE",
+    "STOCK_EMPLOYEE", "MANUFACTURING_EMPLOYEE", "SUPPORT_EMPLOYEE",
+)
 require_cfo = require_roles("CFO")
-require_employee = require_roles("EMPLOYEE")
-require_cash_user = require_roles("EMPLOYEE", "CFO")
+require_employee = require_roles(*EMPLOYEE_ROLE_NAMES)
+require_cash_user = require_roles(*EMPLOYEE_ROLE_NAMES, "CFO")
