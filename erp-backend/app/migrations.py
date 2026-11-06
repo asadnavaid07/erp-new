@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.database import Base, engine
 from app.models import cash_management as _cash_management  # register model metadata
 from app.models.asset import Asset as _asset  # register existing metadata
+from app.models.invoice import Invoice as _invoice  # register invoice metadata
 from app.models.security import Role, User as _user  # register identity metadata
 from app.models.cash_management import (
     CashAccount,

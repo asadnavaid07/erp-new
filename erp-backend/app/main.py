@@ -3,7 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.migrations import migrate_and_seed
 from app.models.asset import Asset
+from app.models.invoice import Invoice
 from app.api.assets import router as assets_router
+from app.api.invoices import router as invoices_router
 
 # CRM imports
 from app.crm.models import CRMRecord, CRMEvent, CRMEmailIdentity
@@ -61,3 +63,4 @@ app.include_router(crm_router)
 app.include_router(auth_router)
 app.include_router(cash_management_router)
 app.include_router(employee_cash_router)
+app.include_router(invoices_router)

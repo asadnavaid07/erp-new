@@ -1,5 +1,4 @@
-
-from datetime import datetime
+from datetime import datetime, date
 from decimal import Decimal
 
 from sqlalchemy import Date, DateTime, Integer, Numeric, String
@@ -39,7 +38,7 @@ class Asset(Base):
         nullable=False
     )
 
-    available_for_use_date: Mapped[datetime | None] = mapped_column(
+    available_for_use_date: Mapped[date | None] = mapped_column(
         Date,
         nullable=True
     )
@@ -48,6 +47,43 @@ class Asset(Base):
         Numeric(18, 2),
         nullable=False,
         default=Decimal("0.00")
+    )
+
+    # Standard ERP Fixed Asset fields
+    salvage_value: Mapped[Decimal] = mapped_column(
+        Numeric(18, 2),
+        nullable=False,
+        default=Decimal("0.00")
+    )
+
+    depreciation_method: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+        default="Straight Line"
+    )
+
+    total_number_of_depreciations: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=5
+    )
+
+    accumulated_depreciation: Mapped[Decimal] = mapped_column(
+        Numeric(18, 2),
+        nullable=False,
+        default=Decimal("0.00")
+    )
+
+    net_book_value: Mapped[Decimal] = mapped_column(
+        Numeric(18, 2),
+        nullable=False,
+        default=Decimal("0.00")
+    )
+
+    custodian: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+        default="Tariq Mahmood"
     )
 
     status: Mapped[str] = mapped_column(

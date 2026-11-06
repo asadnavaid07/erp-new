@@ -5,6 +5,52 @@ import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Mic, Che
 import argMark from '../../assets/arg-mark-light.png';
 
 const ASSETS_API = 'http://localhost:8000/api/assets';
+const INVOICES_API = 'http://localhost:8000/api/invoices';
+
+type ApiInvoice = {
+  id: number;
+  invoice_number: string;
+  invoice_type: string;
+  party_name: string;
+  party_type: string;
+  posting_date: string;
+  due_date: string | null;
+  company: string;
+  currency: string;
+  net_total: string | number;
+  tax_rate: string | number;
+  tax_amount: string | number;
+  grand_total: string | number;
+  paid_amount: string | number;
+  outstanding_amount: string | number;
+  status: string;
+  payment_terms: string;
+  remarks: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+function mapApiInvoice(inv: ApiInvoice): Record<string, unknown> {
+  const grand = Number(inv.grand_total || 0);
+  const out = Number(inv.outstanding_amount || 0);
+  const paid = Number(inv.paid_amount || 0);
+  return {
+    ...inv,
+    id: String(inv.id),
+    name: inv.invoice_number,
+    party_name: inv.party_name,
+    customer: inv.party_name,
+    supplier: inv.party_name,
+    party: inv.party_name,
+    grand_total: grand,
+    outstanding_amount: out,
+    paid_amount: paid,
+    amount: grand,
+    posting_date: inv.posting_date,
+    due_date: inv.due_date || '—',
+    type: inv.invoice_type,
+  };
+}
 
 type ApiAsset = {
   id: number;
@@ -14,18 +60,70 @@ type ApiAsset = {
   location: string;
   available_for_use_date: string | null;
   gross_purchase_amount: string | number;
+  salvage_value?: string | number;
+  depreciation_method?: string;
+  total_number_of_depreciations?: number;
+  accumulated_depreciation?: string | number;
+  net_book_value?: string | number;
+  custodian?: string | null;
   status: string;
   created_at: string;
   updated_at: string;
 };
 
 function mapApiAsset(asset: ApiAsset): Record<string, unknown> {
+  const gross = Number(asset.gross_purchase_amount || 0);
+  const accum = Number(asset.accumulated_depreciation || 0);
+  const nbv = asset.net_book_value !== undefined ? Number(asset.net_book_value) : Math.max(0, gross - accum);
   return {
     ...asset,
     id: String(asset.id),
     name: asset.asset_code,
+    gross_purchase_amount: gross,
+    salvage_value: Number(asset.salvage_value || 0),
+    accumulated_depreciation: accum,
+    net_book_value: nbv,
+    amount: nbv || gross,
+    party: asset.location || 'ARG Textiles',
+    posting_date: asset.available_for_use_date || (asset.created_at ? asset.created_at.slice(0, 10) : ''),
   };
 }
+
+const ASSET_CATEGORIES_DATA = [
+  { name: 'CAT-01', category_name: 'Plant & Heavy Machinery', depreciation_method: 'Straight Line', total_number_of_depreciations: 10, depreciation_rate: '10.0%', fixed_asset_account: '1200 - Plant & Machinery', status: 'Active' },
+  { name: 'CAT-02', category_name: 'Commercial Vehicles', depreciation_method: 'Straight Line', total_number_of_depreciations: 5, depreciation_rate: '20.0%', fixed_asset_account: '1210 - Commercial Vehicles', status: 'Active' },
+  { name: 'CAT-03', category_name: 'IT & Data Infrastructure', depreciation_method: 'Straight Line', total_number_of_depreciations: 3, depreciation_rate: '33.3%', fixed_asset_account: '1220 - IT Infrastructure', status: 'Active' },
+  { name: 'CAT-04', category_name: 'Utility & Power Systems', depreciation_method: 'Straight Line', total_number_of_depreciations: 10, depreciation_rate: '10.0%', fixed_asset_account: '1240 - Power Equipment', status: 'Active' },
+  { name: 'CAT-05', category_name: 'Office Furniture & Fixtures', depreciation_method: 'Straight Line', total_number_of_depreciations: 10, depreciation_rate: '10.0%', fixed_asset_account: '1230 - Furniture & Fixtures', status: 'Active' },
+  { name: 'CAT-06', category_name: 'Material Handling Equipment', depreciation_method: 'Straight Line', total_number_of_depreciations: 8, depreciation_rate: '12.5%', fixed_asset_account: '1250 - Material Handling', status: 'Active' },
+];
+
+const ASSET_LOCATIONS_DATA = [
+  { name: 'LOC-01', location_name: 'Lahore Mill - Loom Unit 1', parent_location: 'ARG Textiles Lahore', city: 'Lahore', address: 'Plot 42, Weaving Sector, Manga Mandi', custodian: 'Tariq Mahmood', status: 'Active' },
+  { name: 'LOC-02', location_name: 'Lahore Mill - Finishing Section', parent_location: 'ARG Textiles Lahore', city: 'Lahore', address: 'Dyeing & Bleaching Wing', custodian: 'Farhan Saeed', status: 'Active' },
+  { name: 'LOC-03', location_name: 'Lahore Mill - Power House', parent_location: 'ARG Textiles Lahore', city: 'Lahore', address: 'Generator Complex Bay 2', custodian: 'Zubair Ahmed', status: 'Active' },
+  { name: 'LOC-04', location_name: 'Karachi Regional Depot', parent_location: 'ARG Textiles Karachi', city: 'Karachi', address: 'Port Qasim Logistics Park, Shed 4', custodian: 'Rashid Minhas', status: 'Active' },
+  { name: 'LOC-05', location_name: 'Head Office - Tech Wing', parent_location: 'ARG Textiles Lahore', city: 'Lahore', address: 'Gulberg III Main Boulevard', custodian: 'Kashif Ali', status: 'Active' },
+  { name: 'LOC-06', location_name: 'Faisalabad Facility', parent_location: 'ARG Textiles Lahore', city: 'Faisalabad', address: 'Small Industrial Estate Unit 2', custodian: 'Irfan Ullah', status: 'Active' },
+];
+
+const ASSET_DEPRECIATIONS_DATA = [
+  { name: 'DEP-2026-001', asset: 'AST-2026-0001 · Toyota Air Jet Loom JAT-910', schedule_date: '2026-06-30', fiscal_year: 'FY 2026-27', depreciation_amount: 1850000, accumulated_depreciation: 3700000, net_book_value: 14800000, status: 'Scheduled' },
+  { name: 'DEP-2026-002', asset: 'AST-2026-0002 · Thies Fabric Dyeing Machine', schedule_date: '2026-06-30', fiscal_year: 'FY 2026-27', depreciation_amount: 2400000, accumulated_depreciation: 4800000, net_book_value: 19200000, status: 'Scheduled' },
+  { name: 'DEP-2026-003', asset: 'AST-2026-0003 · Caterpillar Industrial Generator', schedule_date: '2026-06-30', fiscal_year: 'FY 2026-27', depreciation_amount: 1280000, accumulated_depreciation: 2560000, net_book_value: 10240000, status: 'Scheduled' },
+  { name: 'DEP-2026-004', asset: 'AST-2026-0004 · Isuzu 10-Ton Logistics Truck', schedule_date: '2026-06-30', fiscal_year: 'FY 2026-27', depreciation_amount: 1700000, accumulated_depreciation: 3400000, net_book_value: 5100000, status: 'Scheduled' },
+  { name: 'DEP-2026-005', asset: 'AST-2026-0006 · Dell PowerEdge Enterprise Cluster', schedule_date: '2026-06-30', fiscal_year: 'FY 2026-27', depreciation_amount: 1583333, accumulated_depreciation: 1583333, net_book_value: 3166667, status: 'Booked' },
+  { name: 'DEP-2026-006', asset: 'AST-2026-0008 · Rieter High-Speed Draw Frame', schedule_date: '2026-06-30', fiscal_year: 'FY 2026-27', depreciation_amount: 1530000, accumulated_depreciation: 3060000, net_book_value: 12240000, status: 'Scheduled' },
+];
+
+const ASSET_MAINTENANCE_DATA = [
+  { name: 'MNT-2026-001', asset_name: 'AST-2026-0001 · Toyota Air Jet Loom JAT-910', maintenance_type: 'Preventive Service', periodicity: 'Monthly', start_date: '2026-10-01', next_due_date: '2026-11-15', assigned_technician: 'Toyota Textile Technicians', cost_estimate: 120000, status: 'Scheduled' },
+  { name: 'MNT-2026-002', asset_name: 'AST-2026-0002 · Thies Fabric Dyeing Machine', maintenance_type: 'Calibration & Tuning', periodicity: 'Quarterly', start_date: '2026-09-10', next_due_date: '2026-12-10', assigned_technician: 'In-house Maintenance Team', cost_estimate: 85000, status: 'Scheduled' },
+  { name: 'MNT-2026-003', asset_name: 'AST-2026-0003 · Caterpillar Generator', maintenance_type: 'Safety & Electrical Audit', periodicity: 'Bi-Annual', start_date: '2026-08-01', next_due_date: '2026-11-20', assigned_technician: 'Pak Heavy Electricals', cost_estimate: 150000, status: 'Scheduled' },
+  { name: 'MNT-2026-004', asset_name: 'AST-2026-0005 · Toyota Hilux 4x4', maintenance_type: 'Breakdown Repair', periodicity: 'Monthly', start_date: '2026-10-25', next_due_date: '2026-11-08', assigned_technician: 'Toyota Indus Motors Authorized', cost_estimate: 95000, status: 'In Progress' },
+  { name: 'MNT-2026-005', asset_name: 'AST-2026-0007 · Atlas Copco Rotary Compressor', maintenance_type: 'Preventive Service', periodicity: 'Annual', start_date: '2026-05-15', next_due_date: '2026-11-01', assigned_technician: 'Atlas Copco Certified Pakistan', cost_estimate: 220000, status: 'Overdue' },
+];
+
 
 export type FieldSchema = { fieldname:string; label?:string; fieldtype:string; options?:string|null; reqd?:number|null; read_only?:number|null; in_list_view?:number|null; in_standard_filter?:number|null; depends_on?:string|null; default?:string|null; description?:string|null; hidden?:number|null };
 export type ScreenSchema = { kind:'DocType'|'Report'; name:string; module?:string; fields?:FieldSchema[]; tabs?:string[]; ref_doctype?:string; roles?:string[]; report_type?:string; filters?:unknown[]; columns?:unknown[]; source?:string };
@@ -63,10 +161,21 @@ export function seedRecords(target:string,schema?:ScreenSchema,count=10){const f
 const ARG_PROJECT_NAMES=['Ai Tutor','ERP','Voicescribe','FrietCore','Axiom','External LLM','Project Management'];
 function seedArgProjects(schema?:ScreenSchema){return ARG_PROJECT_NAMES.map((projectName,i)=>{const id=`QARC-PROJ-${String(i+1).padStart(3,'0')}`;const row:Record<string,unknown>={};for(const field of schema?.fields||[])if(field.fieldname)row[field.fieldname]='';Object.assign(row,{name:id,project_name:projectName,customer:'QARC',status:'Open',percent_complete:0,expected_start_date:'',expected_end_date:''});return row})}
 const storageKey=(target:string,scope?:string)=>scope==='arg_projects'&&target==='Project'?`arg-erp-mock:arg-projects:${target}`:`arg-erp-mock:${target}`;
-function readRecords(target:string,schema?:ScreenSchema,scope?:string){try{const saved=localStorage.getItem(storageKey(target,scope));if(saved)return JSON.parse(saved) as Record<string,unknown>[]}catch{}return scope==='arg_projects'&&target==='Project'?seedArgProjects(schema):seedRecords(target,schema)}
+function readRecords(target:string,schema?:ScreenSchema,scope?:string){
+  try{
+    const saved=localStorage.getItem(storageKey(target,scope));
+    if(saved) return JSON.parse(saved) as Record<string,unknown>[];
+  }catch{}
+  if(scope==='arg_projects'&&target==='Project') return seedArgProjects(schema);
+  if(target==='Asset Category') return ASSET_CATEGORIES_DATA;
+  if(target==='Location') return ASSET_LOCATIONS_DATA;
+  if(target==='Asset Depreciation Schedule') return ASSET_DEPRECIATIONS_DATA;
+  if(target==='Asset Maintenance') return ASSET_MAINTENANCE_DATA;
+  return seedRecords(target,schema);
+}
 function writeRecords(target:string,rows:Record<string,unknown>[],scope?:string){localStorage.setItem(storageKey(target,scope),JSON.stringify(rows))}
-function fallbackFields(target:string):FieldSchema[]{const per:Record<string,string[]>={'Sales Invoice':['customer','posting_date','due_date','grand_total','status'],'Purchase Invoice':['supplier','posting_date','due_date','grand_total','status'],'Sales Order':['customer','transaction_date','delivery_date','grand_total','status'],'Purchase Order':['supplier','transaction_date','schedule_date','grand_total','status'],Customer:['customer_name','customer_group','territory','default_currency','disabled'],Supplier:['supplier_name','supplier_group','supplier_type','country','disabled'],Item:['item_code','item_name','item_group','stock_uom','standard_rate','disabled'],Project:['project_name','status','expected_start_date','expected_end_date','percent_complete'],Task:['subject','status','priority','exp_start_date','exp_end_date'], 'Work Order':['production_item','qty','planned_start_date','status','produced_qty'],'Quality Inspection':['item_code','inspection_type','inspection_date','inspected_by','status'],Issue:['subject','customer','status','priority','raised_by'],Asset:['asset_name','asset_category','location','available_for_use_date','gross_purchase_amount','status'],'Bank Transaction':['date','description','withdrawal','deposit','status'],'Bank Account':['account_name','bank','account_type','company','is_default'],'Payment Entry':['payment_type','posting_date','party','paid_amount','status'],'Journal Entry':['voucher_type','posting_date','user_remark','total_debit','total_credit','status'],Lead:['lead_name','company_name','status','lead_owner','email_id'],Opportunity:['title','party_name','sales_stage','expected_closing','opportunity_amount','status']};return (per[target]||['name','status','company','posting_date','amount']).map((x)=>({fieldname:x,label:x.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),fieldtype:/date/.test(x)?'Date':/amount|total|rate|value|debit|credit|qty/.test(x)?'Currency':x==='disabled'||x==='is_default'?'Check':x==='status'?'Select':'Data',in_list_view:1,in_standard_filter:1,reqd:0}))}
-function viewFields(target:string,schema?:ScreenSchema){const fields=schema?.fields?.filter(x=>!x.hidden&&x.label);const preferred=['name',...(target==='Sales Invoice'?['customer','posting_date','due_date','grand_total','status']:target==='Purchase Invoice'?['supplier','posting_date','due_date','grand_total','status']:target==='Customer'?['customer_name','customer_group','territory','default_currency','disabled']:target==='Supplier'?['supplier_name','supplier_group','country','disabled']:target==='Item'?['item_code','item_name','item_group','stock_uom','standard_rate','disabled']:target==='Project'?['project_name','status','expected_start_date','expected_end_date','percent_complete']:target==='Task'?['subject','status','priority','exp_start_date','exp_end_date']:target==='Work Order'?['production_item','qty','planned_start_date','status','produced_qty']:target==='Issue'?['subject','customer','status','priority','raised_by']:target==='Lead'?['lead_name','company_name','status','lead_owner','email_id']:target==='Opportunity'?['title','party_name','sales_stage','expected_closing','opportunity_amount','status']:[])];if(fields?.length){const map=new Map(fields.map(x=>[x.fieldname,x]));const selected=preferred.map(k=>map.get(k)).filter(Boolean) as FieldSchema[];for(const f of fields.filter(x=>x.in_list_view)){if(selected.length>=7)break;if(!selected.some(y=>y.fieldname===f.fieldname))selected.push(f)}for(const f of fields){if(selected.length>=6)break;if(!selected.some(y=>y.fieldname===f.fieldname)&&!['Check','HTML','Table','Read Only','Text Editor','Code'].includes(f.fieldtype))selected.push(f)}return selected.slice(0,7)}return fallbackFields(target)}
+function fallbackFields(target:string):FieldSchema[]{const per:Record<string,string[]>={'Sales Invoice':['party_name','posting_date','due_date','net_total','tax_rate','grand_total','payment_terms','remarks','status'],'Purchase Invoice':['party_name','posting_date','due_date','net_total','tax_rate','grand_total','payment_terms','remarks','status'],'Sales Order':['customer','transaction_date','delivery_date','grand_total','status'],'Purchase Order':['supplier','transaction_date','schedule_date','grand_total','status'],Customer:['customer_name','customer_group','territory','default_currency','disabled'],Supplier:['supplier_name','supplier_group','supplier_type','country','disabled'],Item:['item_code','item_name','item_group','stock_uom','standard_rate','disabled'],Project:['project_name','status','expected_start_date','expected_end_date','percent_complete'],Task:['subject','status','priority','exp_start_date','exp_end_date'], 'Work Order':['production_item','qty','planned_start_date','status','produced_qty'],'Quality Inspection':['item_code','inspection_type','inspection_date','inspected_by','status'],Issue:['subject','customer','status','priority','raised_by'],Asset:['asset_name','asset_category','location','available_for_use_date','gross_purchase_amount','salvage_value','depreciation_method','total_number_of_depreciations','accumulated_depreciation','net_book_value','custodian','status'],'Asset Category':['category_name','depreciation_method','total_number_of_depreciations','depreciation_rate','fixed_asset_account','status'],'Location':['location_name','parent_location','city','address','custodian','status'],'Asset Depreciation Schedule':['asset','schedule_date','fiscal_year','depreciation_amount','accumulated_depreciation','net_book_value','status'],'Asset Maintenance':['asset_name','maintenance_type','periodicity','start_date','next_due_date','assigned_technician','cost_estimate','status'],'Bank Transaction':['date','description','withdrawal','deposit','status'],'Bank Account':['account_name','bank','account_type','company','is_default'],'Payment Entry':['payment_type','posting_date','party','paid_amount','status'],'Journal Entry':['voucher_type','posting_date','user_remark','total_debit','total_credit','status'],Lead:['lead_name','company_name','status','lead_owner','email_id'],Opportunity:['title','party_name','sales_stage','expected_closing','opportunity_amount','status']};return (per[target]||['name','status','company','posting_date','amount']).map((x)=>({fieldname:x,label:x.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),fieldtype:/date/.test(x)?'Date':/amount|total|rate|value|debit|credit|qty/.test(x)?'Currency':x==='disabled'||x==='is_default'?'Check':x==='status'?'Select':'Data',in_list_view:1,in_standard_filter:1,reqd:0}))}
+function viewFields(target:string,schema?:ScreenSchema){const fields=schema?.fields?.filter(x=>!x.hidden&&x.label);const preferred=['name',...(target==='Sales Invoice'?['customer','posting_date','due_date','grand_total','status']:target==='Purchase Invoice'?['supplier','posting_date','due_date','grand_total','status']:target==='Customer'?['customer_name','customer_group','territory','default_currency','disabled']:target==='Supplier'?['supplier_name','supplier_group','country','disabled']:target==='Item'?['item_code','item_name','item_group','stock_uom','standard_rate','disabled']:target==='Project'?['project_name','status','expected_start_date','expected_end_date','percent_complete']:target==='Task'?['subject','status','priority','exp_start_date','exp_end_date']:target==='Work Order'?['production_item','qty','planned_start_date','status','produced_qty']:target==='Issue'?['subject','customer','status','priority','raised_by']:target==='Lead'?['lead_name','company_name','status','lead_owner','email_id']:target==='Opportunity'?['title','party_name','sales_stage','expected_closing','opportunity_amount','status']:target==='Sales Invoice'?['name','party_name','posting_date','due_date','grand_total','outstanding_amount','status']:target==='Purchase Invoice'?['name','party_name','posting_date','due_date','grand_total','outstanding_amount','status']:target==='Asset'?['name','asset_name','asset_category','location','gross_purchase_amount','net_book_value','status']:target==='Asset Category'?['name','category_name','depreciation_method','total_number_of_depreciations','depreciation_rate','status']:target==='Location'?['name','location_name','parent_location','city','custodian','status']:target==='Asset Depreciation Schedule'?['name','asset','schedule_date','fiscal_year','depreciation_amount','net_book_value','status']:target==='Asset Maintenance'?['name','asset_name','maintenance_type','periodicity','next_due_date','assigned_technician','status']:[])];if(fields?.length){const map=new Map(fields.map(x=>[x.fieldname,x]));const selected=preferred.map(k=>map.get(k)).filter(Boolean) as FieldSchema[];for(const f of fields.filter(x=>x.in_list_view)){if(selected.length>=7)break;if(!selected.some(y=>y.fieldname===f.fieldname))selected.push(f)}for(const f of fields){if(selected.length>=6)break;if(!selected.some(y=>y.fieldname===f.fieldname)&&!['Check','HTML','Table','Read Only','Text Editor','Code'].includes(f.fieldtype))selected.push(f)}return selected.slice(0,7)}return fallbackFields(target)}
 function displayValue(record:Record<string,unknown>,field:FieldSchema){let value=record[field.fieldname]??'—';if(field.fieldtype==='Check')value=value?'Yes':'No';if(typeof value==='number'&&/currency|amount|total|rate|value|cost|debit|credit|paid|balance/.test((field.fieldname+' '+field.label).toLowerCase()))return formatAmount(value);if(field.fieldtype==='Date'&&typeof value==='string'){const d=new Date(value+'T00:00:00');if(!Number.isNaN(d.valueOf()))return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}return String(value)}
 function saveCsv(target:string,rows:Record<string,unknown>[],columns:FieldSchema[],notify:(m:string)=>void){const csv=[columns.map(f=>f.label||f.fieldname).join(','),...rows.map(r=>columns.map(f=>`"${String(r[f.fieldname]??'').replace(/"/g,'""')}"`).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${slug(target)}-mock-report.csv`;a.click();URL.revokeObjectURL(a.href);notify(`${rows.length} ${target} rows exported`)}
 
@@ -184,6 +293,17 @@ export function DomainWorkspace({
   notify: (message: string) => void;
 }) {
   const formFields = useMemo(() => {
+    if (target === 'Sales Invoice' || target === 'Purchase Invoice' || title === 'Credit Note' || title === 'Debit Note') {
+      return [
+        { fieldname: 'party_name', label: (target === 'Purchase Invoice' || title === 'Debit Note') ? 'Supplier / Vendor Name' : 'Customer / Client Name', fieldtype: 'Data', reqd: 1 },
+        { fieldname: 'net_total', label: 'Net Amount (PKR)', fieldtype: 'Currency', reqd: 1, default: '100000' },
+        { fieldname: 'posting_date', label: 'Posting Date', fieldtype: 'Date', default: 'Today' },
+        { fieldname: 'due_date', label: 'Due Date', fieldtype: 'Date' },
+        { fieldname: 'payment_terms', label: 'Payment Terms', fieldtype: 'Select', options: 'Net 30 Days\nNet 15 Days\nImmediate / Cash\nDue on Receipt', default: 'Net 30 Days' },
+        { fieldname: 'remarks', label: 'Remarks / Notes', fieldtype: 'Small Text' }
+      ];
+    }
+
     const all = schema?.fields?.filter(
       f =>
         f.label &&
@@ -194,7 +314,7 @@ export function DomainWorkspace({
     const required = all.filter(f => f.reqd);
 
     return [...required, ...all.filter(f => !required.includes(f))].slice(0, 12);
-  }, [schema, target]);
+  }, [schema, target, title]);
 
   const columns = useMemo(() => viewFields(target, schema), [target, schema]);
 
@@ -216,6 +336,7 @@ export function DomainWorkspace({
   const canDelete = canPerformAction(user?.roles, 'DELETE', moduleKey);
 
   const isAssets = target === 'Asset';
+  const isInvoices = target === 'Sales Invoice' || target === 'Purchase Invoice' || title === 'Credit Note' || title === 'Debit Note';
 
   // Load real Assets from the Python backend.
   useEffect(() => {
@@ -249,6 +370,50 @@ export function DomainWorkspace({
       cancelled = true;
     };
   }, [isAssets]);
+
+  // Load real Invoices from the Python backend.
+  useEffect(() => {
+    if (!isInvoices) return;
+
+    let cancelled = false;
+
+    async function loadInvoices() {
+      try {
+        let typeParam = 'Sales Invoice';
+        if (title === 'Credit Note') typeParam = 'Credit Note';
+        else if (title === 'Debit Note') typeParam = 'Debit Note';
+        else if (target === 'Purchase Invoice') typeParam = 'Purchase Invoice';
+
+        const response = await fetch(`${INVOICES_API}/?invoice_type=${encodeURIComponent(typeParam)}`);
+
+        if (!response.ok) {
+          throw new Error('Unable to load invoices');
+        }
+
+        const invs: ApiInvoice[] = await response.json();
+
+        if (!cancelled) {
+          setRows(invs.map(mapApiInvoice));
+        }
+      } catch {
+        if (!cancelled) {
+          notify('Unable to load invoices. Check that the backend is running.');
+        }
+      }
+    }
+
+    void loadInvoices();
+
+    function handleExternalUpdate() {
+      void loadInvoices();
+    }
+    window.addEventListener('arg-erp-invoices-updated', handleExternalUpdate);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('arg-erp-invoices-updated', handleExternalUpdate);
+    };
+  }, [isInvoices, target, title]);
 
   const statuses = [
     'All statuses',
@@ -318,6 +483,25 @@ export function DomainWorkspace({
       return;
     }
 
+    if (isInvoices) {
+      try {
+        let typeParam = 'Sales Invoice';
+        if (title === 'Credit Note') typeParam = 'Credit Note';
+        else if (title === 'Debit Note') typeParam = 'Debit Note';
+        else if (target === 'Purchase Invoice') typeParam = 'Purchase Invoice';
+
+        const response = await fetch(`${INVOICES_API}/?invoice_type=${encodeURIComponent(typeParam)}`);
+        if (response.ok) {
+          const invs: ApiInvoice[] = await response.json();
+          setRows(invs.map(mapApiInvoice));
+          notify('Invoices refreshed from the backend');
+        }
+      } catch {
+        notify('Could not refresh invoices');
+      }
+      return;
+    }
+
     const next = readRecords(target, schema, moduleKey);
     setRows(next);
     notify(`${target} list refreshed`);
@@ -370,6 +554,54 @@ export function DomainWorkspace({
       return;
     }
 
+    // Create Invoices through FastAPI.
+    if (isInvoices) {
+      try {
+        let typeVal = 'Sales Invoice';
+        if (title === 'Credit Note') typeVal = 'Credit Note';
+        else if (title === 'Debit Note') typeVal = 'Debit Note';
+        else if (target === 'Purchase Invoice') typeVal = 'Purchase Invoice';
+
+        const partyVal = String(form.party_name || form.customer || form.supplier || form.party || '').trim();
+        if (!partyVal) {
+          notify('Please enter a Customer or Supplier party name');
+          return;
+        }
+
+        const response = await fetch(INVOICES_API + '/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            invoice_type: typeVal,
+            party_name: partyVal,
+            posting_date: form.posting_date || null,
+            due_date: form.due_date || null,
+            net_total: Number(form.net_total || form.grand_total || form.amount || 0),
+            status: String(form.status || 'Draft'),
+            payment_terms: String(form.payment_terms || 'Net 30 Days'),
+            remarks: String(form.remarks || '')
+          })
+        });
+
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.detail || 'Could not create invoice');
+        }
+
+        const created: ApiInvoice = await response.json();
+        setRows(current => [mapApiInvoice(created), ...current]);
+        setShowForm(false);
+        setPage(1);
+        setForm({});
+        notify(`Invoice ${created.invoice_number} created successfully`);
+      } catch (error) {
+        notify(error instanceof Error ? error.message : 'Could not create invoice');
+      }
+      return;
+    }
+
     // Create Assets through FastAPI.
     if (isAssets) {
       try {
@@ -384,6 +616,10 @@ export function DomainWorkspace({
             location: String(form.location ?? '').trim(),
             available_for_use_date: form.available_for_use_date || null,
             gross_purchase_amount: Number(form.gross_purchase_amount ?? 0),
+            salvage_value: Number(form.salvage_value ?? 0),
+            depreciation_method: String(form.depreciation_method || 'Straight Line'),
+            total_number_of_depreciations: Number(form.total_number_of_depreciations || 5),
+            custodian: String(form.custodian || 'Tariq Mahmood'),
             status: String(form.status || 'Draft')
           })
         });
@@ -494,6 +730,25 @@ export function DomainWorkspace({
   }
 
   async function deleteSelected() {
+    if (isInvoices) {
+      try {
+        const selectedRecords = rows.filter(r => selected.includes(String(r.name)));
+        await Promise.all(
+          selectedRecords.map(async record => {
+            const response = await fetch(`${INVOICES_API}/${Number(record.id)}`, { method: 'DELETE' });
+            if (!response.ok) throw new Error('Could not delete invoice');
+          })
+        );
+        setRows(current => current.filter(r => !selected.includes(String(r.name))));
+        setSelected([]);
+        setConfirmDelete(false);
+        notify('Selected invoices deleted successfully');
+      } catch {
+        notify('Could not delete all selected invoices');
+      }
+      return;
+    }
+
     if (isAssets) {
       try {
         const selectedRecords = rows.filter(r =>
@@ -887,11 +1142,11 @@ export function DomainWorkspace({
                 </span>
 
                 <div>
-                  <h2>New {target}</h2>
+                  <h2>New {title}</h2>
                   <p>
                     {isAssets
                       ? 'Enter asset details. The record will be saved to the ARG ERP database.'
-                      : 'Fields follow the current ERPNext DocType schema. Saved to local mock data.'}
+                      : isInvoices ? 'Enter invoice details. The record will be saved to the ARG ERP database.' : 'Fields follow the current ERPNext DocType schema. Saved to local mock data.'}
                   </p>
                 </div>
               </div>
@@ -982,7 +1237,7 @@ export function DomainWorkspace({
 }
 
 
-function ReportControls({target,scope,schema,rows,columns,notify}:{target:string;scope:string;schema?:ScreenSchema;rows:Record<string,unknown>[];columns:FieldSchema[];notify:(message:string)=>void}){const [from,setFrom]=useState('2026-07-01');const [to,setTo]=useState('2027-06-30');const [group,setGroup]=useState('Monthly');const [company,setCompany]=useState('ARG Textiles Lahore');const source=readRecords(schema?.ref_doctype||target,schema,scope);const data=source.length?source:rows;return <section className="card reportFilterPanel"><div className="reportFilterHeading"><div><span className="filterTag"><BarChart3 size={13}/>{schema?.report_type||'ERPNext report'}{schema?.roles?.length?` · ${schema.roles.length} source roles`:''}</span><h3>Report filters</h3><p>Set a period and grouping. Results and chart update locally from the mock records.</p></div><button className="button secondary" onClick={()=>{setFrom('2026-07-01');setTo('2027-06-30');setGroup('Monthly');setCompany('ARG Textiles Lahore');notify('Report filters reset')}}>Reset filters</button></div><div className="reportControls"><label>Company<select value={company} onChange={e=>setCompany(e.target.value)}><option>ARG Textiles Lahore</option><option>ARG Textiles Karachi</option><option>Export Division</option></select></label><label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><label>Periodicity<select value={group} onChange={e=>setGroup(e.target.value)}><option>Monthly</option><option>Quarterly</option><option>Weekly</option></select></label><button className="button primary" onClick={()=>notify(`${target} regenerated for ${company}`)}><Activity size={15}/> Run report</button></div><div className="reportResults"><div><h3>{target}</h3><p>{schema?.ref_doctype?`Reference: ${schema.ref_doctype} · `:''}{from} through {to} · {group.toLowerCase()}</p></div><div className="reportTotals"><span>{data.length} rows</span><b>{target==='Project Summary'?'Not provided':formatAmount(data.reduce((sum,r)=>sum+Number(r.amount||r.grand_total||r.opportunity_amount||r.paid_amount||r.standard_rate||0),0))}</b><small>{target==='Project Summary'?'No project values entered':'Mock total'}</small></div></div>{target==='Project Summary'?<div className="projectReportEmpty">Project dates, budgets, and progress will appear here after those details are added to the register.</div>:<div className="reportMiniChart">{data.slice(0,12).map((r,i)=>{const n=Number(r.amount||r.grand_total||r.opportunity_amount||r.paid_amount||r.standard_rate||AMOUNTS[i%10]);return <div key={String(r.name||i)} title={`${r.name}: ${formatAmount(n)}`}><i style={{height:`${Math.min(95,22+n/30000)}%`}}/><small>{['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'][i%12]}</small></div>})}</div>}</section>}
+function ReportControls({target,scope,schema,rows,columns,notify}:{target:string;scope:string;schema?:ScreenSchema;rows:Record<string,unknown>[];columns:FieldSchema[];notify:(message:string)=>void}){const [from,setFrom]=useState('2026-07-01');const [to,setTo]=useState('2027-06-30');const [group,setGroup]=useState('Monthly');const [company,setCompany]=useState('ARG Textiles Lahore');const source=readRecords(schema?.ref_doctype||target,schema,scope);const data=source.length?source:rows;return <section className="card reportFilterPanel"><div className="reportFilterHeading"><div><span className="filterTag"><BarChart3 size={13}/>{schema?.report_type||'ERPNext report'}{schema?.roles?.length?` · ${schema.roles.length} source roles`:''}</span><h3>Report filters</h3><p>Set a period and grouping. Results and chart update locally from the mock records.</p></div><button className="button secondary" onClick={()=>{setFrom('2026-07-01');setTo('2027-06-30');setGroup('Monthly');setCompany('ARG Textiles Lahore');notify('Report filters reset')}}>Reset filters</button></div><div className="reportControls"><label>Company<select value={company} onChange={e=>setCompany(e.target.value)}><option>ARG Textiles Lahore</option><option>ARG Textiles Karachi</option><option>Export Division</option></select></label><label>From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><label>Periodicity<select value={group} onChange={e=>setGroup(e.target.value)}><option>Monthly</option><option>Quarterly</option><option>Weekly</option></select></label><button className="button primary" onClick={()=>notify(`${target} regenerated for ${company}`)}><Activity size={15}/> Run report</button></div><div className="reportResults"><div><h3>{target}</h3><p>{schema?.ref_doctype?`Reference: ${schema.ref_doctype} · `:''}{from} through {to} · {group.toLowerCase()}</p></div><div className="reportTotals"><span>{data.length} rows</span><b>{target==='Project Summary'?'Not provided':formatAmount(data.reduce((sum,r:any)=>sum+Number(r.amount||r.grand_total||r.opportunity_amount||r.paid_amount||r.standard_rate||0),0))}</b><small>{target==='Project Summary'?'No project values entered':'Mock total'}</small></div></div>{target==='Project Summary'?<div className="projectReportEmpty">Project dates, budgets, and progress will appear here after those details are added to the register.</div>:<div className="reportMiniChart">{data.slice(0,12).map((r:any,i)=>{const n=Number(r.amount||r.grand_total||r.opportunity_amount||r.paid_amount||r.standard_rate||AMOUNTS[i%10]);return <div key={String(r.name||i)} title={`${r.name}: ${formatAmount(n)}`}><i style={{height:`${Math.min(95,22+n/30000)}%`}}/><small>{['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'][i%12]}</small></div>})}</div>}</section>}
 
 function WorkflowWorkspace({title,target,moduleKey,notify}:{title:string;target:string;moduleKey:string;notify:(message:string)=>void}){const [step,setStep]=useState(0);const [units,setUnits]=useState(3);const [cart,setCart]=useState<string[]>([]);if(moduleKey==='banking')return <BankingWorkflow title={title} target={target} notify={notify}/>;const isPos=title==='POS';const isShop=title==='Shop Floor';const isFunnel=title==='Sales Funnel';const cards=isFunnel?[['New',28],['Qualified',16],['Proposal',9],['Won',5]]:isShop?[['Ready',4],['In progress',7],['Blocked',2],['Quality check',3]]:[['Draft',12],['Awaiting action',8],['Completed today',19],['Needs review',3]];const items=['Combed Cotton 30s','Dyed Poplin Fabric','Finished Shirt · Navy','Packaging carton'];return <section className="card workflowPanel"><div className="workflowHead"><span className="filterTag"><Activity size={14}/>{moduleKey==='manufacturing'?'Production workflow':moduleKey==='crm'?'Pipeline workflow':moduleKey==='selling'?'Point of sale':'ERPNext page workflow'}</span><h3>{title}</h3><p>{isPos?'Build a local sales cart and simulate a mock checkout.':isShop?'Start, pause, and complete the sample shop-floor jobs.':isFunnel?'Move sample prospects through actual sales stages.':`A task workspace for ${title} with local preview state.`}</p></div>{isPos?<div className="posWorkspace"><div className="posCatalog"><h4>Quick add items</h4>{items.map((x,i)=><button key={x} onClick={()=>setCart([...cart,x])}><Package size={17}/><span><b>{x}</b><small>{formatAmount(12500+i*6400)} · In stock</small></span><Plus size={15}/></button>)}</div><div className="posCart"><h4>Current cart <span>{cart.length} items</span></h4>{cart.map((x,i)=><div key={i}><span>{x}</span><b>{formatAmount(12500+i*6400)}</b><button onClick={()=>setCart(cart.filter((_,j)=>j!==i))}><X size={14}/></button></div>)}<footer><span>Total</span><b>{formatAmount(cart.reduce((a,_,i)=>a+12500+i*6400,0))}</b></footer><button className="button primary" disabled={!cart.length} onClick={()=>{setCart([]);notify('Mock POS invoice saved as a draft')}}>Complete mock checkout</button></div></div>:<><div className="workflowStats">{cards.map(([label,num])=><button className={'workflowStat '+(step===cards.findIndex(c=>c[0]===label)?'chosen':'')} key={String(label)} onClick={()=>setStep(cards.findIndex(c=>c[0]===label))}><small>{label}</small><b>{num}</b></button>)}</div><div className="workflowItems">{items.slice(0,3).map((name,i)=><article key={name}><span className="workflowItemIcon">{isShop?<Factory size={17}/>:isFunnel?<Target size={17}/>:<ClipboardCheck size={17}/>}</span><div><b>{isShop?`WO-2026-0${56+i} · ${name}`:isFunnel?`${name} · ${PEOPLE[i]}`:`${target}-${String(214-i).padStart(3,'0')} · ${name}`}</b><small>{isShop?`${[1200,860,2400][i]} units · ${['Loom line 2','Knitting line 1','Finishing line'][i]}`:isFunnel?`Expected value ${formatAmount(AMOUNTS[i])} · close ${['04 Nov','12 Nov','28 Nov'][i]}`:`Assigned to ${PEOPLE[i]} · updated ${i+1}h ago`}</small></div><button className="button secondary" onClick={()=>notify(isShop?`Work order ${['started','paused','completed'][step%3]}`:isFunnel?'Opportunity moved to '+cards[(step+1)%cards.length][0]:'Workflow step updated')}>{isShop?['Start','Pause','Complete'][step%3]:isFunnel?'Move stage':'Update'}</button></article>)}</div>{isFunnel&&<button className="textButton" onClick={()=>setStep((step+1)%cards.length)}>Advance pipeline stage <ArrowRight size={15}/></button>}</>}</section>}
 
@@ -1017,6 +1272,7 @@ export function DomainDetail({
     ) || fallbackFields(target);
 
   const isAssets = target === 'Asset';
+  const isInvoices = target === 'Sales Invoice' || target === 'Purchase Invoice' || title === 'Credit Note' || title === 'Debit Note';
 
   const [data, setData] = useState(() =>
     readRecords(target, schema, scope)
@@ -1082,6 +1338,33 @@ export function DomainDetail({
       cancelled = true;
     };
   }, [isAssets, recordId]);
+
+  // Load the selected Invoice from the Python backend.
+  useEffect(() => {
+    if (!isInvoices) return;
+
+    let cancelled = false;
+
+    async function loadInvoice() {
+      try {
+        const response = await fetch(`${INVOICES_API}/`);
+        if (!response.ok) throw new Error('Could not load invoices');
+        const invs: ApiInvoice[] = await response.json();
+        const found = invs.find(i => i.invoice_number === recordId || String(i.id) === recordId);
+        if (found && !cancelled) {
+          setForm(mapApiInvoice(found));
+        }
+      } catch {
+        // Fallback
+      }
+    }
+
+    void loadInvoice();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isInvoices, recordId]);
 
   const tabs = Array.from(
     new Set([
@@ -1194,11 +1477,12 @@ export function DomainDetail({
               asset_name: String(form.asset_name ?? '').trim(),
               asset_category: String(form.asset_category ?? '').trim(),
               location: String(form.location ?? '').trim(),
-              available_for_use_date:
-                form.available_for_use_date || null,
-              gross_purchase_amount: Number(
-                form.gross_purchase_amount ?? 0
-              ),
+              available_for_use_date: form.available_for_use_date || null,
+              gross_purchase_amount: Number(form.gross_purchase_amount ?? 0),
+              salvage_value: Number(form.salvage_value ?? 0),
+              depreciation_method: String(form.depreciation_method || 'Straight Line'),
+              total_number_of_depreciations: Number(form.total_number_of_depreciations || 5),
+              custodian: String(form.custodian || 'Tariq Mahmood'),
               status: String(form.status || 'Draft')
             })
           }
@@ -1257,9 +1541,102 @@ export function DomainDetail({
     notify(`${target} changes saved locally`);
   }
 
-  const detailFields = fields
-    .filter(f => f.fieldtype !== 'Check')
-    .slice(0, 18);
+  async function triggerInvoiceAction(action: string) {
+    if (!form.id) return;
+    try {
+      let url = `${INVOICES_API}/${Number(form.id)}`;
+      let options: RequestInit = {};
+
+      if (action === 'submit') {
+        url += '/submit';
+        options = { method: 'POST' };
+      } else if (action === 'pay') {
+        url += '/pay';
+        options = { method: 'POST' };
+      } else if (action === 'cancel') {
+        url += '/cancel';
+        options = { method: 'POST' };
+      }
+
+      const res = await fetch(url, options);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Invoice action failed');
+      }
+
+      const updatedInv: ApiInvoice = await res.json();
+      const mapped = mapApiInvoice(updatedInv);
+      setForm(mapped);
+      setData(cur => cur.map(r => String(r.name) === recordId ? mapped : r));
+      notify(`Invoice ${action === 'pay' ? 'payment recorded' : action + 'ted'} successfully`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Action failed');
+    }
+  }
+
+  async function triggerAssetAction(action: string) {
+    if (!form.id) return;
+    try {
+      let url = `${ASSETS_API}/${Number(form.id)}`;
+      let options: RequestInit = {};
+      if (action === 'capitalize') {
+        url += '/capitalize';
+        options = { method: 'POST' };
+      } else if (action === 'depreciate') {
+        url += '/depreciate';
+        options = { method: 'POST' };
+      } else if (action === 'scrap') {
+        url += '/scrap';
+        options = { method: 'POST' };
+      } else if (action === 'maintenance') {
+        options = {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'Under Maintenance' })
+        };
+      } else if (action === 'maintenance-complete') {
+        options = {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'Capitalized / In Use' })
+        };
+      }
+      const res = await fetch(url, options);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Action failed');
+      }
+      const updatedAsset: ApiAsset = await res.json();
+      const mapped = mapApiAsset(updatedAsset);
+      setForm(mapped);
+      setData(cur => cur.map(r => String(r.name) === recordId ? mapped : r));
+      notify(`Asset ${action.replace('-', ' ')} successful`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Action failed');
+    }
+  }
+
+  const invoiceDetailFields: FieldSchema[] = [
+    { fieldname: 'invoice_number', label: 'Invoice Number', fieldtype: 'Data', read_only: 1 },
+    { fieldname: 'party_name', label: (target === 'Purchase Invoice' || title === 'Debit Note') ? 'Supplier / Vendor Name' : 'Customer / Client Name', fieldtype: 'Data' },
+    { fieldname: 'invoice_type', label: 'Invoice Type', fieldtype: 'Data', read_only: 1 },
+    { fieldname: 'status', label: 'Status', fieldtype: 'Select', read_only: 1 },
+    { fieldname: 'posting_date', label: 'Posting Date', fieldtype: 'Date' },
+    { fieldname: 'due_date', label: 'Payment Due Date', fieldtype: 'Date' },
+    { fieldname: 'payment_terms', label: 'Payment Terms', fieldtype: 'Select' },
+    { fieldname: 'net_total', label: 'Net Amount (PKR)', fieldtype: 'Currency' },
+    { fieldname: 'tax_rate', label: 'Tax Rate (%)', fieldtype: 'Percent', read_only: 1 },
+    { fieldname: 'tax_amount', label: '18% Sales Tax (GST)', fieldtype: 'Currency', read_only: 1 },
+    { fieldname: 'grand_total', label: 'Grand Total (PKR)', fieldtype: 'Currency', read_only: 1 },
+    { fieldname: 'paid_amount', label: 'Paid Amount (PKR)', fieldtype: 'Currency', read_only: 1 },
+    { fieldname: 'outstanding_amount', label: 'Outstanding Balance (PKR)', fieldtype: 'Currency', read_only: 1 },
+    { fieldname: 'company', label: 'Company', fieldtype: 'Data', read_only: 1 },
+    { fieldname: 'remarks', label: 'Remarks / Notes', fieldtype: 'Small Text' }
+  ];
+
+  const detailFields = isInvoices
+    ? invoiceDetailFields
+    : fields.filter(f => f.fieldtype !== 'Check').slice(0, 18);
 
   return (
     <div className="domainDetail">
@@ -1307,15 +1684,86 @@ export function DomainDetail({
             {editing ? 'Cancel' : 'Edit record'}
           </button>
 
-          <button className="button primary" onClick={updateStatus}>
-            {target === 'Issue'
-              ? 'Resolve issue'
-              : target === 'Work Order'
-                ? 'Advance work order'
-                : status === 'Paid'
-                  ? 'Reopen payment'
-                  : 'Submit record'}
-          </button>
+          {isInvoices ? (
+            <>
+              {status === 'Draft' && (
+                <button
+                  className="button primary"
+                  onClick={() => triggerInvoiceAction('submit')}
+                >
+                  <Check size={15} /> Submit Invoice
+                </button>
+              )}
+              {(status === 'Unpaid' || status === 'Overdue') && (
+                <button
+                  className="button primary"
+                  onClick={() => triggerInvoiceAction('pay')}
+                >
+                  <Check size={15} /> Record Payment (Mark Paid)
+                </button>
+              )}
+              {status !== 'Cancelled' && status !== 'Paid' && (
+                <button
+                  className="button secondary danger"
+                  onClick={() => triggerInvoiceAction('cancel')}
+                >
+                  <X size={15} /> Cancel Invoice
+                </button>
+              )}
+            </>
+          ) : isAssets ? (
+            <>
+              {status === 'Draft' && (
+                <button
+                  className="button primary"
+                  onClick={() => triggerAssetAction('capitalize')}
+                >
+                  <Check size={15} /> Capitalize Asset
+                </button>
+              )}
+              {status === 'Capitalized / In Use' && (
+                <>
+                  <button
+                    className="button secondary"
+                    onClick={() => triggerAssetAction('depreciate')}
+                    title="Calculate and post annual depreciation"
+                  >
+                    <TrendingUp size={15} /> Post Depreciation
+                  </button>
+                  <button
+                    className="button secondary"
+                    onClick={() => triggerAssetAction('maintenance')}
+                  >
+                    <Clock3 size={15} /> Send to Maintenance
+                  </button>
+                  <button
+                    className="button secondary danger"
+                    onClick={() => triggerAssetAction('scrap')}
+                  >
+                    <Trash2 size={15} /> Scrap Asset
+                  </button>
+                </>
+              )}
+              {status === 'Under Maintenance' && (
+                <button
+                  className="button primary"
+                  onClick={() => triggerAssetAction('maintenance-complete')}
+                >
+                  <Check size={15} /> Return to Service
+                </button>
+              )}
+            </>
+          ) : (
+            <button className="button primary" onClick={updateStatus}>
+              {target === 'Issue'
+                ? 'Resolve issue'
+                : target === 'Work Order'
+                  ? 'Advance work order'
+                  : status === 'Paid'
+                    ? 'Reopen payment'
+                    : 'Submit record'}
+            </button>
+          )}
         </div>
       </section>
 

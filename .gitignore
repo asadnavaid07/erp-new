@@ -1,17 +1,12 @@
-<<<<<<< HEAD
-**/node_modules/
-**/dist/
-erp-backend/venv/
-erp-backend/.venv/
-**/__pycache__/
-=======
 # Python virtual environments
 .venv/
 venv/
+erp-backend/venv/
+erp-backend/.venv/
 
 # Python cache
 __pycache__/
->>>>>>> origin/ajiya-development
+**/__pycache__/
 *.py[cod]
 
 # Environment variables
@@ -23,7 +18,11 @@ __pycache__/
 *.db
 *.sqlite
 *.sqlite3
+
 # Node dependencies
 node_modules/
+**/node_modules/
+
 # Frontend build output
 dist/
+**/dist/
