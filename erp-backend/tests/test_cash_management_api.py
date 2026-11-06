@@ -218,6 +218,38 @@ class CashManagementApiTests(unittest.TestCase):
         self.assertEqual(requests.json()["items"][0]["status"], "RESPONDED")
         self.assertEqual(requests.json()["items"][0]["reconciliation_id"], submission.json()["id"])
 
+    def test_cfo_allocation_updates_both_dashboards_after_handover_post(self):
+        cfo_headers = self._auth(self.cfo_token)
+        employee_headers = self._auth(self.employee_token)
+        cfo_before = self.client.get("/api/cash/dashboard", headers=cfo_headers)
+        employee_before = self.client.get("/api/cash/employee/dashboard", headers=employee_headers)
+        self.assertEqual(cfo_before.status_code, 200, cfo_before.text)
+        self.assertEqual(employee_before.status_code, 200, employee_before.text)
+
+        created = self.client.post("/api/cash/allocations", headers={
+            **cfo_headers, "Idempotency-Key": "cfo-dashboard-allocation-create",
+        }, json={"employee_id": self.employee_id, "amount": "123.45", "allocation_type": "MONTHLY",
+                "allocation_date": date.today().isoformat(), "description": "Dashboard allocation test"})
+        self.assertEqual(created.status_code, 201, created.text)
+        allocation_id = created.json()["id"]
+        confirmed = self.client.post(f"/api/cash/allocations/{allocation_id}/confirm-handover", headers=cfo_headers)
+        self.assertEqual(confirmed.status_code, 200, confirmed.text)
+        self.assertEqual(confirmed.json()["status"], "ACKNOWLEDGED")
+        posted = self.client.post(f"/api/cash/allocations/{allocation_id}/post", headers={
+            **cfo_headers, "Idempotency-Key": "cfo-dashboard-allocation-post",
+        })
+        self.assertEqual(posted.status_code, 200, posted.text)
+        self.assertEqual(posted.json()["status"], "POSTED")
+
+        cfo_after = self.client.get("/api/cash/dashboard", headers=cfo_headers)
+        employee_after = self.client.get("/api/cash/employee/dashboard", headers=employee_headers)
+        self.assertEqual(cfo_after.status_code, 200, cfo_after.text)
+        self.assertEqual(employee_after.status_code, 200, employee_after.text)
+        self.assertEqual(cfo_after.json()["company_cash_balance"], "876.55")
+        self.assertEqual(cfo_after.json()["employee_cash_balance"], "123.45")
+        self.assertEqual(employee_after.json()["total_allocated"], "123.45")
+        self.assertEqual(employee_after.json()["available_cash"], "123.45")
+
     def test_employee_cash_request_approval_and_actual_disbursement_e2e(self):
         self.assertEqual(self.client.get("/api/cash/employee/dashboard",
                                          headers=self._auth(self.cfo_token)).status_code, 403)
