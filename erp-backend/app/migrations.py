@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.database import Base, engine
 from app.models import cash_management as _cash_management  # register model metadata
 from app.models.asset import Asset as _asset  # register existing metadata
+from app.buying import models as _buying  # register additive Buying tables
 from app.models.security import Role, User as _user  # register identity metadata
 from app.models.cash_management import (
     CashAccount,
@@ -21,6 +22,7 @@ MIGRATION_ID = "0001_cash_management"
 IDENTITY_MIGRATION_ID = "0002_identity_and_cash_user_foreign_keys"
 CASH_RECONCILIATION_REQUESTS_MIGRATION_ID = "0003_cash_reconciliation_requests"
 ADDITIONAL_CASH_REQUESTS_MIGRATION_ID = "0004_additional_cash_requests"
+BUYING_MIGRATION_ID = "0005_buying"
 CATEGORIES = (
     "Office Supplies",
     "Transportation",
@@ -140,6 +142,10 @@ def migrate_and_seed() -> None:
         connection.execute(
             text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
             {"version": ADDITIONAL_CASH_REQUESTS_MIGRATION_ID},
+        )
+        connection.execute(
+            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
+            {"version": BUYING_MIGRATION_ID},
         )
 
     with Session(engine) as db, db.begin():

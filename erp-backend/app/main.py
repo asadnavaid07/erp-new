@@ -13,6 +13,7 @@ from app.crm.api import router as crm_router
 from app.api.auth import router as auth_router
 from app.api.cash_management import router as cash_management_router
 from app.api.employee_cash import router as employee_cash_router
+from app.buying.api import router as buying_router
 
 # Apply additive, idempotent schema setup and cash reference-data initialization.
 migrate_and_seed()
@@ -61,3 +62,4 @@ app.include_router(crm_router)
 app.include_router(auth_router)
 app.include_router(cash_management_router)
 app.include_router(employee_cash_router)
+app.include_router(buying_router)
