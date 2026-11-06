@@ -97,7 +97,8 @@ class CashManagementApiTests(unittest.TestCase):
 
     def test_login_inactive_logout_and_cfo_authorization(self):
         self.assertEqual(self.client.get("/api/health").json(), {
-            "status": "healthy", "backend": "Python FastAPI", "module": "Assets",
+            "status": "healthy", "backend": "Python FastAPI",
+            "module": "Assets, CRM, Cash Management and Manufacturing",
         })
         self.assertEqual(self.client.post("/api/auth/login", json={
             "username_or_email": "test-cfo", "password": "not-the-password",

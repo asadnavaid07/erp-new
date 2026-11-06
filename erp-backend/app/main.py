@@ -13,13 +13,14 @@ from app.crm.api import router as crm_router
 from app.api.auth import router as auth_router
 from app.api.cash_management import router as cash_management_router
 from app.api.employee_cash import router as employee_cash_router
+from app.api.manufacturing import router as manufacturing_router
 
 # Apply additive, idempotent schema setup and cash reference-data initialization.
 migrate_and_seed()
 
 app = FastAPI(
     title="ARG ERP Backend",
-    description="ARG ERP backend with Assets, CRM and Cash Management APIs",
+    description="ARG ERP backend with Assets, CRM, Cash Management and Manufacturing APIs",
     version="1.1.0"
 )
 
@@ -42,7 +43,7 @@ def home():
     return {
         "message": "ARG ERP Backend is running",
         "status": "success",
-        "module": "Assets, CRM and Cash Management"
+        "module": "Assets, CRM, Cash Management and Manufacturing"
     }
 
 
@@ -51,7 +52,7 @@ def health():
     return {
         "status": "healthy",
         "backend": "Python FastAPI",
-        "module": "Assets, CRM and Cash Management"
+        "module": "Assets, CRM, Cash Management and Manufacturing"
     }
 
 
@@ -61,3 +62,4 @@ app.include_router(crm_router)
 app.include_router(auth_router)
 app.include_router(cash_management_router)
 app.include_router(employee_cash_router)
+app.include_router(manufacturing_router)
