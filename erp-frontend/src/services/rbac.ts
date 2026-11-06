@@ -38,6 +38,14 @@ export function isSuperAdmin(roles: string[] = []): boolean {
   return roles.includes('CEO') || roles.includes('ADMIN');
 }
 
+export function canAccessMyCash(roles: string[] = []): boolean {
+  // CFO, CEO, and ADMIN do not use My Cash
+  if (roles.includes('CEO') || roles.includes('ADMIN') || roles.includes('CFO') || roles.includes('FINANCE_HEAD')) {
+    return false;
+  }
+  return roles.includes('EMPLOYEE') || roles.some(r => r.endsWith('_EMPLOYEE') || r.endsWith('_HEAD'));
+}
+
 export function isHeadOfDepartment(roles: string[] = [], department?: string): boolean {
   if (isSuperAdmin(roles)) return true;
   if (!department) {
