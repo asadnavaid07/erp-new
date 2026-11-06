@@ -31,7 +31,24 @@ CATEGORIES = (
     "Utilities",
     "Miscellaneous",
 )
-ROLE_SEEDS = (("CFO", "Cash management executive access"), ("EMPLOYEE", "Employee cash management access"))
+ROLE_SEEDS = (
+    ("CEO", "Chief Executive Officer with full unrestricted access"),
+    ("ADMIN", "System Administrator with full access and configuration"),
+    ("CFO", "Cash management executive access"),
+    ("EMPLOYEE", "Employee cash management access"),
+    ("FINANCE_HEAD", "Head of Finance & Accounts department"),
+    ("FINANCE_EMPLOYEE", "Finance & Accounts department employee"),
+    ("SALES_HEAD", "Head of Sales & Commercial department"),
+    ("SALES_EMPLOYEE", "Sales representative / executive"),
+    ("BUYING_HEAD", "Head of Procurement / Purchasing department"),
+    ("BUYING_EMPLOYEE", "Procurement officer / buyer"),
+    ("STOCK_HEAD", "Head of Warehouse & Inventory department"),
+    ("STOCK_EMPLOYEE", "Warehouse clerk / storekeeper"),
+    ("MANUFACTURING_HEAD", "Head of Production & Manufacturing department"),
+    ("MANUFACTURING_EMPLOYEE", "Production line supervisor / operator"),
+    ("SUPPORT_HEAD", "Head of Customer Support department"),
+    ("SUPPORT_EMPLOYEE", "Customer support agent"),
+)
 
 USER_FOREIGN_KEYS = {
     "cash_accounts": {"owner_user_id": ("users", "id", "RESTRICT")},

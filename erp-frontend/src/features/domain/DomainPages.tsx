@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../../services/AuthContext';
+import { canPerformAction } from '../../services/rbac';
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Mic, Check, ChevronDown, ClipboardCheck, Clock3, Download, Factory, FilePlus2, Filter, MoreHorizontal, Package, Plus, Search, SlidersHorizontal, Sparkles, Target, Trash2, TrendingUp, Truck, Users, Wallet, X } from 'lucide-react';
 import argMark from '../../assets/arg-mark-light.png';
 
@@ -209,6 +211,9 @@ export function DomainWorkspace({
   const [form, setForm] = useState<Record<string, unknown>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { user } = useAuth();
+  const canApprove = canPerformAction(user?.roles, 'APPROVE', moduleKey);
+  const canDelete = canPerformAction(user?.roles, 'DELETE', moduleKey);
 
   const isAssets = target === 'Asset';
 
@@ -712,20 +717,24 @@ export function DomainWorkspace({
 
             {selected.length > 0 && (
               <>
-                <button
-                  className="button secondary"
-                  onClick={() => bulk('Reviewed')}
-                >
-                  <Check size={15} /> Mark reviewed ({selected.length})
-                </button>
+                {canApprove && (
+                  <button
+                    className="button secondary"
+                    onClick={() => bulk('Reviewed')}
+                  >
+                    <Check size={15} /> Mark reviewed ({selected.length})
+                  </button>
+                )}
 
-                <button
-                  className="iconButton"
-                  onClick={() => setConfirmDelete(true)}
-                  title="Delete selected"
-                >
-                  <Trash2 size={16} />
-                </button>
+                {canDelete && (
+                  <button
+                    className="iconButton"
+                    onClick={() => setConfirmDelete(true)}
+                    title="Delete selected"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -1022,6 +1031,9 @@ export function DomainDetail({
   );
 
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { user } = useAuth();
+  const canApprove = canPerformAction(user?.roles, 'APPROVE', scope);
+  const canDelete = canPerformAction(user?.roles, 'DELETE', scope);
 
   // Load the selected Asset from the Python backend.
   useEffect(() => {
