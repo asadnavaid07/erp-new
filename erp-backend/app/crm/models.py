@@ -44,3 +44,12 @@ class CRMEmailIdentity(Base):
 
     key: Mapped[str] = mapped_column(String(700), primary_key=True)
     record_id: Mapped[int] = mapped_column(ForeignKey("crm_records.id"), index=True)
+
+
+class CRMSeedBatch(Base):
+    """Repeatable manifest for explicitly requested fictional CRM datasets."""
+    __tablename__ = "crm_seed_batches"
+    company: Mapped[str] = mapped_column(String(200), primary_key=True)
+    batch_key: Mapped[str] = mapped_column(String(100), primary_key=True)
+    manifest: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
