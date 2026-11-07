@@ -26,3 +26,5 @@ node_modules/
 # Frontend build output
 dist/
 **/dist/
+/erp-backend/private_buying_uploads/
+.pytest_cache/

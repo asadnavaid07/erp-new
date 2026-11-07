@@ -1,5 +1,43 @@
 # Operational CRM
 
+## Persistent fictional samples
+
+From `erp-backend`, explicitly populate a company with sample CRM records:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.crm.seed_demo --company "ARG Textiles Lahore" --as-of 2026-11-06 --apply
+```
+
+Omit `--apply` to preview without writing. The importer is restricted to this
+project's local SQLite database. Back up the database before its first use.
+The saved dataset contains leads, linked deals/customers, contacts, prospects,
+activities, appointments, communication logs, service requests, contracts,
+maintenance schedules/visits, warranty claims, CRM setup and marketing drafts.
+It shows won/lost/in-progress deals, multiple currencies, overdue follow-ups,
+open/resolved service work and draft/submitted maintenance documents.
+
+All sample names start with `SAMPLE - ` and email addresses use fictional
+`.invalid` domains. No email, SMS, calendar event, real contract, sales order or
+payment is sent or executed. Marketing plans remain drafts and the one sample
+SMS log explicitly says that no SMS was sent. CRM/SMS settings and other modules
+are not changed.
+
+The importer uses the existing CRM create/update/conversion validation. One
+outer transaction makes the whole import atomic. `crm_seed_batches` stores its
+manifest; subsequent runs return the saved manifest without duplicating records
+or overwriting user edits. Existing CRM records remain untouched.
+
+Run the CRM and importer tests with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -c pytest.buying.ini tests/test_crm.py tests/test_crm_seed.py -q
+```
+
+Explicit test paths select CRM tests here; they do not change the default
+Buying-only test configuration. Tests use disposable databases and verify
+relationships, dashboards, repeat imports, data preservation, company isolation
+and rollback after a simulated final-stage failure.
+
 CRM remains inside the existing ERP shell. Only CRM navigation and content are
 replaced; other module renderers and their browser-local records are unchanged.
 

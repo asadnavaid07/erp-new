@@ -17,6 +17,7 @@ from app.models.account import (
     JournalEntry as _journal_entry,
     JournalEntryItem as _journal_entry_item,
 )  # register accounts metadata
+from app.buying import models as _buying  # register additive Buying tables
 from app.models.security import Role, User as _user  # register identity metadata
 from app.models.cash_management import (
     CashAccount,
@@ -30,8 +31,9 @@ MIGRATION_ID = "0001_cash_management"
 IDENTITY_MIGRATION_ID = "0002_identity_and_cash_user_foreign_keys"
 CASH_RECONCILIATION_REQUESTS_MIGRATION_ID = "0003_cash_reconciliation_requests"
 ADDITIONAL_CASH_REQUESTS_MIGRATION_ID = "0004_additional_cash_requests"
-MANUFACTURING_MIGRATION_ID = "0005_manufacturing"
-PAYMENTS_MIGRATION_ID = "0006_payments_accounting"
+BUYING_MIGRATION_ID = "0005_buying"
+MANUFACTURING_MIGRATION_ID = "0006_manufacturing"
+PAYMENTS_MIGRATION_ID = "0007_payments_accounting"
 CATEGORIES = (
     "Office Supplies",
     "Transportation",
@@ -183,6 +185,10 @@ def migrate_and_seed() -> None:
         connection.execute(
             text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
             {"version": ADDITIONAL_CASH_REQUESTS_MIGRATION_ID},
+        )
+        connection.execute(
+            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
+            {"version": BUYING_MIGRATION_ID},
         )
         connection.execute(
             text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
