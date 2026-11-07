@@ -202,68 +202,171 @@ function MiniDonut({parts,color}:{parts:[string,string][];color:string}){return 
 function StatusBadge({value}:{value:string}){return <span className={'status '+slug(value)}><i/>{value}</span>}
 function ARGProjectPortfolio({onNavigate}:{onNavigate:(path:string)=>void}){return <section className="card argProjectPortfolio"><div className="cardHead"><div><h2>ARG project register</h2><p>Projects provided by ARG · Customer: QARC</p></div><button className="button primary" onClick={()=>onNavigate('/arg_projects/project')}><Plus size={15}/> Add project</button></div><div className="argProjectList">{ARG_PROJECT_NAMES.map((name,i)=><button key={name} onClick={()=>onNavigate(`/arg_projects/project/QARC-PROJ-${String(i+1).padStart(3,'0')}`)}><span className="argProjectIndex">{String(i+1).padStart(2,'0')}</span><span className="argProjectName"><b>{name}</b><small>Customer · QARC</small></span><span className="argProjectDetail">Project details to be added</span><ArrowRight size={16}/></button>)}</div></section>}
 
-export function ARGERPOverviewDashboard({onNavigate,crmCard}:{onNavigate:(path:string)=>void;crmCard?:React.ReactNode}){
-  const sections=[
-    {key:'financial_reports',title:'Accounts & Finance',path:'/accounts/dashboard'},
-    {key:'buying',title:'Buying',path:'/buying/dashboard'},
-    {key:'crm',title:'CRM',path:'/crm/dashboard'},
-    {key:'erpnext_settings',title:'Settings',path:'/erpnext_settings/dashboard'},
-    {key:'invoicing',title:'Invoicing',path:'/invoicing/dashboard'},
-    {key:'manufacturing',title:'Manufacturing',path:'/manufacturing/dashboard'},
-    {key:'payments',title:'Payments',path:'/payments/dashboard'},
-    {key:'quality',title:'Quality',path:'/quality/dashboard'},
-    {key:'selling',title:'Selling',path:'/selling/dashboard'},
-    {key:'stock',title:'Stock',path:'/stock/dashboard'},
-    {key:'assets',title:'Assets',path:'/assets/dashboard'},
-    {key:'support',title:'Support',path:'/support/dashboard'},
-    {key:'banking',title:'Banking',path:'/banking/dashboard'},
-    {key:'arg_projects',title:'ARG Projects',path:'/arg_projects/dashboard'},
-    {key:'other_tools',title:'Other Tools',path:'/other_tools/dashboard'}
+export function ARGERPOverviewDashboard({onNavigate}:{onNavigate:(path:string)=>void}){
+  const sections = [
+    {key:'assets',title:'Assets',path:'/assets/dashboard',icon:Package},
+    {key:'buying',title:'Buying',path:'/buying/dashboard',icon:Truck},
+    {key:'crm',title:'CRM',path:'/crm/dashboard',icon:Users},
+    {key:'accounts',title:'Accounts',path:'/accounts/dashboard',icon:Wallet},
+    {key:'invoicing',title:'Invoicing',path:'/invoicing/dashboard',icon:FilePlus2},
+    {key:'manufacturing',title:'Manufacturing',path:'/manufacturing/dashboard',icon:Factory},
+    {key:'payments',title:'Payments',path:'/payments/dashboard',icon:ArrowUpRight},
+    {key:'quality',title:'Quality',path:'/quality/dashboard',icon:ClipboardCheck},
+    {key:'selling',title:'Selling',path:'/selling/dashboard',icon:TrendingUp},
+    {key:'stock',title:'Stock',path:'/stock/dashboard',icon:Package},
+    {key:'banking',title:'Banking',path:'/banking/dashboard',icon:Activity},
+    {key:'cash-management',title:'Cash Management',path:'/cash-management/dashboard',icon:Wallet},
+    {key:'arg_projects',title:'ARG Projects',path:'/arg_projects/dashboard',icon:Target}
   ];
 
-  return <div className="moduleBoard overviewBoard">
-    <div className="boardIntro">
-      <div>
-        <span className="boardEyebrow"><Sparkles size={13}/> ARG · BUSINESS OVERVIEW</span>
-        <h2>One view across ARG</h2>
-        <p>A consolidated snapshot of your departments, operations and workspaces. Select any section to explore its dashboard.</p>
-      </div>
-      <span className="overviewPeriod">FY 2026–27 · PKR</span>
-    </div>
-    <div className="overviewGrid">
-      {sections.map(section=>{
-        if(section.key==='crm'&&crmCard)return <div key={section.key} className="overviewCRMCard">{crmCard}</div>;
-        const config=boards[section.key];
-        return <section className="card overviewModuleCard" key={section.key}>
-          <div className="cardHead">
-            <div>
-              <span className="boardEyebrow">WORKSPACE</span>
-              <h2>{section.title}</h2>
-            </div>
-            <button className="textButton" onClick={()=>onNavigate(section.path)}>Open <ArrowRight size={15}/></button>
+  const trend = [34,48,42,58,51,67,57,73,63,82,70,91];
+
+  return (
+    <div className="moduleBoard overviewBoard">
+      <header className="overviewHeader">
+        <div>
+          <span className="overviewEyebrow"><Sparkles size={14}/> ARG GROUP · EXECUTIVE OVERVIEW</span>
+          <h1>One business. <em>One view.</em></h1>
+          <p>Your connected view of ARG operations, departments and business workspaces.</p>
+        </div>
+        <div className="overviewHeaderMeta">
+          <span>FINANCIAL YEAR</span>
+          <strong>2026 – 27</strong>
+          <small>13 connected workspaces</small>
+        </div>
+      </header>
+
+      <section className="overviewMainPanel">
+        <div className="overviewPanelHeading">
+          <div>
+            <span className="overviewSectionLabel">THE ARG ECOSYSTEM</span>
+            <h2>Explore your business</h2>
+            <p>Choose a department to open its workspace.</p>
           </div>
-          {config?<>
-            <div className="overviewStats">
-              {config.kpis.slice(0,3).map((label,i)=><div className="overviewStat" key={label}>
-                <span>{label}</span>
-                <strong>{config.values[i]}</strong>
-              </div>)}
+          <span className="overviewLiveLabel"><i/> WORKSPACE DIRECTORY</span>
+        </div>
+
+        <div className="overviewOrbitStage">
+          <div className="overviewOrbitOuter"/>
+          <div className="overviewOrbitInner"/>
+          <div className="overviewOrbitLines" aria-hidden="true">
+            <svg viewBox="0 0 600 480" preserveAspectRatio="none">
+              {sections.map((section,index)=>{
+                const angle=(-90+index*(360/sections.length))*Math.PI/180;
+                const x=300+218*Math.cos(angle);
+                const y=240+184*Math.sin(angle);
+                return <line key={section.key} x1="300" y1="240" x2={x} y2={y}/>;
+              })}
+            </svg>
+          </div>
+
+          <div className="overviewHubCore">
+            <div className="overviewHubLogo"><img src={argMark} alt="ARG"/></div>
+            <span>ARG GROUP</span>
+            <strong>Connected<br/>Operations</strong>
+            <small>ONE BUSINESS ECOSYSTEM</small>
+          </div>
+
+          {sections.map((section,index)=>{
+            const angle=(-90+index*(360/sections.length))*Math.PI/180;
+            const style:React.CSSProperties={
+              left:`${50+39*Math.cos(angle)}%`,
+              top:`${50+39*Math.sin(angle)}%`
+            };
+            const Icon=section.icon;
+            return (
+              <button
+                type="button"
+                key={section.key}
+                className="overviewOrbitLink"
+                style={style}
+                onClick={()=>onNavigate(section.path)}
+                aria-label={`Open ${section.title} workspace`}
+              >
+                <span className="overviewOrbitIcon"><Icon size={18}/></span>
+                <span className="overviewOrbitName">{section.title}</span>
+                <ArrowUpRight className="overviewOrbitArrow" size={13}/>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="overviewPanelFooter">
+          <span><i/> Select any workspace to continue</span>
+          <span>ARG ERP · UNIFIED WORKSPACE</span>
+        </div>
+      </section>
+
+      <section className="overviewInsights">
+        <div className="overviewTrendPanel">
+          <div className="overviewInsightHeading">
+            <div>
+              <span className="overviewSectionLabel">BUSINESS INTELLIGENCE</span>
+              <h2>Performance overview</h2>
+              <p>A visual preview of the consolidated reporting area.</p>
             </div>
-            <div className="overviewReportLinks">
-              <span>{config.chartTitle}</span>
-              <span>{config.queueTitle}</span>
+            <span className="overviewPreviewTag">VISUAL PREVIEW</span>
+          </div>
+
+          <div className="overviewTrendSummary">
+            <div>
+              <span>Reporting workspace</span>
+              <strong>Accounts & Finance</strong>
             </div>
-          </>:<div className="overviewEmpty">
-            {section.key==='banking'
-              ? 'Bank accounts, transactions and reconciliation workspace.'
-              : 'Access connected applications and project tools.'}
-          </div>}
-        </section>;
-      })}
+            <div className="overviewTrendLegend"><i/> Trend visual</div>
+          </div>
+
+          <div className="overviewTrendChart">
+            <div className="overviewTrendGrid">
+              <i/><i/><i/><i/>
+            </div>
+            <div className="overviewTrendBars">
+              {trend.map((height,index)=>(
+                <span key={index} style={{height:`${height}%`}}>
+                  <i/>
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="overviewTrendMonths">
+            {['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'].map(month=><span key={month}>{month}</span>)}
+          </div>
+          <p className="overviewChartNote">Illustrative chart only · Live reporting data is not connected to this overview yet.</p>
+        </div>
+
+        <div className="overviewFlowPanel">
+          <span className="overviewSectionLabel">CONNECTED WORKFLOW</span>
+          <h2>From supply to delivery</h2>
+          <p>Follow the core business journey across ARG departments.</p>
+
+          <div className="overviewFlow">
+            <button onClick={()=>onNavigate('/buying/dashboard')}>
+              <span className="overviewFlowIcon"><Truck size={19}/></span>
+              <span><small>01 · SOURCE</small><strong>Procurement</strong><em>Buying</em></span>
+              <ArrowUpRight size={15}/>
+            </button>
+            <div className="overviewFlowConnector"><i/></div>
+            <button onClick={()=>onNavigate('/manufacturing/dashboard')}>
+              <span className="overviewFlowIcon"><Factory size={19}/></span>
+              <span><small>02 · CREATE</small><strong>Production</strong><em>Manufacturing</em></span>
+              <ArrowUpRight size={15}/>
+            </button>
+            <div className="overviewFlowConnector"><i/></div>
+            <button onClick={()=>onNavigate('/selling/dashboard')}>
+              <span className="overviewFlowIcon"><TrendingUp size={19}/></span>
+              <span><small>03 · DELIVER</small><strong>Sales & Delivery</strong><em>Selling</em></span>
+              <ArrowUpRight size={15}/>
+            </button>
+          </div>
+          <div className="overviewFlowFooter">
+            <Activity size={15}/>
+            <span>Connected through the ARG ERP workspace</span>
+          </div>
+        </div>
+      </section>
     </div>
-  </div>;
-}
-export function ARGERPIntroDashboard({onNavigate}:{onNavigate:(path:string)=>void}){return <section className="erpIntroDashboard"><div className="erpIntroHero"><div className="erpIntroCopy"><span className="erpIntroEyebrow"><Sparkles size={14}/> ARG · VISION BEYOND HORIZON</span><h1>One connected workspace.<br/><em>Built for what’s next.</em></h1><p>Welcome to ARG ERP — a shared space for the people, processes, and progress that move ARG forward.</p><button className="erpIntroCta" onClick={()=>onNavigate('/accounts/dashboard')}>Explore your workspace <ArrowRight size={16}/></button></div><div className="erpIntroVisual" aria-hidden="true"><div className="erpIntroRing erpIntroRingOne"/><div className="erpIntroRing erpIntroRingTwo"/><div className="erpIntroCore"><img src={argMark} alt=""/></div><span className="erpIntroDot erpIntroDotOne"/><span className="erpIntroDot erpIntroDotTwo"/></div><div className="erpIntroRibbon"><span>CONNECTED OPERATIONS</span><i/><span>CLARITY AT EVERY STEP</span><i/><span>READY FOR WHAT’S NEXT</span></div></div><div className="erpIntroFooter"><span>One place to begin.</span><span>Choose a workspace from the sections to get started.</span></div></section>}
+  );
+}export function ARGERPIntroDashboard({onNavigate}:{onNavigate:(path:string)=>void}){return <section className="erpIntroDashboard"><div className="erpIntroHero"><div className="erpIntroCopy"><span className="erpIntroEyebrow"><Sparkles size={14}/> ARG · VISION BEYOND HORIZON</span><h1>One connected workspace.<br/><em>Built for what’s next.</em></h1><p>Welcome to ARG ERP — a shared space for the people, processes, and progress that move ARG forward.</p><button className="erpIntroCta" onClick={()=>onNavigate('/accounts/dashboard')}>Explore your workspace <ArrowRight size={16}/></button></div><div className="erpIntroVisual" aria-hidden="true"><div className="erpIntroRing erpIntroRingOne"/><div className="erpIntroRing erpIntroRingTwo"/><div className="erpIntroCore"><img src={argMark} alt=""/></div><span className="erpIntroDot erpIntroDotOne"/><span className="erpIntroDot erpIntroDotTwo"/></div><div className="erpIntroRibbon"><span>CONNECTED OPERATIONS</span><i/><span>CLARITY AT EVERY STEP</span><i/><span>READY FOR WHAT’S NEXT</span></div></div><div className="erpIntroFooter"><span>One place to begin.</span><span>Choose a workspace from the sections to get started.</span></div></section>}
 
 function OtherToolsDashboard({theme}:{theme:'light'|'dark'}){const tools=[{name:'VoiceScribe',category:'VOICE · AI',description:'Turn conversations into clear, searchable notes.',href:`https://voice-scribe-frontend-vercel.vercel.app/?theme=${theme}&colorScheme=${theme}`,icon:Mic},{name:'Project Management Tool',category:'PROJECT MANAGEMENT',description:'Plan and manage ARG projects in one workspace.',href:'https://project-management-tool-lt42.vercel.app/',icon:Package},{name:'FreightCore Shipping Platform',category:'SHIPPING · LOGISTICS',description:'Coordinate freight, shipments, and delivery operations.',href:'https://freightcore-shipping-platform-backu.vercel.app/',icon:Truck}];return <section className="otherToolsDashboard"><div className="otherToolsWelcome"><div><span className="otherToolsEyebrow"><Sparkles size={14}/> ARG DIGITAL WORKSPACE</span><h2>Tools for what’s next.</h2><p>A focused home for the apps that help ARG teams work smarter.</p></div><span className="otherToolsAccent"><Sparkles size={25}/></span></div><div className="otherToolsGrid">{tools.map(tool=>{const Icon=tool.icon;return <a className="otherToolCard" href={tool.href} target="_blank" rel="noopener noreferrer" key={tool.name} aria-label={`Open ${tool.name} in a new tab`}><span className="otherToolIcon"><Icon size={21}/></span><span className="otherToolCopy"><small>{tool.category}</small><b>{tool.name}</b><em>{tool.description}</em></span><span className="otherToolLaunch"><ArrowUpRight size={17}/></span></a>})}</div><p className="otherToolsFootnote">More tools will appear here as they join the ARG workspace.</p></section>}
 export function ModuleDashboard({moduleKey,title,onNavigate,notify,theme}:{moduleKey:string;title:string;onNavigate:(path:string)=>void;notify:(message:string)=>void;theme:'light'|'dark'}){if(moduleKey==='other_tools')return <OtherToolsDashboard theme={theme}/>;const config=boards[moduleKey]||boards.home;const [range,setRange]=useState('This fiscal year');const [done,setDone]=useState<string[]>([]);const [chartFilterOpen,setChartFilterOpen]=useState(false);const [showAverage,setShowAverage]=useState(false);const monthNames=['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];const rangeConfig=range==='This quarter'?{data:config.chartData.slice(3,6),labels:monthNames.slice(3,6)}:range==='This month'?{data:config.chartData.slice(3,4),labels:monthNames.slice(3,4)}:range==='Last 12 months'?{data:[...config.chartData.slice(4),...config.chartData.slice(0,4)],labels:['Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct']}: {data:config.chartData,labels:monthNames};return <div className="moduleBoard"><div className="boardIntro"><div><span className="boardEyebrow"><Sparkles size={13}/>{config.eyebrow}</span><h2>{title} workspace</h2><p>{config.description}</p></div>{moduleKey!=='arg_projects'&&<select className="selectControl rangeSelect" aria-label="Dashboard date range" value={range} onChange={event=>setRange(event.target.value)}><option>This fiscal year</option><option>Last 12 months</option><option>This quarter</option><option>This month</option></select>}</div><div className="moduleKpis">{config.kpis.map((label,i)=><div className="card moduleKpi" key={label}><span>{label}</span><strong>{config.values[i]}</strong><small className={i===1?'kpiNeutral':'kpiPositive'}>{config.deltas[i]}</small></div>)}</div>{moduleKey==='arg_projects'?<ARGProjectPortfolio onNavigate={onNavigate}/>:<div className="moduleBoardGrid"><section className="card moduleChartCard"><div className="cardHead"><div><h2>{config.chartTitle}</h2><p>{config.chartSubtitle}</p></div><div className="chartFilterWrap"><button className="iconButton" title="Chart options" aria-label="Chart options" aria-expanded={chartFilterOpen} onClick={()=>setChartFilterOpen(open=>!open)}><SlidersHorizontal size={17}/></button>{chartFilterOpen&&<div className="chartFilterPopover"><b>Chart options</b><label><input type="checkbox" checked={showAverage} onChange={event=>setShowAverage(event.target.checked)}/> Show average line</label><small>Applies to the selected date range.</small><button onClick={()=>{setShowAverage(false);setRange('This fiscal year')}}>Reset chart filters</button></div>}</div></div><MiniChart data={rangeConfig.data} color={config.color} labels={rangeConfig.labels} showAverage={showAverage}/><div className="chartFoot"><span><i style={{background:config.color}}/>{config.chartLabel}</span><b>{range}</b></div></section><section className="card processCard"><div className="cardHead"><div><h2>{config.processTitle}</h2><p>Current distribution</p></div><button className="iconButton" onClick={()=>notify('Process breakdown refreshed')}><MoreHorizontal size={18}/></button></div><MiniDonut parts={config.process} color={config.color}/></section></div>}{moduleKey!=='arg_projects'&&<section className="card workQueue"><div className="cardHead"><div><h2>{config.queueTitle}</h2><p>Prioritized work from the {title.toLowerCase()} workspace</p></div><button className="textButton" onClick={()=>onNavigate('/'+(moduleKey==='financial_reports'?'accounts':moduleKey)+'/all-workspace-links')}>Open workspace links <ArrowRight size={15}/></button></div><div className="queueRows">{config.queue.map(row=><div className="queueRow" key={row.id}><span className="queueId">{row.id}</span><div className="queueName"><b>{row.name}</b><small>{row.meta}</small></div><StatusBadge value={done.includes(row.id)?'Completed':row.status}/><strong className="queueValue">{row.value}</strong><button className="iconButton" onClick={()=>{setDone([...done,row.id]);notify(`${row.id} marked complete`)}} title="Complete item"><Check size={16}/></button></div>)}</div></section>}<div className="boardQuickActions">{(moduleKey==='arg_projects'?[[Plus,'Add a project']]:[[FilePlus2,'Create a record'],[BarChart3,'Open reports'],[Users,'View contacts']]).map(([I,label],i)=>{const Icon=I as typeof Activity;return <button className="card quickAction" key={String(label)} onClick={()=>moduleKey==='arg_projects'?onNavigate('/arg_projects/project'):i===1?onNavigate('/accounts/all-workspace-links'):notify(`${label} opened`)}><Icon size={17}/><span>{String(label)}</span><ArrowRight size={14}/></button>})}</div></div>}
