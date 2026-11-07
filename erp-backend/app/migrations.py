@@ -18,6 +18,7 @@ from app.models.account import (
     JournalEntryItem as _journal_entry_item,
 )  # register accounts metadata
 from app.buying import models as _buying  # register additive Buying tables
+from app.models import quality as _quality  # register Quality management tables
 from app.models.security import Role, User as _user  # register identity metadata
 from app.models.cash_management import (
     CashAccount,
@@ -25,6 +26,7 @@ from app.models.cash_management import (
     ExpenseCategory,
 )
 from app.api.accounts import seed_accounts_data_if_empty
+from app.api.quality import seed_quality_demo_if_empty
 
 
 MIGRATION_ID = "0001_cash_management"
@@ -34,6 +36,8 @@ ADDITIONAL_CASH_REQUESTS_MIGRATION_ID = "0004_additional_cash_requests"
 BUYING_MIGRATION_ID = "0005_buying"
 MANUFACTURING_MIGRATION_ID = "0006_manufacturing"
 PAYMENTS_MIGRATION_ID = "0007_payments_accounting"
+QUALITY_MIGRATION_ID = "0008_quality_management"
+
 CATEGORIES = (
     "Office Supplies",
     "Transportation",
@@ -147,25 +151,10 @@ def _upgrade_cash_user_foreign_keys() -> None:
                 connection.commit()
 
 
-def _upgrade_payments_schema() -> None:
-    """Add columns introduced after the first Payments schema was deployed."""
-    inspector = inspect(engine)
-    if "payment_documents" not in set(inspector.get_table_names()):
-        return
-    columns = {column["name"] for column in inspector.get_columns("payment_documents")}
-    if "payment_order_id" not in columns:
-        with engine.begin() as connection:
-            connection.execute(text(
-                "ALTER TABLE payment_documents ADD COLUMN payment_order_id INTEGER "
-                "REFERENCES payment_documents(id) ON DELETE RESTRICT"
-            ))
-
-
 def migrate_and_seed() -> None:
     """Create missing tables and safe baseline records; never set an opening balance."""
     Base.metadata.create_all(bind=engine)
     _upgrade_cash_user_foreign_keys()
-    _upgrade_payments_schema()
     with engine.begin() as connection:
         connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_expense_attachment_expense_hash ON expense_attachments (expense_id, file_hash)"))
     with engine.begin() as connection:
@@ -198,6 +187,10 @@ def migrate_and_seed() -> None:
             text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
             {"version": PAYMENTS_MIGRATION_ID},
         )
+        connection.execute(
+            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
+            {"version": QUALITY_MIGRATION_ID},
+        )
 
     with Session(engine) as db, db.begin():
         for role_name, description in ROLE_SEEDS:
@@ -224,6 +217,7 @@ def migrate_and_seed() -> None:
                 db.add(CashLedgerAccount(account_name=name, account_kind="EXPENSE", expense_category=category))
 
         seed_accounts_data_if_empty(db)
+        seed_quality_demo_if_empty(db)
 
 
 def schema_status() -> dict:

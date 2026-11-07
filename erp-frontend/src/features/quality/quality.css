@@ -1,0 +1,452 @@
+/* =========================================================================
+   Quality Module Stylesheet - ARG ERP Design System
+   ========================================================================= */
+
+.qualityWorkspace {
+  padding: 24px 32px 48px;
+  max-width: 1600px;
+  margin: 0 auto;
+  color: var(--text, #1e293b);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.qualityWorkspace .pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.qualityWorkspace .headerTitle h1 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px 0;
+  color: var(--text, #0f172a);
+}
+
+.qualityWorkspace .headerTitle p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted, #64748b);
+}
+
+.qualityWorkspace .headerBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Sub-navigation Ribbon */
+.qualityNavTabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line, #e2e8f0);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  margin-top: 4px;
+}
+
+.qualityNavTabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted, #64748b);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.qualityNavTabs button:hover {
+  color: var(--text, #0f172a);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.qualityNavTabs button.activeTab {
+  color: var(--brand-primary, #0284c7);
+  border-bottom-color: var(--brand-primary, #0284c7);
+  font-weight: 650;
+}
+
+/* Metric KPI Cards */
+.qualityMetricGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.qualityMetricCard {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.qualityMetricCard .metricHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted, #64748b);
+}
+
+.qualityMetricCard .metricValue {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text, #0f172a);
+}
+
+.qualityMetricCard .metricFooter {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qualityMetricCard .metricFooter.positive {
+  color: #16a34a;
+}
+
+.qualityMetricCard .metricFooter.neutral {
+  color: var(--muted, #64748b);
+}
+
+.qualityMetricCard .metricFooter.warning {
+  color: #d97706;
+}
+
+/* Toolbar & Filters */
+.qualityToolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+
+.qualitySearchBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle, #cbd5e1);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-width: 260px;
+  max-width: 400px;
+  flex: 1;
+}
+
+.qualitySearchBox input {
+  border: 0;
+  background: transparent;
+  outline: 0;
+  font-size: 13.5px;
+  width: 100%;
+  color: inherit;
+}
+
+.qualityToolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qualityFilterSelect {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, #cbd5e1);
+  background: var(--surface, #ffffff);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Quality Table */
+.qualityTableCard {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.qualityTableWrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.qualityTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13.5px;
+}
+
+.qualityTable th {
+  background: var(--surface-sunken, #f8fafc);
+  padding: 12px 16px;
+  font-weight: 650;
+  color: var(--muted, #475569);
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+  white-space: nowrap;
+}
+
+.qualityTable td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+  vertical-align: middle;
+}
+
+.qualityTable tbody tr:hover {
+  background: var(--surface-hover, #f8fafc);
+}
+
+.qualityTable tbody tr.clickableRow {
+  cursor: pointer;
+}
+
+/* Status Badges */
+.qBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.qBadge.accepted, .qBadge.closed, .qBadge.verified, .qBadge.ontrack, .qBadge.resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.qBadge.rejected, .qBadge.critical, .qBadge.atrisk {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.qBadge.quarantined, .qBadge.investigating, .qBadge.major, .qBadge.planned, .qBadge.inprogress {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.qBadge.minor, .qBadge.scheduled, .qBadge.open, .qBadge.pending {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+/* Detail & Parameter Tables inside Modals */
+.qParamTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.qParamTable th {
+  background: #f1f5f9;
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  font-weight: 600;
+  text-align: left;
+}
+
+.qParamTable td {
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+}
+
+/* Quality Goal Progress Bar */
+.qProgressBarWrap {
+  background: #e2e8f0;
+  border-radius: 999px;
+  height: 8px;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.qProgressBar {
+  height: 100%;
+  border-radius: 999px;
+  background: #0284c7;
+  transition: width 0.3s ease;
+}
+
+.qProgressBar.achieved {
+  background: #16a34a;
+}
+
+.qProgressBar.atrisk {
+  background: #dc2626;
+}
+
+/* Modal Styling */
+.qModalShade {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.qModal {
+  background: var(--surface, #ffffff);
+  border-radius: 14px;
+  max-width: 650px;
+  width: 100%;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.qModalHeader {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.qModalHeader h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text, #0f172a);
+}
+
+.qModalBody {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qFormRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.qFormField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qFormField label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted, #475569);
+}
+
+.qFormField input, .qFormField select, .qFormField textarea {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, #cbd5e1);
+  background: var(--surface, #ffffff);
+  color: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.qFormField textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.qModalFooter {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  background: var(--surface-sunken, #f8fafc);
+  border-radius: 0 0 14px 14px;
+}
+
+/* Dark mode enhancements */
+.theme-dark .qualityWorkspace {
+  color: #f1f5f9;
+}
+
+.theme-dark .qualityMetricCard,
+.theme-dark .qualityTableCard,
+.theme-dark .qModal {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+.theme-dark .qualityTable th {
+  background: #0f172a;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+.theme-dark .qualityTable td {
+  border-color: #334155;
+}
+
+.theme-dark .qualityTable tbody tr:hover {
+  background: #243248;
+}
+
+.theme-dark .qualitySearchBox,
+.theme-dark .qualityFilterSelect,
+.theme-dark .qFormField input,
+.theme-dark .qFormField select,
+.theme-dark .qFormField textarea {
+  background: #0f172a;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+
+.theme-dark .qParamTable th {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+.theme-dark .qParamTable td {
+  border-color: #334155;
+}
+
+.theme-dark .qModalFooter {
+  background: #0f172a;
+  border-color: #334155;
+}

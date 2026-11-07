@@ -5,6 +5,7 @@ from app.migrations import migrate_and_seed
 from app.models.asset import Asset
 from app.models.invoice import Invoice
 from app.models.account import Account, JournalEntry, JournalEntryItem
+from app.models.quality import QualityInspection, QualityInspectionTemplate, NonConformance, QualityAction, QualityReview, QualityGoal, QualityFeedback
 from app.api.assets import router as assets_router
 from app.api.invoices import router as invoices_router
 from app.api.accounts import router as accounts_router
@@ -21,14 +22,15 @@ from app.api.manufacturing import router as manufacturing_router
 from app.api.user_management import router as user_management_router
 from app.api.payments import router as payments_router
 from app.buying.api import router as buying_router
+from app.api.quality import router as quality_router
 
 # Apply additive, idempotent schema setup and cash reference-data initialization.
 migrate_and_seed()
 
 app = FastAPI(
     title="ARG ERP Backend",
-    description="ARG ERP backend with Assets, CRM, Invoices, Accounts, Cash Management, Manufacturing, Payments and Buying APIs",
-    version="1.3.0"
+    description="ARG ERP backend with Assets, CRM, Invoices, Accounts, Cash Management, Manufacturing, Payments, Buying and Quality APIs",
+    version="1.4.0"
 )
 
 app.add_middleware(
@@ -50,7 +52,7 @@ def home():
     return {
         "message": "ARG ERP Backend is running",
         "status": "success",
-        "module": "Assets, CRM, Invoices, Accounts, Cash Management, Manufacturing, Payments and Buying"
+        "module": "Assets, CRM, Invoices, Accounts, Cash Management, Manufacturing, Payments, Buying and Quality"
     }
 
 
@@ -59,7 +61,7 @@ def health():
     return {
         "status": "healthy",
         "backend": "Python FastAPI",
-        "module": "Assets, CRM, Invoices, Accounts, Cash Management, Manufacturing, Payments and Buying"
+        "module": "Assets, CRM, Invoices, Accounts, Cash Management, Manufacturing, Payments, Buying and Quality"
     }
 
 
@@ -75,3 +77,4 @@ app.include_router(manufacturing_router)
 app.include_router(user_management_router)
 app.include_router(payments_router)
 app.include_router(buying_router)
+app.include_router(quality_router)
