@@ -10,12 +10,18 @@ from app.database import Base, engine
 from app.models import cash_management as _cash_management  # register model metadata
 from app.models.asset import Asset as _asset  # register existing metadata
 from app.models.invoice import Invoice as _invoice  # register invoice metadata
+from app.models.account import (
+    Account as _account,
+    JournalEntry as _journal_entry,
+    JournalEntryItem as _journal_entry_item,
+)  # register accounts metadata
 from app.models.security import Role, User as _user  # register identity metadata
 from app.models.cash_management import (
     CashAccount,
     CashLedgerAccount,
     ExpenseCategory,
 )
+from app.api.accounts import seed_accounts_data_if_empty
 
 
 MIGRATION_ID = "0001_cash_management"
@@ -183,6 +189,8 @@ def migrate_and_seed() -> None:
             categories[name] = category
             if category.ledger_account is None:
                 db.add(CashLedgerAccount(account_name=name, account_kind="EXPENSE", expense_category=category))
+
+        seed_accounts_data_if_empty(db)
 
 
 def schema_status() -> dict:

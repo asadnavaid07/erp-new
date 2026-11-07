@@ -4,8 +4,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.migrations import migrate_and_seed
 from app.models.asset import Asset
 from app.models.invoice import Invoice
+from app.models.account import Account, JournalEntry, JournalEntryItem
 from app.api.assets import router as assets_router
 from app.api.invoices import router as invoices_router
+from app.api.accounts import router as accounts_router
 
 # CRM imports
 from app.crm.models import CRMRecord, CRMEvent, CRMEmailIdentity
@@ -21,8 +23,8 @@ migrate_and_seed()
 
 app = FastAPI(
     title="ARG ERP Backend",
-    description="ARG ERP backend with Assets, CRM and Cash Management APIs",
-    version="1.1.0"
+    description="ARG ERP backend with Assets, CRM, Invoices, Accounts and Cash Management APIs",
+    version="1.2.0"
 )
 
 app.add_middleware(
@@ -44,7 +46,7 @@ def home():
     return {
         "message": "ARG ERP Backend is running",
         "status": "success",
-        "module": "Assets, CRM and Cash Management"
+        "module": "Assets, CRM, Invoices, Accounts and Cash Management"
     }
 
 
@@ -53,7 +55,7 @@ def health():
     return {
         "status": "healthy",
         "backend": "Python FastAPI",
-        "module": "Assets, CRM and Cash Management"
+        "module": "Assets, CRM, Invoices, Accounts and Cash Management"
     }
 
 
@@ -64,3 +66,4 @@ app.include_router(auth_router)
 app.include_router(cash_management_router)
 app.include_router(employee_cash_router)
 app.include_router(invoices_router)
+app.include_router(accounts_router)
