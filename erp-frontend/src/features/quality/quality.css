@@ -55,6 +55,12 @@
   overflow-x: auto;
   padding-bottom: 2px;
   margin-top: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.qualityNavTabs::-webkit-scrollbar {
+  display: none;
 }
 
 .qualityNavTabs button {
