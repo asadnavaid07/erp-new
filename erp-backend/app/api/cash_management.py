@@ -53,7 +53,7 @@ from app.schemas.cash_management import (
     ReturnCreate,
     TransactionResponse,
 )
-from app.security import require_cash_user, require_cfo, require_employee
+from app.security import EMPLOYEE_ROLE_NAMES, require_cash_user, require_cfo, require_employee
 from app.services import cash_management as cash
 from app.services import file_storage
 
@@ -155,7 +155,7 @@ def cash_employees(db: Session = Depends(get_db), _cfo: User = Depends(require_c
     employees = db.query(User).filter(User.is_active.is_(True)).order_by(User.username).all()
     result = []
     for employee in employees:
-        if not any(role.name == "EMPLOYEE" for role in employee.roles):
+        if not any(role.name in EMPLOYEE_ROLE_NAMES for role in employee.roles):
             continue
         account = _employee_cash_account(db, employee.id)
         result.append(CashEmployeeResponse(
@@ -209,7 +209,7 @@ def create_cash_allocation(payload: AllocationCreate,
                            idempotency_key: str = Header(..., alias="Idempotency-Key", min_length=8, max_length=120),
                            db: Session = Depends(get_db), user: User = Depends(require_cfo)):
     employee = db.query(User).filter(User.id == payload.employee_id, User.is_active.is_(True)).first()
-    if employee is None or not any(role.name == "EMPLOYEE" for role in employee.roles):
+    if employee is None or not any(role.name in EMPLOYEE_ROLE_NAMES for role in employee.roles):
         raise HTTPException(status_code=404, detail="Active employee account not found")
     company = db.query(CashAccount).filter(CashAccount.account_type == "COMPANY").one()
     destination = _employee_cash_account(db, employee.id)
