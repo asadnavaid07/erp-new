@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.database import Base, engine
 from app.models import cash_management as _cash_management  # register model metadata
 from app.models import manufacturing as _manufacturing  # register manufacturing metadata
+from app.models import payments as _payments  # register payments and accounting metadata
 from app.models.asset import Asset as _asset  # register existing metadata
 from app.models.security import Role, User as _user  # register identity metadata
 from app.models.cash_management import (
@@ -23,6 +24,7 @@ IDENTITY_MIGRATION_ID = "0002_identity_and_cash_user_foreign_keys"
 CASH_RECONCILIATION_REQUESTS_MIGRATION_ID = "0003_cash_reconciliation_requests"
 ADDITIONAL_CASH_REQUESTS_MIGRATION_ID = "0004_additional_cash_requests"
 MANUFACTURING_MIGRATION_ID = "0005_manufacturing"
+PAYMENTS_MIGRATION_ID = "0006_payments_accounting"
 CATEGORIES = (
     "Office Supplies",
     "Transportation",
@@ -136,10 +138,25 @@ def _upgrade_cash_user_foreign_keys() -> None:
                 connection.commit()
 
 
+def _upgrade_payments_schema() -> None:
+    """Add columns introduced after the first Payments schema was deployed."""
+    inspector = inspect(engine)
+    if "payment_documents" not in set(inspector.get_table_names()):
+        return
+    columns = {column["name"] for column in inspector.get_columns("payment_documents")}
+    if "payment_order_id" not in columns:
+        with engine.begin() as connection:
+            connection.execute(text(
+                "ALTER TABLE payment_documents ADD COLUMN payment_order_id INTEGER "
+                "REFERENCES payment_documents(id) ON DELETE RESTRICT"
+            ))
+
+
 def migrate_and_seed() -> None:
     """Create missing tables and safe baseline records; never set an opening balance."""
     Base.metadata.create_all(bind=engine)
     _upgrade_cash_user_foreign_keys()
+    _upgrade_payments_schema()
     with engine.begin() as connection:
         connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_expense_attachment_expense_hash ON expense_attachments (expense_id, file_hash)"))
     with engine.begin() as connection:
@@ -163,6 +180,10 @@ def migrate_and_seed() -> None:
         connection.execute(
             text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
             {"version": MANUFACTURING_MIGRATION_ID},
+        )
+        connection.execute(
+            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
+            {"version": PAYMENTS_MIGRATION_ID},
         )
 
     with Session(engine) as db, db.begin():
