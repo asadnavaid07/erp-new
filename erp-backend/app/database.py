@@ -1,12 +1,25 @@
 
+import os
+import shutil
 from pathlib import Path
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATABASE_URL = (
-    f"sqlite:///{Path(__file__).resolve().parent.parent / 'arg_erp.db'}"
-)
+is_vercel = os.getenv("VERCEL") == "1" or os.getenv("AWS_LAMBDA_FUNCTION_NAME") is not None
+if is_vercel:
+    tmp_db = Path("/tmp/arg_erp.db")
+    orig_db = Path(__file__).resolve().parent.parent / "arg_erp.db"
+    if not tmp_db.exists() and orig_db.exists():
+        try:
+            shutil.copy2(orig_db, tmp_db)
+        except Exception:
+            pass
+    DATABASE_URL = f"sqlite:///{tmp_db}"
+else:
+    DATABASE_URL = (
+        f"sqlite:///{Path(__file__).resolve().parent.parent / 'arg_erp.db'}"
+    )
 
 engine = create_engine(
     DATABASE_URL,

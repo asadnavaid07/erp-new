@@ -20,6 +20,7 @@ __pycache__/
 *.db-shm
 *.sqlite
 *.sqlite3
+!erp-backend/arg_erp.db
 
 # Node dependencies
 node_modules/
