@@ -6,6 +6,11 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: 4178,
     strictPort: true,
-    proxy: { '/api/crm': loadEnv(mode, '.', 'CRM_').CRM_PROXY_TARGET || 'http://127.0.0.1:8000' },
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
   },
 }));

@@ -23,6 +23,7 @@ from app.api.user_management import router as user_management_router
 from app.api.payments import router as payments_router
 from app.buying.api import router as buying_router
 from app.api.quality import router as quality_router
+from app.procurement.api import router as procurement_router
 
 # Apply additive, idempotent schema setup and cash reference-data initialization.
 migrate_and_seed()
@@ -78,3 +79,4 @@ app.include_router(user_management_router)
 app.include_router(payments_router)
 app.include_router(buying_router)
 app.include_router(quality_router)
+app.include_router(procurement_router)

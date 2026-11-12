@@ -25,6 +25,7 @@ export const MODULE_DEPARTMENT: Record<string, string> = {
   selling: 'SALES',
   crm: 'SALES',
   buying: 'BUYING',
+  procurement: 'BUYING',
   stock: 'STOCK',
   manufacturing: 'MANUFACTURING',
   quality: 'MANUFACTURING',
@@ -64,8 +65,8 @@ export function canAccessModule(roles: string[] = [], moduleKey: string): boolea
   // Settings is strictly for CEO / Admin
   if (moduleKey === 'erpnext_settings') return false;
 
-  // Common tools and projects accessible to all logged in users
-  if (moduleKey === 'other_tools' || moduleKey === 'arg_projects') return true;
+  // Common tools, projects and procurement accessible to all logged in users
+  if (moduleKey === 'other_tools' || moduleKey === 'arg_projects' || moduleKey === 'procurement') return true;
 
   const dept = MODULE_DEPARTMENT[moduleKey];
   if (!dept) return true;

@@ -62,6 +62,72 @@
     ]
   },
   {
+    "key": "procurement",
+    "title": "Procurement",
+    "items": [
+      {
+        "label": "Executive Dashboard",
+        "target": "Overview",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Purchase Requests",
+        "target": "Requisitions",
+        "kind": "DocType"
+      },
+      {
+        "label": "Approvals & Sign-offs",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Quotes & Price Comparison",
+        "target": "Comparative Statements",
+        "kind": "DocType"
+      },
+      {
+        "label": "Purchase Orders (PO)",
+        "target": "Purchase Orders",
+        "kind": "DocType"
+      },
+      {
+        "label": "Goods Receiving & Inspection",
+        "target": "Goods Receipts",
+        "kind": "DocType"
+      },
+      {
+        "label": "Invoice & Payment Clearance",
+        "target": "Three-Way Match",
+        "kind": "DocType"
+      },
+      {
+        "label": "Central Stores & Inventory",
+        "target": "Inventory",
+        "kind": "DocType"
+      },
+      {
+        "label": "Audit Trail & Activity Log",
+        "target": "Audit Log",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Registered Suppliers",
+        "target": "Vendor Due Diligence",
+        "kind": "DocType"
+      },
+      {
+        "label": "Policies & Configuration",
+        "target": "Settings",
+        "kind": "Workspace"
+      },
+      {
+        "label": "User Guide & Role Accounts",
+        "target": "User Guide",
+        "kind": "Workspace"
+      }
+    ]
+  },
+  {
     "key": "crm",
     "title": "CRM",
     "items": [
