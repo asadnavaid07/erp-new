@@ -1,29 +1,27 @@
 {
-  "version": 2,
-  "builds": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "erp-backend": {
+      "root": "erp-backend",
+      "framework": "fastapi"
+    },
+    "erp-frontend": {
+      "root": "erp-frontend",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
     {
-      "src": "erp-frontend/package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "dist"
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "erp-backend"
       }
     },
     {
-      "src": "api/index.py",
-      "use": "@vercel/python"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "api/index.py"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/erp-frontend/index.html"
+      "source": "/(.*)",
+      "destination": {
+        "service": "erp-frontend"
+      }
     }
   ]
 }
