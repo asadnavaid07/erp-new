@@ -174,7 +174,7 @@ function App(){
       try {
         const netVal = parseFloat(newAmount) || 0;
         const pType = (current.includes('Purchase') || current.includes('Debit')) ? 'Supplier' : 'Customer';
-        const res = await fetch('/api/invoices/', {
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}/api/invoices/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

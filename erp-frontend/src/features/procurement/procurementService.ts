@@ -271,7 +271,7 @@ export interface ApiResponse<T> {
   errors?: string[];
 }
 
-const API_BASE = '/api/procurement';
+const API_BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/procurement`;
 
 export async function fetchProcurementSettings(): Promise<ProcurementSettings | null> {
   try {
