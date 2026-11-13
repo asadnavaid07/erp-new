@@ -1,3 +1,4 @@
+import re
 import uuid
 from datetime import datetime
 from decimal import Decimal
@@ -52,6 +53,7 @@ from app.procurement.schemas import (
     PurchaseOrderItemSchema,
     PurchaseOrderResponse,
     RequisitionCreateRequest,
+    RequisitionResubmitRequest,
     ServiceCompletionCreateRequest,
     ServiceCompletionResponse,
     SoDCheckResponse,
@@ -459,6 +461,83 @@ def create_purchase_requisition(
         remarks=f"Requisition {app_file.file_number} raised for {payload.item_description}"
     )
 
+    return app_file
+
+
+def resubmit_purchase_requisition(
+    db: Session,
+    file_id: int,
+    payload: RequisitionResubmitRequest
+) -> ARGApprovalFile:
+    """
+    Resubmits a returned requisition with updated specifications back to Stage 1 HOD review.
+    """
+    app_file = db.query(ARGApprovalFile).filter(ARGApprovalFile.id == file_id).first()
+    if not app_file:
+        raise ValueError(f"Requisition file with ID {file_id} not found")
+
+    prev_status = app_file.approval_status
+    prev_stage = app_file.current_stage
+
+    # Update specifications in business_purpose
+    spec_text = payload.detailed_specifications.strip()
+    if "[Specifications]:" in (app_file.business_purpose or ""):
+        app_file.business_purpose = re.sub(
+            r"\[Specifications\]:[^\n]*(?:\n(?!\s*\[)[^\n]*)*",
+            f"[Specifications]: {spec_text}",
+            app_file.business_purpose,
+            flags=re.IGNORECASE
+        )
+    else:
+        app_file.business_purpose = (app_file.business_purpose or "") + f"\n\n[Specifications]: {spec_text}"
+
+    if payload.business_purpose and payload.business_purpose.strip():
+        purpose_lead = payload.business_purpose.strip()
+        tokens = re.search(r"(\n\n\[Item Details\]:.*)", app_file.business_purpose, flags=re.DOTALL)
+        if tokens:
+            app_file.business_purpose = purpose_lead + tokens.group(1)
+
+    app_file.approval_status = "Pending Approval"
+    app_file.current_stage = "Stage 1: Requesting Department"
+    app_file.updated_at = datetime.utcnow()
+
+    short_uuid = uuid.uuid4().hex[:8].upper()
+    action = ARGApprovalAction(
+        action_number=f"ACT-{short_uuid}",
+        approval_file_id=app_file.id,
+        workflow_stage="Stage 1: Requesting Department (Resubmission)",
+        action_type="RESUBMIT",
+        action_by_user_id=payload.resubmitted_by_user_id or app_file.requester_user_id or 1,
+        action_by_name=payload.resubmitted_by_name or app_file.requester_name or "Employee",
+        approver_role="EMPLOYEE",
+        previous_status=prev_status,
+        new_status="Pending Approval",
+        action_timestamp=datetime.utcnow(),
+        comments=payload.comments or "Specifications updated and resubmitted for Stage 1 HOD verification."
+    )
+    db.add(action)
+
+    log_audit_event(
+        db=db,
+        company=app_file.company,
+        approval_file_id=app_file.id,
+        reference_doctype="ARG Approval File",
+        reference_document=app_file.file_number,
+        event_type="DEMAND_RESUBMITTED",
+        user_name=payload.resubmitted_by_name or app_file.requester_name or "Employee",
+        user_role="EMPLOYEE",
+        user_id=payload.resubmitted_by_user_id or app_file.requester_user_id or 1,
+        new_state={
+            "file_number": app_file.file_number,
+            "status": "Pending Approval",
+            "stage": "Stage 1: Requesting Department",
+            "updated_specifications": spec_text
+        },
+        remarks=payload.comments or "Demand resubmitted with updated technical specifications"
+    )
+
+    db.commit()
+    db.refresh(app_file)
     return app_file
 
 
@@ -1268,9 +1347,15 @@ def create_purchase_order(
     Creates an official Purchase Order in buying_records.
     Validates items, prices, supplier, and links to ARG Approval File and Comparative Statement.
     """
-    count = db.query(BuyingRecord).filter(BuyingRecord.kind == "Purchase Order").count()
+    existing_ids = {r[0] for r in db.query(BuyingRecord.identity).filter(
+        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])
+    ).all()}
     year = datetime.utcnow().year
-    po_number = f"PO-{year}-{count + 1:04d}"
+    idx = len(existing_ids) + 1
+    po_number = f"PO-{year}-{idx:04d}"
+    while po_number in existing_ids:
+        idx += 1
+        po_number = f"PO-{year}-{idx:04d}"
 
     total_amt = sum(it.qty * it.rate for it in payload.items)
     tax_amt = sum(it.tax for it in payload.items)
@@ -1297,7 +1382,7 @@ def create_purchase_order(
 
     record = BuyingRecord(
         company=payload.company,
-        kind="Purchase Order",
+        kind="purchase-order",
         identity=po_number,
         title=f"PO {po_number} - {payload.supplier_name}",
         data=po_data,
@@ -1365,7 +1450,7 @@ def execute_purchase_order_action(
     """
     record = db.query(BuyingRecord).filter(
         BuyingRecord.id == po_id,
-        BuyingRecord.kind == "Purchase Order"
+        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])
     ).first()
     if not record:
         raise ValueError(f"Purchase Order record #{po_id} not found")
@@ -1456,7 +1541,7 @@ def list_purchase_orders(
     db: Session,
     status_filter: Optional[str] = None
 ) -> List[PurchaseOrderResponse]:
-    query = db.query(BuyingRecord).filter(BuyingRecord.kind == "Purchase Order")
+    query = db.query(BuyingRecord).filter(BuyingRecord.kind.in_(["purchase-order", "Purchase Order"]))
     if status_filter and status_filter.strip() and status_filter.lower() != "all":
         query = query.filter(BuyingRecord.state.ilike(status_filter.strip()))
     records = query.order_by(BuyingRecord.id.desc()).all()
@@ -1469,7 +1554,7 @@ def get_purchase_order(
 ) -> Optional[PurchaseOrderResponse]:
     record = db.query(BuyingRecord).filter(
         BuyingRecord.id == po_id,
-        BuyingRecord.kind == "Purchase Order"
+        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])
     ).first()
     if not record:
         return None
@@ -1543,7 +1628,7 @@ def create_goods_receipt(
     # 1. Validate PO exists
     po_record = db.query(BuyingRecord).filter(
         BuyingRecord.id == payload.po_id,
-        BuyingRecord.kind == "Purchase Order"
+        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])
     ).first()
     if not po_record:
         raise ValueError(f"Purchase Order #{payload.po_id} not found.")
@@ -1579,9 +1664,15 @@ def create_goods_receipt(
         overall_status = "Accepted"
 
     # 3. Generate GRN sequence
-    count = db.query(BuyingRecord).filter(BuyingRecord.kind == "Purchase Receipt").count()
+    existing_grns = {r[0] for r in db.query(BuyingRecord.identity).filter(
+        BuyingRecord.kind.in_(["purchase-receipt", "Purchase Receipt"])
+    ).all()}
     year = datetime.utcnow().year
-    grn_number = f"GRN-{year}-{count + 1:04d}"
+    idx = len(existing_grns) + 1
+    grn_number = f"GRN-{year}-{idx:04d}"
+    while grn_number in existing_grns:
+        idx += 1
+        grn_number = f"GRN-{year}-{idx:04d}"
 
     grn_data = {
         "po_id": payload.po_id,
@@ -1605,7 +1696,7 @@ def create_goods_receipt(
 
     record = BuyingRecord(
         company=payload.company,
-        kind="Purchase Receipt",
+        kind="purchase-receipt",
         identity=grn_number,
         title=f"GRN {grn_number} - {payload.supplier_name}",
         data=grn_data,
@@ -1675,7 +1766,7 @@ def list_goods_receipts(
     db: Session,
     po_id: Optional[int] = None
 ) -> List[GoodsReceiptResponse]:
-    query = db.query(BuyingRecord).filter(BuyingRecord.kind == "Purchase Receipt")
+    query = db.query(BuyingRecord).filter(BuyingRecord.kind.in_(["purchase-receipt", "Purchase Receipt"]))
     records = query.order_by(BuyingRecord.id.desc()).all()
     if po_id:
         records = [r for r in records if (r.data or {}).get("po_id") == po_id]
@@ -1688,7 +1779,7 @@ def get_goods_receipt(
 ) -> Optional[GoodsReceiptResponse]:
     record = db.query(BuyingRecord).filter(
         BuyingRecord.id == grn_id,
-        BuyingRecord.kind == "Purchase Receipt"
+        BuyingRecord.kind.in_(["purchase-receipt", "Purchase Receipt"])
     ).first()
     if not record:
         return None
@@ -1788,9 +1879,13 @@ def perform_three_way_match(
     Calculates line-by-line quantity and rate variances.
     Enforces check constraint allowed statuses: ['Pending', 'Matched', 'Variance Detected', 'Approved with Variance', 'Rejected'].
     """
-    count = db.query(ARGThreeWayMatch).count()
+    existing_matches = {m[0] for m in db.query(ARGThreeWayMatch.match_number).all()}
     year = datetime.utcnow().year
-    match_number = f"3WM-{year}-{count + 1:04d}"
+    idx = len(existing_matches) + 1
+    match_number = f"3WM-{year}-{idx:04d}"
+    while match_number in existing_matches:
+        idx += 1
+        match_number = f"3WM-{year}-{idx:04d}"
 
     total_qty_variance = 0.0
     total_rate_variance = 0.0
@@ -1965,16 +2060,20 @@ def release_procurement_payment(
         )
 
     # 3. Generate Payment Voucher
-    count = db.query(ARGProcurementAuditEvent).filter(
+    existing_vouchers = {e[0] for e in db.query(ARGProcurementAuditEvent.reference_document).filter(
         ARGProcurementAuditEvent.event_type == "PAYMENT_RELEASED"
-    ).count()
+    ).all()}
     year = datetime.utcnow().year
-    voucher_number = f"PV-{year}-{count + 1:04d}"
+    idx = len(existing_vouchers) + 1
+    voucher_number = f"PV-{year}-{idx:04d}"
+    while voucher_number in existing_vouchers:
+        idx += 1
+        voucher_number = f"PV-{year}-{idx:04d}"
 
     # 4. Update PO payment state if PO exists
     po_record = db.query(BuyingRecord).filter(
         BuyingRecord.identity == payload.po_number,
-        BuyingRecord.kind == "Purchase Order"
+        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])
     ).first()
     if po_record:
         po_record.state = "Paid"
@@ -1983,6 +2082,21 @@ def release_procurement_payment(
         po_data["paid_amount"] = payload.amount_to_pay
         po_data["paid_at"] = datetime.utcnow().isoformat()
         po_record.data = po_data
+
+        app_file_id = po_data.get("approval_file_id")
+        if app_file_id:
+            app_file = db.query(ARGApprovalFile).filter(ARGApprovalFile.id == app_file_id).first()
+            if app_file:
+                app_file.current_stage = "Stage 9: Completed & Payment Released"
+                app_file.approval_status = "Payment Released"
+                app_file.final_approval_date = datetime.utcnow()
+                doc = ARGApprovalFileDocument(
+                    approval_file_id=app_file.id,
+                    doc_type="Form 9 - Payment Advice & Bank Transfer Voucher",
+                    doc_name=f"Payment_Advice_{voucher_number}.pdf",
+                    uploaded_by=payload.released_by_name
+                )
+                db.add(doc)
 
     db.commit()
 
@@ -2344,11 +2458,11 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
 
     # Stage 5: Purchase Order Management (Clause 8.4)
     po = db.query(BuyingRecord).filter(
-        BuyingRecord.kind == "Purchase Order",
+        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"]),
         BuyingRecord.title.like(f"%{req.file_number}%")
     ).first()
     if not po:
-        po = db.query(BuyingRecord).filter(BuyingRecord.kind == "Purchase Order").order_by(BuyingRecord.id.desc()).first()
+        po = db.query(BuyingRecord).filter(BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])).order_by(BuyingRecord.id.desc()).first()
 
     if po:
         stages.append(LifecycleStageTrace(
@@ -2376,7 +2490,7 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
         ))
 
     # Stage 6: Goods Receipt Note (GRN Form 8) / SCC
-    grn = db.query(BuyingRecord).filter(BuyingRecord.kind == "Purchase Receipt").order_by(BuyingRecord.id.desc()).first()
+    grn = db.query(BuyingRecord).filter(BuyingRecord.kind.in_(["purchase-receipt", "Purchase Receipt"])).order_by(BuyingRecord.id.desc()).first()
     if grn:
         stages.append(LifecycleStageTrace(
             stage_number=6,

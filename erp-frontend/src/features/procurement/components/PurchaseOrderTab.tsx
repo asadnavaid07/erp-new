@@ -790,7 +790,7 @@ export const PurchaseOrderTab: React.FC<Props> = ({
                   className="button primary"
                   disabled={submittingPO}
                 >
-                  {submittingPO ? 'Creating PO...' : 'Create Purchase Order (Draft)'}
+                  {submittingPO ? 'Creating PO...' : 'Create Purchase Order'}
                 </button>
               </div>
             </form>

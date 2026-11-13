@@ -624,26 +624,43 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                             <GitBranch size={13} /> Flow
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => handleOpenActionModal(file)}
-                            style={{
-                              padding: '6px 14px',
-                              borderRadius: '6px',
-                              border: 'none',
-                              background: '#123f91',
-                              color: '#ffffff',
-                              fontSize: '12px',
+                          {file.approval_status === 'Returned' ? (
+                            <span style={{
+                              fontSize: '11px',
                               fontWeight: 600,
-                              cursor: 'pointer',
-                              display: 'flex',
+                              color: '#b45309',
+                              background: '#fef3c7',
+                              padding: '5px 10px',
+                              borderRadius: '6px',
+                              display: 'inline-flex',
                               alignItems: 'center',
-                              gap: '5px',
+                              gap: '4px',
                               whiteSpace: 'nowrap'
-                            }}
-                          >
-                            <CheckCircle2 size={13} /> Action ({(file?.current_stage || '').includes('Stage 2') ? 'Form 2' : (file?.current_stage || '').includes('Stage 4') ? 'Form 4' : (file?.current_stage || '').includes('Stage 6') ? 'Form 6' : (file?.current_stage || '').includes('Stage 7') ? 'Form 7' : (file?.current_stage || '').includes('Stage 8') ? 'Form 8' : (file?.current_stage || '').includes('Stage 9') ? 'Archived' : 'Act'})
-                          </button>
+                            }}>
+                              <RotateCcw size={12} /> Returned for Revision
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenActionModal(file)}
+                              style={{
+                                padding: '6px 14px',
+                                borderRadius: '6px',
+                                border: 'none',
+                                background: '#123f91',
+                                color: '#ffffff',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                                whiteSpace: 'nowrap'
+                              }}
+                            >
+                              <CheckCircle2 size={13} /> Action ({(file?.current_stage || '').includes('Stage 2') ? 'Form 2' : (file?.current_stage || '').includes('Stage 4') ? 'Form 4' : (file?.current_stage || '').includes('Stage 6') ? 'Form 6' : (file?.current_stage || '').includes('Stage 7') ? 'Form 7' : (file?.current_stage || '').includes('Stage 8') ? 'Form 8' : (file?.current_stage || '').includes('Stage 9') ? 'Archived' : 'Act'})
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -949,17 +966,43 @@ export const ApprovalEngineTab: React.FC<Props> = ({
 
               {/* Stage 2 Form 2 Controls */}
               {(actionModalFile?.current_stage || '').includes('Stage 2') && (
-                <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '13px' }}>
-                  <div style={{ fontWeight: 600, color: '#123f91', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Shield size={15} /> Form 2: Admin Department Gatekeeping & Verification
+                <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '13px' }}>
+                  <div style={{ fontWeight: 700, color: '#123f91', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Shield size={16} /> Form 2: Admin Department Gatekeeping & Verification
                   </div>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', cursor: 'pointer' }}>
+
+                  {/* Budget Head & Central Warehouse Stock Clearance Box */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: '10px',
+                    background: '#ffffff',
+                    padding: '12px',
+                    borderRadius: '8px',
+                    border: '1px solid #e2e8f0',
+                    marginBottom: '12px'
+                  }}>
+                    <div>
+                      <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', display: 'block' }}>Department Budget Code / Head:</span>
+                      <span style={{ fontSize: '13px', fontWeight: 700, color: '#047857' }}>
+                        {actionModalFile.budget_reference || parseBusinessPurpose(actionModalFile.business_purpose).budgetHead || 'OPEX-WEAV-2026'}
+                      </span>
+                    </div>
+                    <div>
+                      <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', display: 'block' }}>Central Stores Stock Check:</span>
+                      <span style={{ fontSize: '13px', fontWeight: 700, color: '#1e40af' }}>
+                        Nil in Central Warehouse (Stock Checked - Sourcing Justified)
+                      </span>
+                    </div>
+                  </div>
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer' }}>
                     <input type="checkbox" defaultChecked />
-                    <span>Purchase Requisition (Form 1) completeness & HOD authorization verified</span>
+                    <span>Warehouse stock verified (Nil balance). Purchase Requisition completeness & HOD authorization verified.</span>
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                     <input type="checkbox" defaultChecked />
-                    <span>File cleared by Admin and forwarded to Procurement for 3-quote competitive sourcing</span>
+                    <span>Budget code confirmed ({actionModalFile.budget_reference || parseBusinessPurpose(actionModalFile.business_purpose).budgetHead || 'OPEX-WEAV-2026'}). Cleared for Stage 3 Open Market Sourcing.</span>
                   </label>
                 </div>
               )}

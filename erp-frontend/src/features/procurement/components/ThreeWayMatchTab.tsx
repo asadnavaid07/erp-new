@@ -17,7 +17,8 @@ import {
   DollarSign,
   FileCheck2,
   Lock,
-  Layers
+  Layers,
+  Clock
 } from 'lucide-react';
 import {
   ThreeWayMatch,
@@ -93,26 +94,37 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
   }, []);
 
   // When PO is selected, auto-select related GRN and build matching lines
-  const handlePoSelect = (poId: number) => {
+  const handlePoSelect = (poId: number, preferredGrnId?: number) => {
     setSelectedPoId(poId);
     const foundPo = pos.find(p => p.id === poId);
     if (!foundPo) return;
 
-    // Find related GRN
-    const relatedGrn = grns.find(g => g.po_id === poId || g.po_number === foundPo.po_number);
-    if (relatedGrn) {
-      setSelectedGrnId(relatedGrn.id);
+    // Find related GRNs
+    const relatedGrns = grns.filter(g => g.po_id === poId || g.po_number === foundPo.po_number);
+    const chosenGrn = preferredGrnId ? grns.find(g => g.id === preferredGrnId) : (relatedGrns[0] || null);
+    if (chosenGrn) {
+      setSelectedGrnId(chosenGrn.id);
+    }
+
+    if (!invoiceNumber) {
+      setInvoiceNumber('INV-PH-9021');
     }
 
     // Build comparison lines
     const lines: ThreeWayMatchItem[] = (foundPo.items || []).map(poIt => {
-      const grnIt = relatedGrn?.items?.find(gi => gi.item_code === poIt.item_code);
-      const recQty = grnIt ? grnIt.accepted_qty : poIt.qty;
+      // Sum accepted qty across all related GRNs for this PO item
+      let totalAcceptedAcrossGrns = 0;
+      relatedGrns.forEach(g => {
+        const gi = g.items?.find(item => item.item_code === poIt.item_code);
+        if (gi) totalAcceptedAcrossGrns += Number(gi.accepted_qty || 0);
+      });
+      // Fallback: If totalAcceptedAcrossGrns > 0, match that qty; otherwise match full PO qty
+      const recQty = totalAcceptedAcrossGrns > 0 ? totalAcceptedAcrossGrns : poIt.qty;
       return {
         item_code: poIt.item_code,
         po_qty: poIt.qty,
         receipt_qty: recQty,
-        invoice_qty: recQty, // Default billed matches accepted
+        invoice_qty: recQty, // Default billed matches accepted (Zero Variance)
         po_rate: poIt.rate,
         invoice_rate: poIt.rate,
         variance_amount: 0,
@@ -120,6 +132,12 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
       };
     });
     setMatchItems(lines);
+  };
+
+  const openMatchModalForPo = (po: PurchaseOrder) => {
+    setShowMatchModal(true);
+    handlePoSelect(po.id);
+    setInvoiceNumber('INV-PH-9021');
   };
 
   const handleInvoiceQtyChange = (index: number, val: any) => {
@@ -245,6 +263,13 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
   const cleanMatches = matches.filter(m => m.match_status === 'Matched').length;
   const varianceMatches = matches.filter(m => m.match_status === 'Variance Detected').length;
 
+  // Active Orders Ready for Matching (Includes Partially Received & Received POs)
+  const matchedPoRefs = new Set(matches.map(m => m.purchase_order_reference));
+  const pendingOrders = pos.filter(p => 
+    !matchedPoRefs.has(p.po_number) &&
+    (p.status === 'Received' || p.status === 'Partially Received' || grns.some(g => g.po_number === p.po_number || g.po_id === p.id))
+  );
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Header Actions */}
@@ -343,6 +368,79 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
           </span>
         </div>
       </div>
+
+      {/* Pending Orders Ready for Three-Way Matching */}
+      {pendingOrders.length > 0 && (
+        <div style={{ background: '#f8fafc', borderRadius: '10px', border: '1px solid #cbd5e1', padding: '18px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#123f91', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Clock size={18} color="#123f91" /> Active Orders Ready for Three-Way Match (Form 9 Clearance)
+              </h3>
+              <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+                These purchase orders have deliveries in stores (including Partially Received orders) and are awaiting invoice verification before payment disbursement.
+              </p>
+            </div>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: '#b45309', background: '#fef3c7', padding: '4px 10px', borderRadius: '6px' }}>
+              {pendingOrders.length} Order(s) Awaiting Match
+            </span>
+          </div>
+
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', background: '#ffffff', borderRadius: '8px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+              <thead>
+                <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #e2e8f0', color: '#475569', textAlign: 'left' }}>
+                  <th style={{ padding: '10px 14px' }}>PO Reference</th>
+                  <th style={{ padding: '10px 14px' }}>Supplier / Vendor</th>
+                  <th style={{ padding: '10px 14px' }}>PO Status</th>
+                  <th style={{ padding: '10px 14px' }}>Linked Deliveries (GRN)</th>
+                  <th style={{ padding: '10px 14px' }}>Order Value</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingOrders.map(p => {
+                  const pGrns = grns.filter(g => g.po_number === p.po_number || g.po_id === p.id);
+                  return (
+                    <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '10px 14px', fontWeight: 700, color: '#123f91' }}>{p.po_number}</td>
+                      <td style={{ padding: '10px 14px', fontWeight: 600, color: '#0f172a' }}>{p.supplier_name}</td>
+                      <td style={{ padding: '10px 14px' }}>
+                        <span style={{
+                          padding: '3px 8px',
+                          borderRadius: '4px',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          background: p.status === 'Partially Received' ? '#fef3c7' : '#dcfce7',
+                          color: p.status === 'Partially Received' ? '#b45309' : '#15803d'
+                        }}>
+                          {p.status}
+                        </span>
+                      </td>
+                      <td style={{ padding: '10px 14px', color: '#64748b' }}>
+                        {pGrns.length > 0 ? pGrns.map(g => `${g.grn_number} (${g.status})`).join(', ') : 'Delivery in stores'}
+                      </td>
+                      <td style={{ padding: '10px 14px', fontWeight: 600 }}>
+                        PKR {Number(p.grand_total).toLocaleString()}
+                      </td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          className="button primary"
+                          style={{ padding: '5px 12px', fontSize: '12px', background: '#123f91', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer' }}
+                          onClick={() => openMatchModalForPo(p)}
+                        >
+                          <Scale size={13} /> Run 3-Way Match
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Matches Table */}
       <div style={{ background: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>

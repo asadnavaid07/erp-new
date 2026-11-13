@@ -22,8 +22,11 @@ from app.database import get_db
 from app.security import require_roles
 
 router = APIRouter(prefix="/api/buying", tags=["Buying"])
-access = require_roles("CFO", "Purchase User", "Purchase Manager", "System Manager")
-MANAGERS = {"CFO", "Purchase Manager", "System Manager"}
+access = require_roles(
+    "CFO", "Purchase User", "Purchase Manager", "System Manager",
+    "ADMIN", "CEO", "BUYING_HEAD", "BUYING_EMPLOYEE", "EMPLOYEE", "FINANCE_HEAD"
+)
+MANAGERS = {"CFO", "Purchase Manager", "System Manager", "ADMIN", "CEO", "BUYING_HEAD", "FINANCE_HEAD"}
 
 
 class LineInput(BaseModel):

@@ -178,6 +178,14 @@ class RequisitionCreateRequest(BaseModel):
     is_draft: bool = False
 
 
+class RequisitionResubmitRequest(BaseModel):
+    detailed_specifications: str = Field(min_length=3, description="Updated technical specifications")
+    business_purpose: Optional[str] = None
+    resubmitted_by_name: Optional[str] = "Tariq Khan (Spinning Mill Staff)"
+    resubmitted_by_user_id: Optional[int] = 1
+    comments: Optional[str] = "Specifications updated and resubmitted for Stage 1 HOD verification."
+
+
 class AdminReviewRequest(BaseModel):
     decision: str = Field(description="APPROVED, REJECTED, or RETURNED")
     demand_verified: bool = True

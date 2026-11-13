@@ -24,10 +24,15 @@ def fail(message, code=422):
     raise HTTPException(code, message)
 
 
+def normalize_kind(kind: str) -> str:
+    return str(kind).strip().lower().replace(" ", "-").replace("_", "-")
+
+
 def definition(kind):
-    if kind not in CATALOG:
+    k = normalize_kind(kind)
+    if k not in CATALOG:
         fail("Unknown Buying record type", 404)
-    return CATALOG[kind]
+    return CATALOG[k]
 
 
 def scope(kind, company):
@@ -99,7 +104,9 @@ def amounts(line):
 
 
 def code(row):
-    return f'{CATALOG[row.kind].get("prefix", "BUY-" + row.kind.upper())}-{row.id:06d}'
+    k = normalize_kind(row.kind)
+    spec = CATALOG.get(k, {})
+    return f'{spec.get("prefix", "BUY-" + k.upper())}-{row.id:06d}'
 
 
 def ancestors(db, line):
@@ -437,7 +444,7 @@ def dependent_records(db, row):
             continue
         linked = any(f["type"] in {"link", "multilink"} and
             (other.data.get(f["key"]) == row.id or isinstance(other.data.get(f["key"]), list) and row.id in other.data[f["key"]])
-            for f in CATALOG[other.kind]["fields"])
+            for f in CATALOG.get(normalize_kind(other.kind), {}).get("fields", []))
         linked = linked or any(l.item_id == row.id or l.warehouse_id == row.id or any(p.id in ids for p in ancestors(db, l)) for l in other.lines)
         linked = linked or any(s.get("criterion_id") == row.id for s in other.data.get("scores", []))
         if linked:

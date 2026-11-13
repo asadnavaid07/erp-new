@@ -650,14 +650,15 @@ export const ComplianceReportTab: React.FC<Props> = ({
                       ? req.actions[req.actions.length - 1]
                       : null;
 
+                    const isCompleted = req.approval_status === 'Payment Released' || (req.current_stage || '').includes('Stage 9') || (req.current_stage || '').includes('Completed');
                     const isCeoApproved = req.actions?.some(a =>
                       (a.workflow_stage || '').includes('Stage 5') && (a.action_type || '').includes('APPROV')
                     );
                     const isCfoApproved = req.actions?.some(a =>
                       (a.workflow_stage || '').includes('Stage 4') && (a.action_type || '').includes('APPROV')
                     );
-                    const isRejected = req.approval_status === 'Rejected' || req.actions?.some(a => a.action_type === 'REJECT' || a.action_type === 'REJECTED');
-                    const isReturned = req.approval_status === 'Returned' || req.actions?.some(a => a.action_type === 'RETURN' || a.action_type === 'RETURNED');
+                    const isRejected = req.approval_status === 'Rejected';
+                    const isReturned = req.approval_status === 'Returned';
 
                     return (
                       <tr
@@ -734,7 +735,22 @@ export const ComplianceReportTab: React.FC<Props> = ({
                         </td>
 
                         <td style={{ padding: '12px 14px' }}>
-                          {isRejected ? (
+                          {isCompleted ? (
+                            <span style={{
+                              padding: '3px 8px',
+                              borderRadius: '6px',
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              background: '#dcfce7',
+                              color: '#15803d',
+                              border: '1px solid #86efac',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px'
+                            }}>
+                              <BadgeCheck size={12} color="#15803d" /> Completed & Payment Released
+                            </span>
+                          ) : isRejected ? (
                             <span style={{
                               padding: '3px 8px',
                               borderRadius: '6px',
@@ -1023,19 +1039,35 @@ export const ComplianceReportTab: React.FC<Props> = ({
             {selectedReq?.actions && selectedReq.actions.length > 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {selectedReq.actions.map((act, index) => {
-                  const isApproved = act.action_type === 'APPROVED' || (act.action_type || '').includes('FORWARD') || act.action_type === 'PASS';
-                  const isRejected = act.action_type === 'REJECT' || act.action_type === 'REJECTED';
-                  const isReturned = act.action_type === 'RETURN' || act.action_type === 'RETURNED';
+                  const rawType = (act.action_type || '').toUpperCase().trim();
+                  const isApproved = rawType === 'APPROVED' || rawType === 'APPROVE' || rawType.includes('FORWARD') || rawType === 'PASS' || rawType === 'PASSED' || rawType === 'VERIFIED';
+                  const isRejected = rawType === 'REJECT' || rawType === 'REJECTED';
+                  const isReturned = rawType === 'RETURN' || rawType === 'RETURNED';
+                  const isResubmitted = rawType === 'RESUBMIT' || rawType === 'RESUBMITTED';
+                  const isSubmitted = rawType === 'SUBMIT_DEMAND' || rawType === 'SUBMIT' || rawType === 'SAVE_DRAFT';
 
                   return (
                     <div
                       key={act.id || index}
                       style={{
                         background: '#ffffff',
-                        border: isRejected ? '2px solid #fca5a5' : isReturned ? '2px solid #fcd34d' : '1px solid #cbd5e1',
-                        borderRadius: '12px',
+                        border: isReturned
+                          ? '1px solid #fde68a'
+                          : isRejected
+                          ? '1px solid #fecdd3'
+                          : '1px solid #e2e8f0',
+                        borderLeft: isReturned
+                          ? '4px solid #f59e0b'
+                          : isRejected
+                          ? '4px solid #ef4444'
+                          : isApproved
+                          ? '4px solid #16a34a'
+                          : isResubmitted
+                          ? '4px solid #3b82f6'
+                          : '4px solid #64748b',
+                        borderRadius: '10px',
                         padding: '16px 20px',
-                        boxShadow: '0 2px 5px rgba(0,0,0,0.04)',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
                         position: 'relative'
                       }}
                     >
@@ -1065,7 +1097,7 @@ export const ComplianceReportTab: React.FC<Props> = ({
                           }}>
                             {index + 1}
                           </span>
-                          <span style={{ fontWeight: 700, color: '#123f91', fontSize: '14px' }}>
+                          <span style={{ fontWeight: 700, color: '#0f172a', fontSize: '13px' }}>
                             {act.workflow_stage}
                           </span>
                         </div>
@@ -1073,80 +1105,104 @@ export const ComplianceReportTab: React.FC<Props> = ({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           <span style={{
                             padding: '3px 10px',
-                            borderRadius: '20px',
+                            borderRadius: '16px',
                             fontSize: '11px',
                             fontWeight: 700,
-                            background: isApproved ? '#dcfce7' : isRejected ? '#fee2e2' : '#fef3c7',
-                            color: isApproved ? '#15803d' : isRejected ? '#b91c1c' : '#92400e',
-                            border: `1px solid ${isApproved ? '#86efac' : isRejected ? '#fca5a5' : '#fcd34d'}`,
+                            background: isReturned
+                              ? '#fffbeb'
+                              : isResubmitted
+                              ? '#eff6ff'
+                              : isSubmitted
+                              ? '#f8fafc'
+                              : isRejected
+                              ? '#fef2f2'
+                              : '#f0fdf4',
+                            color: isReturned
+                              ? '#b45309'
+                              : isResubmitted
+                              ? '#1d4ed8'
+                              : isSubmitted
+                              ? '#475569'
+                              : isRejected
+                              ? '#b91c1c'
+                              : '#15803d',
+                            border: `1px solid ${
+                              isReturned
+                                ? '#fde68a'
+                                : isResubmitted
+                                ? '#bfdbfe'
+                                : isSubmitted
+                                ? '#e2e8f0'
+                                : isRejected
+                                ? '#fca5a5'
+                                : '#bbf7d0'
+                            }`,
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px'
                           }}>
-                            {isApproved ? (
-                              <BadgeCheck size={13} color="#15803d" />
+                            {isReturned ? (
+                              <RotateCcw size={12} color="#b45309" />
+                            ) : isResubmitted ? (
+                              <RotateCcw size={12} color="#1d4ed8" />
                             ) : isRejected ? (
-                              <XCircle size={13} color="#b91c1c" />
+                              <XCircle size={12} color="#b91c1c" />
                             ) : (
-                              <RotateCcw size={13} color="#92400e" />
+                              <BadgeCheck size={12} color="#15803d" />
                             )}
-                            {act.action_type}
+                            {isReturned
+                              ? 'RETURNED FOR REVISION'
+                              : isResubmitted
+                              ? 'REVISED & RESUBMITTED'
+                              : isSubmitted
+                              ? 'DEMAND SUBMITTED'
+                              : isRejected
+                              ? 'REJECTED'
+                              : 'APPROVED & VERIFIED'}
                           </span>
 
                           <span style={{
                             fontSize: '12px',
-                            color: '#475569',
+                            color: '#64748b',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '4px',
                             fontWeight: 500
                           }}>
-                            <Clock size={13} color="#64748b" />
-                            {act.action_timestamp ? new Date(act.action_timestamp).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'medium' }) : 'Verified Timestamp Recorded'}
+                            <Clock size={12} color="#64748b" />
+                            {act.action_timestamp ? new Date(act.action_timestamp).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Timestamp Recorded'}
                           </span>
                         </div>
                       </div>
 
-                      {/* Official Digital Signature Stamp (Stemp) */}
+                      {/* Official Digital Signature Box (Corporate Neutral Style) */}
                       <div style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '16px',
-                        background: isApproved
-                          ? 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)'
-                          : isRejected
-                          ? 'linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%)'
-                          : 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
-                        border: isApproved
-                          ? '2px dashed #16a34a'
-                          : isRejected
-                          ? '2px dashed #dc2626'
-                          : '2px dashed #d97706',
-                        borderRadius: '10px',
-                        padding: '14px 18px',
+                        gap: '14px',
+                        background: '#f8fafc',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '8px',
+                        padding: '12px 16px',
                         position: 'relative'
                       }}>
                         {/* Circular Corporate Rubber Stamp Graphic */}
                         <div style={{
-                          width: '56px',
-                          height: '56px',
+                          width: '48px',
+                          height: '48px',
                           borderRadius: '50%',
-                          border: isApproved
-                            ? '3px double #16a34a'
-                            : isRejected
-                            ? '3px double #dc2626'
-                            : '3px double #d97706',
+                          border: `1.5px solid ${isReturned ? '#d97706' : isRejected ? '#dc2626' : isApproved ? '#16a34a' : '#64748b'}`,
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: isApproved ? '#16a34a' : isRejected ? '#dc2626' : '#d97706',
+                          color: isReturned ? '#d97706' : isRejected ? '#dc2626' : isApproved ? '#16a34a' : '#123f91',
                           background: '#ffffff',
-                          boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
+                          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                           flexShrink: 0
                         }}>
-                          <Stamp size={20} />
-                          <span style={{ fontSize: '7px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '2px' }}>
+                          <Stamp size={18} />
+                          <span style={{ fontSize: '7px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '1px' }}>
                             ARG ERP
                           </span>
                         </div>
@@ -1156,12 +1212,28 @@ export const ComplianceReportTab: React.FC<Props> = ({
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
                             <span style={{
                               fontSize: '11px',
-                              fontWeight: 800,
+                              fontWeight: 700,
                               textTransform: 'uppercase',
-                              letterSpacing: '1px',
-                              color: isApproved ? '#15803d' : isRejected ? '#b91c1c' : '#92400e'
+                              letterSpacing: '0.5px',
+                              color: isReturned
+                                ? '#b45309'
+                                : isResubmitted
+                                ? '#1d4ed8'
+                                : isSubmitted
+                                ? '#475569'
+                                : isRejected
+                                ? '#b91c1c'
+                                : '#15803d'
                             }}>
-                              {isApproved ? '✓ DIGITALLY SIGNED & VERIFIED BY OFFICER' : isRejected ? '✕ FORMALLY REJECTED & AUDIT SEALED' : '↺ RETURNED FOR CORRECTION & LOGGED'}
+                              {isReturned
+                                ? '↺ RETURNED FOR CORRECTION & RESUBMISSION'
+                                : isResubmitted
+                                ? '✓ SPECIFICATIONS REVISED & RESUBMITTED'
+                                : isSubmitted
+                                ? '✓ DEMAND REGISTERED & LOGGED IN ERP'
+                                : isRejected
+                                ? '✕ FORMALLY REJECTED & AUDIT SEALED'
+                                : '✓ DIGITALLY SIGNED & VERIFIED BY OFFICER'}
                             </span>
                             <span style={{ fontSize: '10px', color: '#64748b', fontFamily: 'monospace', fontWeight: 600 }}>
                               {generateAuditChecksum(act.id || index + 1, act.action_by_name, act.action_timestamp)}
@@ -1170,13 +1242,13 @@ export const ComplianceReportTab: React.FC<Props> = ({
 
                           <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
                             Signatory: {act.action_by_name}
-                            <span style={{ fontSize: '11px', fontWeight: 600, color: '#475569', marginLeft: '6px' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 500, color: '#64748b', marginLeft: '6px' }}>
                               ({act.approver_role})
                             </span>
                           </div>
 
                           <div style={{ fontSize: '11px', color: '#64748b', marginTop: '1px' }}>
-                            Verified via System Biometric/Role Authentication • Legally Binding under SOP Clause 8.3 & Clause 15.1
+                            Verified via System Authentication • Legally Binding under SOP Clause 8.3 & Clause 15.1
                           </div>
                         </div>
                       </div>
@@ -1185,41 +1257,57 @@ export const ComplianceReportTab: React.FC<Props> = ({
                       <div style={{
                         marginTop: '10px',
                         padding: '10px 14px',
-                        borderRadius: '8px',
-                        background: isApproved ? '#ffffff' : isRejected ? '#fff1f2' : '#fffbeb',
-                        border: isApproved ? '1px solid #bbf7d0' : isRejected ? '1px solid #fecdd3' : '1px solid #fde68a',
+                        borderRadius: '6px',
+                        background: '#ffffff',
+                        border: '1px solid #e2e8f0',
                         fontSize: '12px'
                       }}>
                         <div style={{
                           fontWeight: 700,
                           fontSize: '11px',
                           textTransform: 'uppercase',
-                          color: isApproved ? '#15803d' : isRejected ? '#991b1b' : '#92400e',
+                          color: isReturned
+                            ? '#b45309'
+                            : isResubmitted
+                            ? '#1d4ed8'
+                            : isSubmitted
+                            ? '#475569'
+                            : isRejected
+                            ? '#b91c1c'
+                            : '#15803d',
                           marginBottom: '3px',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '6px'
                         }}>
-                          {isApproved ? (
+                          {isReturned ? (
                             <>
-                              <FileCheck2 size={13} /> Official Approval Remarks / Justification:
+                              <RotateCcw size={12} /> Required Rectification / Return Reason:
+                            </>
+                          ) : isResubmitted ? (
+                            <>
+                              <FileCheck2 size={12} /> Revision Summary / Updated Specs:
+                            </>
+                          ) : isSubmitted ? (
+                            <>
+                              <FileCheck2 size={12} /> Submission Purpose & Requirement:
                             </>
                           ) : isRejected ? (
                             <>
-                              <AlertTriangle size={13} /> Mandatory Rejection Grounds / Reason:
+                              <AlertTriangle size={12} /> Mandatory Rejection Grounds:
                             </>
                           ) : (
                             <>
-                              <RotateCcw size={13} /> Required Rectification / Return Reason:
+                              <FileCheck2 size={12} /> Official Approval Remarks / Justification:
                             </>
                           )}
                         </div>
                         <div style={{
-                          color: '#1e293b',
+                          color: '#334155',
                           fontStyle: 'italic',
                           lineHeight: 1.5,
                           fontSize: '12px',
-                          paddingLeft: '4px'
+                          paddingLeft: '2px'
                         }}>
                           "{act.comments || (isApproved ? 'Standard compliance verification confirmed in original file.' : 'No justification text provided.')}"
                         </div>

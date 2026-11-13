@@ -46,6 +46,7 @@ from app.procurement.schemas import (
     PurchaseOrderCreateRequest,
     PurchaseOrderResponse,
     RequisitionCreateRequest,
+    RequisitionResubmitRequest,
     RequisitionResponse,
     ServiceCompletionCreateRequest,
     ServiceCompletionResponse,
@@ -97,6 +98,7 @@ from app.procurement.services import (
     register_capital_asset_from_procurement,
     register_vendor_due_diligence,
     release_procurement_payment,
+    resubmit_purchase_requisition,
     review_procurement_exception,
     validate_segregation_of_duties,
     verify_vendor_due_diligence,
@@ -474,6 +476,32 @@ def review_requisition_by_admin(
             success=True,
             data=RequisitionResponse.model_validate(updated_file),
             message=f"Stage 2 Admin review completed for {updated_file.file_number}: {payload.decision}."
+        )
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+
+
+@router.post("/requisitions/{file_id}/resubmit", response_model=ApiResponse[RequisitionResponse])
+def resubmit_requisition_by_employee(
+    file_id: int,
+    payload: RequisitionResubmitRequest,
+    db: Session = Depends(get_procurement_db)
+):
+    """
+    Resubmits a returned requisition back to Stage 1 HOD review with updated specifications.
+    """
+    try:
+        updated_file = resubmit_purchase_requisition(
+            db=db,
+            file_id=file_id,
+            payload=payload
+        )
+        return ApiResponse(
+            success=True,
+            data=RequisitionResponse.model_validate(updated_file),
+            message=f"Requisition {updated_file.file_number} resubmitted to Department Head for Stage 1 endorsement."
         )
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
