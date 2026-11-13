@@ -96,9 +96,9 @@ def seed():
         for user_data in DEMO_USERS:
             username = user_data["username"]
             user = db.query(User).filter_by(username=username).first()
-            p_hash = hash_password(user_data["password"])
 
             if not user:
+                p_hash = hash_password(user_data["password"])
                 user = User(
                     username=username,
                     email=user_data["email"],
@@ -109,10 +109,8 @@ def seed():
                 db.flush()
                 print(f"[+] Created user: {username} ({user_data['email']})")
             else:
-                user.password_hash = p_hash
                 user.is_active = True
                 user.email = user_data["email"]
-                print(f"[*] Updated user: {username}")
 
             # Assign roles
             target_role_objs = [existing_roles[r_name] for r_name in user_data["roles"] if r_name in existing_roles]

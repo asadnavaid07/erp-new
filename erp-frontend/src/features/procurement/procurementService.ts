@@ -186,6 +186,14 @@ export interface AdminReviewPayload {
   remarks?: string;
 }
 
+export interface RequisitionResubmitPayload {
+  detailed_specifications: string;
+  business_purpose?: string;
+  comments?: string;
+  resubmitted_by_name?: string;
+  resubmitted_by_user_id?: number;
+}
+
 // Phase 4 Approval Engine & Delegation Interfaces
 export interface ApprovalActionPayload {
   action: 'APPROVE' | 'RETURN' | 'REJECT';
@@ -441,6 +449,26 @@ export async function submitAdminReview(
     const json = await res.json();
     if (!res.ok) {
       return { success: false, error: json.detail || json.message || 'Admin review failed' };
+    }
+    return { success: true, data: json.data };
+  } catch (err: any) {
+    return { success: false, error: err.message || 'Network error' };
+  }
+}
+
+export async function resubmitRequisition(
+  fileId: number,
+  payload: RequisitionResubmitPayload
+): Promise<{ success: boolean; data?: RequisitionItem; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/requisitions/${fileId}/resubmit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      return { success: false, error: json.detail || json.message || 'Resubmit failed' };
     }
     return { success: true, data: json.data };
   } catch (err: any) {

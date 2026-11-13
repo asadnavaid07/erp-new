@@ -17,7 +17,8 @@ import {
   Layers,
   FileCheck2,
   Undo2,
-  Package
+  Package,
+  Edit3
 } from 'lucide-react';
 
 interface ParsedBusinessPurpose {
@@ -52,8 +53,10 @@ import {
   PurchaseCategory,
   RequisitionCreatePayload,
   RequisitionItem,
+  RequisitionResubmitPayload,
   createRequisition,
   executeApprovalAction,
+  resubmitRequisition,
   submitAdminReview
 } from '../procurementService';
 import { ProcurementStatusBadge } from './ProcurementStatusBadge';
@@ -106,6 +109,13 @@ export const RequisitionManagementTab: React.FC<Props> = ({
   const [adminJustification, setAdminJustification] = useState('');
   const [reviewing, setReviewing] = useState(false);
 
+  // Resubmit Modal State (Stage 1 Return Handling)
+  const [resubmitModal, setResubmitModal] = useState<RequisitionItem | null>(null);
+  const [editSpecs, setEditSpecs] = useState('');
+  const [editPurpose, setEditPurpose] = useState('');
+  const [resubmitRemarks, setResubmitRemarks] = useState('');
+  const [resubmitting, setResubmitting] = useState(false);
+
   React.useEffect(() => {
     if (currentUser?.username === 'employee') {
       setRequesterName('Tariq Khan (Spinning Mill Staff)');
@@ -124,14 +134,58 @@ export const RequisitionManagementTab: React.FC<Props> = ({
     }
   }, [currentUser]);
 
+  const handleOpenResubmitModal = (r: RequisitionItem) => {
+    setResubmitModal(r);
+    const parsed = parseBusinessPurpose(r.business_purpose);
+    setEditSpecs(parsed.specifications || '');
+    setEditPurpose(parsed.mainPurpose || '');
+    setResubmitRemarks('Specifications updated and resubmitted for Stage 1 HOD verification.');
+  };
+
+  const handleResubmitSubmit = async () => {
+    if (!resubmitModal) return;
+    if (!editSpecs.trim()) {
+      notify('Detailed technical specifications are mandatory for resubmission.');
+      return;
+    }
+
+    setResubmitting(true);
+    const payload: RequisitionResubmitPayload = {
+      detailed_specifications: editSpecs.trim(),
+      business_purpose: editPurpose.trim() || undefined,
+      comments: resubmitRemarks.trim() || 'Specifications updated and resubmitted for Stage 1 HOD verification.',
+      resubmitted_by_name: currentUser?.username === 'employee' ? 'Tariq Khan (Spinning Mill Staff)' : (currentUser?.username || 'Employee'),
+      resubmitted_by_user_id: currentUser?.id || 1
+    };
+
+    const res = await resubmitRequisition(resubmitModal.id, payload);
+    setResubmitting(false);
+
+    if (res.success) {
+      notify(`Requisition ${resubmitModal.file_number} resubmitted to Department Head with updated specifications.`);
+      setResubmitModal(null);
+      if (selectedReq && selectedReq.id === resubmitModal.id) {
+        setSelectedReq(null);
+      }
+      onRefresh();
+    } else {
+      notify(`Resubmission failed: ${res.error}`);
+    }
+  };
+
   const handleHodApprove = async (reqId: number) => {
+    const comments = window.prompt(
+      'Enter endorsement remarks for Admin (Stage 2):',
+      'Specs verified. Approved & forwarded to Admin.'
+    );
+    if (comments === null) return;
     try {
       const res = await executeApprovalAction(reqId, {
         action: 'APPROVE',
         action_by_user_id: currentUser?.id || 3,
         action_by_name: currentUser?.username === 'dept_head' ? 'Muhammad Usman (HOD)' : (currentUser?.username || 'Department Head'),
         approver_role: 'DEPT_HEAD',
-        comments: 'Department demand verified and endorsed per Clause 5.1 & 8.1.'
+        comments: comments.trim() || 'Specs verified. Approved & forwarded to Admin.'
       });
       if (res.success) {
         notify('Demand endorsed by Department Head and forwarded to Admin (Stage 2).');
@@ -338,14 +392,16 @@ export const RequisitionManagementTab: React.FC<Props> = ({
           </select>
         </div>
 
-        <button
-          type="button"
-          className="button primary"
-          onClick={() => setCreateModal(true)}
-          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-        >
-          <Plus size={16} /> New Purchase Request
-        </button>
+        {persona !== 'HIGHER_MGMT' && persona !== 'FINANCE' && (
+          <button
+            type="button"
+            className="button primary"
+            onClick={() => setCreateModal(true)}
+            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
+            <Plus size={16} /> New Purchase Request
+          </button>
+        )}
       </div>
 
       {/* Requisitions Table */}
@@ -359,7 +415,11 @@ export const RequisitionManagementTab: React.FC<Props> = ({
 
         {filtered.length === 0 ? (
           <div style={{ padding: '48px', textAlign: 'center', color: '#64778d', fontSize: '13px' }}>
-            No requisitions found. Click <b>"New Purchase Request"</b> to submit a requirement.
+            {persona !== 'HIGHER_MGMT' && persona !== 'FINANCE' ? (
+              <>No requisitions found. Click <b>"New Purchase Request"</b> to submit a requirement.</>
+            ) : (
+              <>No requisitions found matching current filters.</>
+            )}
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
@@ -439,8 +499,26 @@ export const RequisitionManagementTab: React.FC<Props> = ({
                             <Eye size={14} /> Details
                           </button>
 
-                          {/* Stage 1: HOD Approval Actions */}
-                          {r.current_stage.includes('Stage 1') && (persona === 'DEPT_HEAD' || persona === 'SUPERADMIN') && (
+                          {/* When Returned: Show Edit & Resubmit for Requestor/Employee, or Status Label for Dept Head */}
+                          {r.approval_status === 'Returned' && (
+                            persona === 'EMPLOYEE' || persona === 'SUPERADMIN' ? (
+                              <button
+                                type="button"
+                                className="button primary"
+                                style={{ padding: '4px 10px', fontSize: '12px', background: '#d97706', border: 'none', color: '#fff', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                onClick={() => handleOpenResubmitModal(r)}
+                              >
+                                <Edit3 size={13} /> Edit & Resubmit
+                              </button>
+                            ) : (
+                              <span style={{ fontSize: '11px', color: '#b45309', background: '#fef3c7', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                                Returned for Revision
+                              </span>
+                            )
+                          )}
+
+                          {/* Stage 1: HOD Approval Actions - strictly only when Stage 1 and Pending Approval (Never when Returned) */}
+                          {r.current_stage.includes('Stage 1') && r.approval_status === 'Pending Approval' && (persona === 'DEPT_HEAD' || persona === 'SUPERADMIN') && (
                             <>
                               <button
                                 type="button"
@@ -759,12 +837,23 @@ export const RequisitionManagementTab: React.FC<Props> = ({
               <span style={{ fontSize: '12px', fontWeight: 700, color: '#123f91' }}>{reviewModal.file_number}</span>
             </div>
 
-            {/* Demand Summary */}
-            <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', fontSize: '13px', marginBottom: '16px' }}>
-              <div><b>Department:</b> {reviewModal.department} | <b>Requester:</b> {reviewModal.requester_name}</div>
-              <div style={{ marginTop: '4px' }}><b>Estimated Cost:</b> {(reviewModal.estimated_amount > 0 && !reviewModal.current_stage.includes('Stage 1') && !reviewModal.current_stage.includes('Stage 2')) ? `PKR ${reviewModal.estimated_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : <span style={{ color: '#64748b', fontStyle: 'italic' }}>Pending Procurement Sourcing (Stage 3)</span>}</div>
-              <div style={{ marginTop: '4px', color: '#475569' }}>{reviewModal.business_purpose.split('\n')[0]}</div>
-            </div>
+            {/* Demand Summary with Budget Head & Warehouse Stock Status */}
+            {(() => {
+              const parsedRev = parseBusinessPurpose(reviewModal.business_purpose);
+              return (
+                <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: '8px', fontSize: '13px', marginBottom: '16px', border: '1px solid #e2e8f0' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px', marginBottom: '8px' }}>
+                    <div><b>Department:</b> {reviewModal.department} | <b>Requester:</b> {reviewModal.requester_name}</div>
+                    <div><b>Budget Head / Code:</b> <span style={{ color: '#047857', fontWeight: 700 }}>{reviewModal.budget_reference || parsedRev.budgetHead || 'OPEX-WEAV-2026'}</span></div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px', marginBottom: '8px' }}>
+                    <div><b>Warehouse Stock Status:</b> <span style={{ color: '#1e40af', fontWeight: 600 }}>Nil in Central Stores (Stock Checked)</span></div>
+                    <div><b>Estimated Cost:</b> {(reviewModal.estimated_amount > 0 && !reviewModal.current_stage.includes('Stage 1') && !reviewModal.current_stage.includes('Stage 2')) ? `PKR ${reviewModal.estimated_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : <span style={{ color: '#64748b', fontStyle: 'italic' }}>Pending Procurement Sourcing (Stage 3)</span>}</div>
+                  </div>
+                  <div style={{ marginTop: '4px', color: '#475569' }}><b>Item & Purpose:</b> {parsedRev.itemDetails ? `${parsedRev.itemDetails} — ` : ''}{parsedRev.mainPurpose}</div>
+                </div>
+              );
+            })()}
 
             {/* Form 2 Particulars */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px' }}>
@@ -943,13 +1032,145 @@ export const RequisitionManagementTab: React.FC<Props> = ({
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '20px' }}>
+              {selectedReq.approval_status === 'Returned' && (
+                <button
+                  type="button"
+                  className="button primary"
+                  style={{ background: '#d97706', border: 'none', color: '#fff', display: 'flex', alignItems: 'center', gap: '6px' }}
+                  onClick={() => {
+                    const target = selectedReq;
+                    setSelectedReq(null);
+                    handleOpenResubmitModal(target);
+                  }}
+                >
+                  <Edit3 size={14} /> Edit & Resubmit Demand
+                </button>
+              )}
               <button
                 type="button"
                 className="button secondary"
                 onClick={() => setSelectedReq(null)}
               >
                 Close Details
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 4: EDIT & RESUBMIT RETURNED DEMAND */}
+      {resubmitModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.6)',
+          backdropFilter: 'blur(3px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 9999,
+          padding: '20px'
+        }}>
+          <div style={{
+            backgroundColor: '#ffffff',
+            borderRadius: '12px',
+            maxWidth: '650px',
+            width: '100%',
+            maxHeight: '90vh',
+            overflowY: 'auto',
+            padding: '24px',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px', marginBottom: '16px' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>
+                  Edit & Resubmit Purchase Request
+                </h3>
+                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                  {resubmitModal.file_number} • {resubmitModal.department} ({resubmitModal.company})
+                </span>
+              </div>
+              <span style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 600 }}>
+                Status: Returned
+              </span>
+            </div>
+
+            {/* Alert banner displaying return info */}
+            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px 14px', marginBottom: '16px', display: 'flex', gap: '10px' }}>
+              <AlertTriangle size={20} color="#b45309" style={{ flexShrink: 0, marginTop: '2px' }} />
+              <div style={{ fontSize: '12px', color: '#92400e' }}>
+                <span style={{ fontWeight: 700 }}>This purchase request was returned by Department Head for revision.</span>
+                <p style={{ margin: '4px 0 0 0' }}>
+                  Please update the detailed technical specifications below. Upon resubmission, the file will be routed back to Department Head (Stage 1) for endorsement.
+                </p>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <label>
+                <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+                  Detailed Technical Specifications *
+                </span>
+                <textarea
+                  className="input"
+                  rows={4}
+                  value={editSpecs}
+                  onChange={(e) => setEditSpecs(e.target.value)}
+                  placeholder="e.g. Operating pressure 210 Bar, 24V DC Solenoid, Viton seals for Weaving Loom Section 2"
+                  style={{ width: '100%', fontFamily: 'inherit', resize: 'vertical' }}
+                />
+              </label>
+
+              <label>
+                <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+                  Operational Purpose & Justification
+                </span>
+                <textarea
+                  className="input"
+                  rows={3}
+                  value={editPurpose}
+                  onChange={(e) => setEditPurpose(e.target.value)}
+                  placeholder="Specify genuine operational reason why this purchase is required..."
+                  style={{ width: '100%', fontFamily: 'inherit', resize: 'vertical' }}
+                />
+              </label>
+
+              <label>
+                <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+                  Resubmission Notes for HOD
+                </span>
+                <input
+                  type="text"
+                  className="input"
+                  value={resubmitRemarks}
+                  onChange={(e) => setResubmitRemarks(e.target.value)}
+                  placeholder="e.g. Updated specifications per HOD review. Resubmitting for endorsement."
+                  style={{ width: '100%' }}
+                />
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => setResubmitModal(null)}
+                disabled={resubmitting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="button primary"
+                style={{ backgroundColor: '#16a34a', borderColor: '#16a34a' }}
+                onClick={handleResubmitSubmit}
+                disabled={resubmitting || !editSpecs.trim()}
+              >
+                {resubmitting ? 'Resubmitting...' : 'Resubmit for Approval (Stage 1)'}
               </button>
             </div>
           </div>

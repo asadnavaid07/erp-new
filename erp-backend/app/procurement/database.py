@@ -31,9 +31,10 @@ if procurement_engine is None:
         f"sqlite:///{db_file}",
         connect_args={"check_same_thread": False}
     )
-    for table in ProcurementBase.metadata.tables.values():
-        table.schema = None
     try:
+        from app.procurement import models as _proc_models  # noqa: F401
+        for table in ProcurementBase.metadata.tables.values():
+            table.schema = None
         ProcurementBase.metadata.create_all(procurement_engine)
     except Exception as err:
         logging.warning("ProcurementBase SQLite table creation warning: %s", err)

@@ -157,6 +157,11 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
     const foundPo = pos.find(p => p.id === Number(selectedPoId));
     if (!foundPo) return;
 
+    if (foundPo.status.toLowerCase() === 'draft') {
+      notify(`Cannot receive goods against Purchase Order ${foundPo.po_number} in 'Draft' state. Please Release the PO first in Purchase Orders tab.`);
+      return;
+    }
+
     if (!deliveryChallanNo.trim()) {
       notify('Supplier Delivery Challan Number is mandatory.');
       return;
@@ -592,6 +597,12 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
                     </option>
                   ))}
                 </select>
+                {selectedPoId && pos.find(p => p.id === Number(selectedPoId))?.status === 'Draft' && (
+                  <div style={{ marginTop: '8px', fontSize: '12px', color: '#b45309', background: '#fffbeb', border: '1px solid #fde68a', padding: '8px 12px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                    <span><b>Attention:</b> Yeh Purchase Order abhi <b>Draft</b> hai. Goods receive karne ke liye pehle <b>Purchase Orders</b> tab se ise <b>Release PO</b> karein (Status: Issued).</span>
+                  </div>
+                )}
               </div>
 
               {/* Row 2: Challan Details & Warehouse */}
