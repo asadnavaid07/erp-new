@@ -103,8 +103,32 @@ from app.procurement.services import (
     validate_segregation_of_duties,
     verify_vendor_due_diligence,
 )
+from app.services.email_notification import dispatch_workflow_notification_async
 
 router = APIRouter(prefix="/api/procurement", tags=["ARG Procurement Module"])
+
+
+@router.get("/notifications/test-email")
+def trigger_test_email():
+    """
+    Sends a test professional notification to the configured Gmail recipient (anwarajiya254@gmail.com).
+    """
+    dispatch_workflow_notification_async(
+        event_title="System Verification - Gmail Integration Active",
+        target_role="Corporate Procurement System Admin",
+        file_number="SYS-NOTIF-TEST",
+        stage_name="Verification Stage",
+        priority="Standard",
+        department="Information Technology",
+        requester_name="ARG ERP Automated System",
+        business_purpose="Testing end-to-end SMTP mail transmission to verify role-based alert delivery.",
+        estimated_amount=150000.0,
+        officer_comments="Gmail SMTP service successfully configured and running with background worker dispatch."
+    )
+    return {
+        "success": True,
+        "message": "Test notification email dispatched to anwarajiya254@gmail.com"
+    }
 
 
 # ==========================================
@@ -448,6 +472,24 @@ def create_requisition(
     """
     try:
         req = create_purchase_requisition(db=db, payload=payload)
+
+        # Dispatch async notification to HOD & Admin Officer
+        try:
+            dispatch_workflow_notification_async(
+                event_title="New Purchase Request Submitted (Form 1)",
+                target_role="Department Head & Admin Officer",
+                file_number=req.file_number,
+                stage_name=req.current_stage or "Stage 1: Demand Raised",
+                priority=req.priority or "Standard",
+                department=req.department,
+                requester_name=req.requester_name,
+                business_purpose=req.business_purpose or req.remarks or "Material Demand",
+                estimated_amount=float(req.estimated_amount) if req.estimated_amount else None,
+                officer_comments=req.remarks
+            )
+        except Exception:
+            pass
+
         return ApiResponse(
             success=True,
             data=RequisitionResponse.model_validate(req),
@@ -472,6 +514,38 @@ def review_requisition_by_admin(
             file_id=file_id,
             payload=payload
         )
+
+        # Dispatch async notification based on Admin Decision
+        try:
+            if payload.decision == "APPROVED":
+                dispatch_workflow_notification_async(
+                    event_title="Admin Gatekeeping Cleared (Form 2) - Sourcing Required",
+                    target_role="Procurement Officer (Sourcing)",
+                    file_number=updated_file.file_number,
+                    stage_name=updated_file.current_stage or "Stage 3: Procurement Sourcing",
+                    priority=updated_file.priority or "Standard",
+                    department=updated_file.department,
+                    requester_name=updated_file.requester_name,
+                    business_purpose=updated_file.business_purpose or "Material Demand",
+                    estimated_amount=float(updated_file.estimated_amount) if updated_file.estimated_amount else None,
+                    officer_comments=payload.verification_comments
+                )
+            else:
+                dispatch_workflow_notification_async(
+                    event_title=f"Purchase Request {payload.decision} by Admin",
+                    target_role="Requesting Employee",
+                    file_number=updated_file.file_number,
+                    stage_name=updated_file.current_stage or f"Stage 1: {payload.decision}",
+                    priority=updated_file.priority or "Standard",
+                    department=updated_file.department,
+                    requester_name=updated_file.requester_name,
+                    business_purpose=updated_file.business_purpose or "Material Demand",
+                    estimated_amount=float(updated_file.estimated_amount) if updated_file.estimated_amount else None,
+                    officer_comments=payload.verification_comments or payload.return_reason
+                )
+        except Exception:
+            pass
+
         return ApiResponse(
             success=True,
             data=RequisitionResponse.model_validate(updated_file),
@@ -498,6 +572,23 @@ def resubmit_requisition_by_employee(
             file_id=file_id,
             payload=payload
         )
+
+        try:
+            dispatch_workflow_notification_async(
+                event_title="Purchase Request Resubmitted by Employee",
+                target_role="Department Head (Stage 1 Endorsement)",
+                file_number=updated_file.file_number,
+                stage_name=updated_file.current_stage or "Stage 1: HOD Review",
+                priority=updated_file.priority or "Standard",
+                department=updated_file.department,
+                requester_name=updated_file.requester_name,
+                business_purpose=updated_file.business_purpose or "Material Demand",
+                estimated_amount=float(updated_file.estimated_amount) if updated_file.estimated_amount else None,
+                officer_comments=f"Revision notes: {payload.justification_notes or 'Specifications updated per feedback'}"
+            )
+        except Exception:
+            pass
+
         return ApiResponse(
             success=True,
             data=RequisitionResponse.model_validate(updated_file),
@@ -545,6 +636,48 @@ def act_on_approval(
             file_id=file_id,
             payload=payload
         )
+
+        # Dispatch async role-based notification based on action & next stage
+        try:
+            target_role = "Next Approver"
+            event_title = f"Workflow Action: {payload.action}"
+            cur_stage = (updated_file.current_stage or "").lower()
+
+            if payload.action == "APPROVE":
+                if "stage 5" in cur_stage:
+                    target_role = "Group CEO (Executive Sign-Off)"
+                    event_title = "CFO Clearance Completed (Stage 4) - CEO Final Sign-Off Required"
+                elif "stage 6" in cur_stage or "stage 8" in cur_stage:
+                    target_role = "Finance & Admin (PO Release)"
+                    event_title = "Executive Board Sign-Off Granted (Stage 5) - Ready for PO Release"
+                elif "approved" in (updated_file.approval_status or "").lower() or "completed" in cur_stage:
+                    target_role = "Procurement & Store Department"
+                    event_title = "Requisition Fully Approved (Stage 9: Completed)"
+                else:
+                    target_role = updated_file.current_stage or "Next Approver"
+                    event_title = f"Approval Stage Advanced: {updated_file.current_stage}"
+            elif payload.action == "RETURN":
+                target_role = "Requesting Employee & Department Head"
+                event_title = f"Requisition Returned for Revision by {payload.approver_role or 'Approver'}"
+            elif payload.action == "REJECT":
+                target_role = "Requesting Employee"
+                event_title = f"Requisition Rejected by {payload.approver_role or 'Approver'}"
+
+            dispatch_workflow_notification_async(
+                event_title=event_title,
+                target_role=target_role,
+                file_number=updated_file.file_number,
+                stage_name=updated_file.current_stage or "In Review",
+                priority=updated_file.priority or "Standard",
+                department=updated_file.department,
+                requester_name=updated_file.requester_name,
+                business_purpose=updated_file.business_purpose or "Material Demand",
+                estimated_amount=float(updated_file.estimated_amount) if updated_file.estimated_amount else None,
+                officer_comments=payload.comments
+            )
+        except Exception:
+            pass
+
         return ApiResponse(
             success=True,
             data=RequisitionResponse.model_validate(updated_file),
@@ -680,6 +813,36 @@ def create_statement(
     """
     try:
         cs = create_comparative_statement(db=db, payload=payload)
+
+        # Dispatch async notification to CFO
+        try:
+            file_num = f"CS-{cs.statement_number}"
+            prio = "Standard"
+            dept = cs.department or "Procurement"
+            req_name = cs.prepared_by_name or "Procurement Officer"
+            if cs.approval_file_id:
+                rf = db.query(ARGApprovalFile).filter(ARGApprovalFile.id == cs.approval_file_id).first()
+                if rf:
+                    file_num = rf.file_number
+                    prio = rf.priority or "Standard"
+                    dept = rf.department
+                    req_name = rf.requester_name
+
+            dispatch_workflow_notification_async(
+                event_title="Comparative Statement Prepared (Form 3) - CFO Scrutiny Required",
+                target_role="Chief Financial Officer (CFO)",
+                file_number=file_num,
+                stage_name="Stage 4: CFO Financial Review",
+                priority=prio,
+                department=dept,
+                requester_name=req_name,
+                business_purpose=f"Recommended Supplier: {cs.recommended_supplier_name} | Benchmark: PKR {cs.market_benchmark_amount:,.2f}",
+                estimated_amount=float(cs.market_benchmark_amount) if cs.market_benchmark_amount else None,
+                officer_comments=cs.recommendation_justification
+            )
+        except Exception:
+            pass
+
         return ApiResponse(
             success=True,
             data=ComparativeStatementResponse.model_validate(cs),
@@ -1000,6 +1163,24 @@ def verify_three_way_match(
     """
     try:
         match_rec = perform_three_way_match(db=db, payload=payload)
+
+        # Dispatch async notification for Three-Way Match completion
+        try:
+            dispatch_workflow_notification_async(
+                event_title=f"Three-Way Match Verification Completed ({match_rec.match_status})",
+                target_role="Chief Financial Officer (CFO) & Treasury",
+                file_number=match_rec.match_number or f"PO-{payload.purchase_order_id}",
+                stage_name="Stage 8: Invoice Verification & Payment Clearance",
+                priority="Standard",
+                department="Warehouse & Finance",
+                requester_name="Automated 3-Way Match Verification Engine",
+                business_purpose=f"PO vs GRN vs Supplier Invoice #{payload.supplier_invoice_number} | Total Billed: PKR {payload.invoice_total_amount:,.2f}",
+                estimated_amount=float(payload.invoice_total_amount) if payload.invoice_total_amount else None,
+                officer_comments=f"Variance Amount: PKR {match_rec.variance_amount:,.2f} | Result: {match_rec.match_status}"
+            )
+        except Exception:
+            pass
+
         return ApiResponse(
             success=True,
             data=match_rec,
