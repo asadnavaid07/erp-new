@@ -399,6 +399,8 @@ class ComparativeStatementItemCreate(BaseModel):
     market_benchmark_diff: float = 0.0
     is_recommended: bool = False
     evaluation_remarks: Optional[str] = None
+    quotation_document_url: Optional[str] = None
+    quotation_document_name: Optional[str] = None
 
 
 class ComparativeStatementItemResponse(ComparativeStatementItemCreate):
@@ -572,6 +574,9 @@ class GoodsReceiptCreateRequest(BaseModel):
     company: str = "ARG Textiles Lahore"
     delivery_challan_number: str
     delivery_challan_date: datetime
+    supplier_invoice_number: Optional[str] = None
+    invoice_document_url: Optional[str] = None
+    invoice_document_name: Optional[str] = None
     warehouse: str = "Central Stores - Lahore Plant"
     store_officer_name: str = "Hamid Raza (Store In-Charge)"
     store_officer_user_id: int = 5
@@ -598,6 +603,9 @@ class GoodsReceiptResponse(BaseModel):
     company: str
     delivery_challan_number: str
     delivery_challan_date: Optional[datetime] = None
+    supplier_invoice_number: Optional[str] = None
+    invoice_document_url: Optional[str] = None
+    invoice_document_name: Optional[str] = None
     warehouse: str
     status: str
     joint_inspection_passed: bool
