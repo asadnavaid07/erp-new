@@ -1,0 +1,39 @@
+# Git metadata
+.git/
+.gitignore
+
+# Python virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Tests and development configuration
+tests/
+test_*.py
+pytest.buying.ini
+requirements-dev.txt
+
+# Environment variables & secrets
+.env
+.env.*
+*.env
+
+# Documentation & migration archives
+*.md
+*.sql
+*.pre-phase*.sqlite
+
+# Local runtime upload directories (persisted via Docker volumes)
+private_cash_uploads/
+private_buying_uploads/
+

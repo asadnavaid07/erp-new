@@ -1,12 +1,25 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+const DEFAULT_API_BASE = import.meta.env.PROD
+  ? 'https://blaspheme-enjoyer-deviator.ngrok-free.dev'
+  : 'http://localhost:8000';
+const configuredBase = import.meta.env.VITE_API_BASE_URL;
+const useProductionDefault = import.meta.env.PROD && (!configuredBase || /localhost|127\.0\.0\.1/i.test(configuredBase));
+const rawBase = useProductionDefault ? DEFAULT_API_BASE : configuredBase || DEFAULT_API_BASE;
+export const API_BASE = rawBase.replace(/\/$/, '');
 const TOKEN_KEY = 'arg-erp-session-token';
+
+function backendHeaders(headers?: HeadersInit): Headers {
+  const result = new Headers(headers);
+  // Free ngrok tunnels show a browser warning page unless this header is present.
+  if (API_BASE.endsWith('.ngrok-free.dev')) result.set('ngrok-skip-browser-warning', 'true');
+  return result;
+}
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
+  const headers = backendHeaders(init.headers);
   const token = sessionStorage.getItem(TOKEN_KEY);
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
@@ -40,7 +53,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export async function apiBlob(path: string): Promise<Blob> {
   const token = sessionStorage.getItem(TOKEN_KEY);
-  const response = await fetch(`${API_BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const headers = backendHeaders(token ? { Authorization: `Bearer ${token}` } : {});
+  const response = await fetch(`${API_BASE}${path}`, { headers });
   if (response.status === 401 && token) {
     sessionStorage.removeItem(TOKEN_KEY);
     window.dispatchEvent(new Event('arg-session-expired'));

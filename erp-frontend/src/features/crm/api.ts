@@ -20,8 +20,10 @@ export type Summary = {
   lost_reasons: Record<string, number>; outcomes: Record<string, number>; followups: CRMRecord[]; recent: CRMRecord[]; as_of: string;
 };
 
-// Vite proxies only CRM during development. Deployments can set a backend URL.
-const base = ((import.meta as ImportMeta & { env: Record<string, string> }).env.VITE_CRM_API_BASE || '/api/crm').replace(/\/$/, '');
+// Backend API base URL for CRM
+import { API_BASE as BACKEND_BASE } from '../../services/api';
+const rawCrmBase = (import.meta as ImportMeta & { env: Record<string, string> }).env.VITE_CRM_API_BASE || `${BACKEND_BASE}/api/crm`;
+const base = rawCrmBase.replace(/\/$/, '');
 export function apiUrl(path: string, company: string, params: Record<string, string> = {}) {
   return `${base}${path}?${new URLSearchParams({ company, ...params })}`;
 }

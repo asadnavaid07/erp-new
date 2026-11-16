@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../services/AuthContext';
+import { API_BASE } from '../../services/api';
 import { canPerformAction } from '../../services/rbac';
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Mic, Check, ChevronDown, ClipboardCheck, Clock3, Download, Factory, FilePlus2, Filter, MoreHorizontal, Package, Plus, Search, SlidersHorizontal, Sparkles, Target, Trash2, TrendingUp, Truck, Users, Wallet, X } from 'lucide-react';
 import argMark from '../../assets/arg-mark-light.png';
 
-const ASSETS_API = 'http://localhost:8000/api/assets';
-const INVOICES_API = 'http://localhost:8000/api/invoices';
+const ASSETS_API = `${API_BASE}/api/assets`;
+const INVOICES_API = `${API_BASE}/api/invoices`;
 
 type ApiInvoice = {
   id: number;

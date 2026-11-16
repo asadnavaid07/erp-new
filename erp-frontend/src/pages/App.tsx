@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ArrowDownLeft, ArrowUpRight, Bell, BookOpen, Boxes, BriefcaseBusiness, Building2, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, CreditCard, Download, Eye, EyeOff, FilePlus2, FileText, Filter, Home, LayoutDashboard, Landmark, ListFilter, LockKeyhole, Mail, Menu, MoreHorizontal, Moon, Package, Plus, Search, Settings2, ShoppingCart, SlidersHorizontal, Sparkles, Sun, Users, Wallet, X } from 'lucide-react';
 import navigation from '../navigation.json';
+import { API_BASE } from '../services/api';
 import erpnextScreens from '../erpnext-screens.json';
 import argLogo from '../assets/arg-logo.png';
 import argLogoReversed from '../assets/arg-logo-reversed.png';
@@ -174,7 +175,7 @@ function App(){
       try {
         const netVal = parseFloat(newAmount) || 0;
         const pType = (current.includes('Purchase') || current.includes('Debit')) ? 'Supplier' : 'Customer';
-        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}/api/invoices/`, {
+        const res = await fetch(`${API_BASE}/api/invoices/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

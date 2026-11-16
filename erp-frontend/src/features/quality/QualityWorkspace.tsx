@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { API_BASE } from '../../services/api';
 import {
   Activity,
   AlertTriangle,
@@ -185,14 +186,14 @@ export default function QualityWorkspace({ path, onNavigate, notify }: QualityWo
     setLoading(true);
     try {
       const [sumRes, inspRes, tplRes, ncRes, actRes, revRes, goalRes, fbRes] = await Promise.all([
-        fetch('http://localhost:8000/api/quality/summary').then(r => r.ok ? r.json() : null),
-        fetch('http://localhost:8000/api/quality/inspections').then(r => r.ok ? r.json() : []),
-        fetch('http://localhost:8000/api/quality/templates').then(r => r.ok ? r.json() : []),
-        fetch('http://localhost:8000/api/quality/non-conformances').then(r => r.ok ? r.json() : []),
-        fetch('http://localhost:8000/api/quality/actions').then(r => r.ok ? r.json() : []),
-        fetch('http://localhost:8000/api/quality/reviews').then(r => r.ok ? r.json() : []),
-        fetch('http://localhost:8000/api/quality/goals').then(r => r.ok ? r.json() : []),
-        fetch('http://localhost:8000/api/quality/feedbacks').then(r => r.ok ? r.json() : []),
+        fetch(`${API_BASE}/api/quality/summary`).then(r => r.ok ? r.json() : null),
+        fetch(`${API_BASE}/api/quality/inspections`).then(r => r.ok ? r.json() : []),
+        fetch(`${API_BASE}/api/quality/templates`).then(r => r.ok ? r.json() : []),
+        fetch(`${API_BASE}/api/quality/non-conformances`).then(r => r.ok ? r.json() : []),
+        fetch(`${API_BASE}/api/quality/actions`).then(r => r.ok ? r.json() : []),
+        fetch(`${API_BASE}/api/quality/reviews`).then(r => r.ok ? r.json() : []),
+        fetch(`${API_BASE}/api/quality/goals`).then(r => r.ok ? r.json() : []),
+        fetch(`${API_BASE}/api/quality/feedbacks`).then(r => r.ok ? r.json() : []),
       ]);
 
       if (sumRes) setSummary(sumRes);
@@ -247,7 +248,7 @@ export default function QualityWorkspace({ path, onNavigate, notify }: QualityWo
         ]),
       };
 
-      const res = await fetch('http://localhost:8000/api/quality/inspections', {
+      const res = await fetch(`${API_BASE}/api/quality/inspections`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -283,7 +284,7 @@ export default function QualityWorkspace({ path, onNavigate, notify }: QualityWo
         resolution_notes: 'Under review by Quality Technical Committee.',
       };
 
-      const res = await fetch('http://localhost:8000/api/quality/non-conformances', {
+      const res = await fetch(`${API_BASE}/api/quality/non-conformances`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -318,7 +319,7 @@ export default function QualityWorkspace({ path, onNavigate, notify }: QualityWo
         status: 'Planned',
       };
 
-      const res = await fetch('http://localhost:8000/api/quality/actions', {
+      const res = await fetch(`${API_BASE}/api/quality/actions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

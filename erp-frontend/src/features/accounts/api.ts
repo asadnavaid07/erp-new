@@ -1,5 +1,6 @@
 // Accounts & Financial Reports API Service
-const API_BASE = 'http://localhost:8000/api/accounts';
+import { API_BASE as BACKEND_BASE } from '../../services/api';
+const API_BASE = `${BACKEND_BASE}/api/accounts`;
 
 export type AccountItem = {
   id: number;

@@ -1,0 +1,30 @@
+services:
+  erp-backend:
+    build:
+      context: ./erp-backend
+      dockerfile: Dockerfile
+    image: arg-erp-backend:latest
+    container_name: arg-erp-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - AUTH_TOKEN_TTL_MINUTES=30
+      - CASH_ATTACHMENT_DIR=/app/private_cash_uploads
+      - CASH_ATTACHMENT_MAX_BYTES=10485760
+      - BUYING_ATTACHMENT_DIR=/app/private_buying_uploads
+    volumes:
+      # Mount the existing SQLite database for persistence across container restarts
+      - ./erp-backend/arg_erp.db:/app/arg_erp.db
+      # Persist invoice and cash attachment uploads
+      - ./erp-backend/private_cash_uploads:/app/private_cash_uploads
+      - ./erp-backend/private_buying_uploads:/app/private_buying_uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
