@@ -17,7 +17,10 @@ import {
   HelpCircle,
   Users,
   Award,
-  Layers
+  Layers,
+  Upload,
+  Download,
+  Camera
 } from 'lucide-react';
 import {
   ComparativeStatement,
@@ -159,6 +162,32 @@ export const ComparativeStatementTab: React.FC<Props> = ({
   const [excSupplier, setExcSupplier] = useState('');
   const [excJustification, setExcJustification] = useState('');
   const [submittingExc, setSubmittingExc] = useState(false);
+
+  // Quotation Document Lightbox Preview Modal
+  const [previewQuotationModal, setPreviewQuotationModal] = useState<{ url: string; title: string; filename?: string } | null>(null);
+
+  // Handle supplier quotation document upload (PNG/JPG/PDF)
+  const handleQuotationFileChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 12 * 1024 * 1024) {
+      notify('Quotation file exceeds 12MB limit. Please choose a smaller file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result as string;
+      const updated = [...quoteItems];
+      updated[index] = {
+        ...updated[index],
+        quotation_document_url: base64,
+        quotation_document_name: file.name
+      };
+      setQuoteItems(updated);
+      notify(`Quotation document "${file.name}" attached for ${updated[index].supplier_name || `Vendor #${index + 1}`}.`);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -923,6 +952,7 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                       <th style={{ padding: '8px 10px', width: '120px' }}>Total Amount</th>
                       <th style={{ padding: '8px 10px', width: '80px' }}>Days</th>
                       <th style={{ padding: '8px 10px' }}>Terms & Warranty</th>
+                      <th style={{ padding: '8px 10px', width: '140px' }}>Attach Quote (PNG/PDF)</th>
                       <th style={{ padding: '8px 10px', width: '40px' }}></th>
                     </tr>
                   </thead>
@@ -985,6 +1015,95 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                             placeholder="e.g. 30 Days Credit"
                             style={{ width: '100%', padding: '6px 8px', fontSize: '12px', border: '1px solid #cbd5e1', borderRadius: '4px' }}
                           />
+                        </td>
+                        <td style={{ padding: '8px 10px' }}>
+                          {item.quotation_document_url ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <button
+                                type="button"
+                                onClick={() => setPreviewQuotationModal({
+                                  url: item.quotation_document_url!,
+                                  title: `Quotation: ${item.supplier_name || 'Vendor'}`,
+                                  filename: item.quotation_document_name
+                                })}
+                                style={{
+                                  padding: '4px 6px',
+                                  background: '#eff6ff',
+                                  color: '#1d4ed8',
+                                  border: '1px solid #bfdbfe',
+                                  borderRadius: '4px',
+                                  fontSize: '11px',
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '3px'
+                                }}
+                                title={item.quotation_document_name || 'View document'}
+                              >
+                                <Eye size={12} /> View
+                              </button>
+                              <label
+                                style={{
+                                  cursor: 'pointer',
+                                  padding: '4px 6px',
+                                  background: '#f1f5f9',
+                                  border: '1px solid #cbd5e1',
+                                  borderRadius: '4px',
+                                  fontSize: '11px',
+                                  color: '#475569',
+                                  display: 'flex',
+                                  alignItems: 'center'
+                                }}
+                                title="Replace file"
+                              >
+                                <Upload size={11} />
+                                <input
+                                  type="file"
+                                  accept=".pdf,.png,.jpg,.jpeg"
+                                  style={{ display: 'none' }}
+                                  onChange={(e) => handleQuotationFileChange(idx, e)}
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleUpdateItem(idx, 'quotation_document_url', '');
+                                  handleUpdateItem(idx, 'quotation_document_name', '');
+                                }}
+                                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '12px', padding: '0 2px' }}
+                                title="Remove attachment"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          ) : (
+                            <label
+                              style={{
+                                cursor: 'pointer',
+                                padding: '5px 8px',
+                                background: '#f8fafc',
+                                border: '1px dashed #cbd5e1',
+                                borderRadius: '4px',
+                                fontSize: '11px',
+                                color: '#475569',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                width: '100%',
+                                justifyContent: 'center',
+                                boxSizing: 'border-box'
+                              }}
+                            >
+                              <Upload size={12} />
+                              <span>Upload Quote</span>
+                              <input
+                                type="file"
+                                accept=".pdf,.png,.jpg,.jpeg"
+                                style={{ display: 'none' }}
+                                onChange={(e) => handleQuotationFileChange(idx, e)}
+                              />
+                            </label>
+                          )}
                         </td>
                         <td style={{ padding: '8px 10px', textAlign: 'center' }}>
                           {quoteItems.length > 1 && (
@@ -1174,6 +1293,36 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                       <span style={{ color: '#64748b', display: 'block', fontSize: '11px' }}>Payment Terms:</span>
                       <span>{it.payment_terms || 'Net 30'}</span>
                     </div>
+
+                    {it.quotation_document_url && (
+                      <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #f1f5f9' }}>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewQuotationModal({
+                            url: it.quotation_document_url!,
+                            title: `Quotation Document: ${it.supplier_name}`,
+                            filename: it.quotation_document_name
+                          })}
+                          style={{
+                            width: '100%',
+                            padding: '6px 8px',
+                            background: '#eff6ff',
+                            color: '#1d4ed8',
+                            border: '1px solid #bfdbfe',
+                            borderRadius: '4px',
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '4px'
+                          }}
+                        >
+                          <Eye size={12} /> View Attached Quotation
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1444,6 +1593,118 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Quotation Document Lightbox Preview Modal */}
+      {previewQuotationModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(15, 23, 42, 0.75)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 10000,
+          padding: '20px'
+        }}>
+          <div style={{
+            background: '#ffffff',
+            borderRadius: '12px',
+            maxWidth: '900px',
+            maxHeight: '92vh',
+            width: '100%',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+          }}>
+            <div style={{
+              padding: '14px 20px',
+              borderBottom: '1px solid #e2e8f0',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              background: '#f8fafc'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <FileText size={18} color="#123f91" />
+                <div>
+                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+                    {previewQuotationModal.title}
+                  </h4>
+                  {previewQuotationModal.filename && (
+                    <div style={{ fontSize: '11px', color: '#64748b' }}>
+                      File: {previewQuotationModal.filename}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <a
+                  href={previewQuotationModal.url}
+                  download={previewQuotationModal.filename || 'quotation_document'}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    color: '#0f172a',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}
+                >
+                  <Download size={13} /> Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewQuotationModal(null)}
+                  style={{
+                    border: 'none',
+                    background: 'none',
+                    fontSize: '18px',
+                    cursor: 'pointer',
+                    color: '#64748b'
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div style={{
+              flex: 1,
+              padding: '20px',
+              overflowY: 'auto',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              background: '#0f172a',
+              minHeight: '400px'
+            }}>
+              {previewQuotationModal.url.startsWith('data:image') || previewQuotationModal.url.endsWith('.png') || previewQuotationModal.url.endsWith('.jpg') || previewQuotationModal.url.endsWith('.jpeg') ? (
+                <img
+                  src={previewQuotationModal.url}
+                  alt="Supplier quotation document"
+                  style={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: '4px' }}
+                />
+              ) : (
+                <iframe
+                  src={previewQuotationModal.url}
+                  title="Quotation PDF Preview"
+                  style={{ width: '100%', height: '75vh', border: 'none', background: '#ffffff', borderRadius: '4px' }}
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

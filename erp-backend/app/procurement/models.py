@@ -387,6 +387,8 @@ class ARGComparativeStatementItem(ProcurementBase):
     market_benchmark_diff = Column(Numeric(18, 2), nullable=False, default=0.00)
     is_recommended = Column(Boolean, nullable=False, default=False)
     evaluation_remarks = Column(Text, nullable=True)
+    quotation_document_url = Column(Text, nullable=True)
+    quotation_document_name = Column(String(255), nullable=True)
 
     comparative_statement = relationship("ARGComparativeStatement", back_populates="items")
 

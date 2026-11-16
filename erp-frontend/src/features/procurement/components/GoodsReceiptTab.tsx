@@ -16,7 +16,12 @@ import {
   Wrench,
   Clock,
   UserCheck,
-  FileCheck
+  FileCheck,
+  Camera,
+  Upload,
+  Eye,
+  Trash2,
+  Download
 } from 'lucide-react';
 import {
   GoodsReceipt,
@@ -65,6 +70,27 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
   });
   const [grnItems, setGrnItems] = useState<GoodsReceiptItem[]>([]);
   const [submittingGrn, setSubmittingGrn] = useState(false);
+
+  // Supplier Physical Invoice & Photo Upload State
+  const [supplierInvoiceNo, setSupplierInvoiceNo] = useState('');
+  const [invoicePhotoUrl, setInvoicePhotoUrl] = useState<string>('');
+  const [invoicePhotoName, setInvoicePhotoName] = useState<string>('');
+  const [previewPhotoModal, setPreviewPhotoModal] = useState<{ url: string; title: string; filename?: string } | null>(null);
+
+  const handleInvoicePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 12 * 1024 * 1024) {
+      notify('File size must be under 12MB');
+      return;
+    }
+    setInvoicePhotoName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setInvoicePhotoUrl(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Form 8 Printable Document Modal
   const [selectedGrnForPrint, setSelectedGrnForPrint] = useState<GoodsReceipt | null>(null);
@@ -183,6 +209,9 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
       company: company || foundPo.company,
       delivery_challan_number: deliveryChallanNo,
       delivery_challan_date: new Date(deliveryChallanDate).toISOString(),
+      supplier_invoice_number: supplierInvoiceNo.trim() || undefined,
+      invoice_document_url: invoicePhotoUrl || undefined,
+      invoice_document_name: invoicePhotoName || undefined,
       warehouse,
       store_officer_name: storeOfficer,
       requesting_dept_inspector: deptInspector,
@@ -197,6 +226,9 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
     if (res.success && res.data) {
       notify(`Goods Receipt Note ${res.data.grn_number} issued successfully! Status: ${res.data.status}`);
       setShowGrnModal(false);
+      setSupplierInvoiceNo('');
+      setInvoicePhotoUrl('');
+      setInvoicePhotoName('');
       loadAll();
       onRefresh();
     } else {
@@ -453,6 +485,33 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
                         <small style={{ color: '#64748b' }}>
                           {g.delivery_challan_date ? new Date(g.delivery_challan_date).toLocaleDateString() : 'N/A'}
                         </small>
+                        {g.invoice_document_url && (
+                          <div style={{ marginTop: '4px' }}>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewPhotoModal({
+                                url: g.invoice_document_url!,
+                                title: `Supplier Physical Invoice: ${g.supplier_invoice_number || g.delivery_challan_number} (${g.grn_number})`,
+                                filename: g.invoice_document_name
+                              })}
+                              style={{
+                                padding: '2px 8px',
+                                fontSize: '11px',
+                                borderRadius: '4px',
+                                border: '1px solid #bfdbfe',
+                                background: '#eff6ff',
+                                color: '#1d4ed8',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                cursor: 'pointer',
+                                fontWeight: 600
+                              }}
+                            >
+                              <Camera size={11} /> View Invoice Photo
+                            </button>
+                          </div>
+                        )}
                       </td>
                       <td style={{ padding: '12px 16px', color: '#64748b', fontSize: '12px' }}>
                         {g.warehouse}
@@ -645,6 +704,151 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
                 </div>
               </div>
 
+              {/* Row 2.5: Physical Supplier Invoice & Photo Upload Box (Warehouse Feature) */}
+              <div style={{
+                background: '#f8fafc',
+                border: '1.5px dashed #3b82f6',
+                borderRadius: '10px',
+                padding: '16px 20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '8px',
+                      background: '#eff6ff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#1d4ed8'
+                    }}>
+                      <Camera size={18} />
+                    </div>
+                    <div>
+                      <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
+                        Supplier Physical Invoice & Gate Receipt Photo Upload
+                      </h4>
+                      <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>
+                        Warehouse stock keeper delivery ke waqt physical vendor invoice / bill ki photo ya scan yahan upload karein
+                      </p>
+                    </div>
+                  </div>
+
+                  {invoicePhotoUrl && (
+                    <span style={{ fontSize: '11px', background: '#dcfce7', color: '#15803d', fontWeight: 700, padding: '3px 8px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <CheckCircle2 size={12} /> Photo Attached
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', alignItems: 'center' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
+                      Supplier Physical Invoice # (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. INV-PH-9021 or SI-8801"
+                      value={supplierInvoiceNo}
+                      onChange={e => setSupplierInvoiceNo(e.target.value)}
+                      style={{ width: '100%', padding: '8px 12px', fontSize: '13px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
+                      Upload Invoice Photo / Document (PNG, JPG, PDF)
+                    </label>
+                    <input
+                      type="file"
+                      id="invoice-photo-upload-input"
+                      accept="image/*,application/pdf"
+                      onChange={handleInvoicePhotoChange}
+                      style={{ display: 'none' }}
+                    />
+                    <label
+                      htmlFor="invoice-photo-upload-input"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        padding: '8px 14px',
+                        borderRadius: '6px',
+                        border: '1px solid #3b82f6',
+                        background: '#ffffff',
+                        color: '#1d4ed8',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease'
+                      }}
+                    >
+                      <Upload size={14} />
+                      {invoicePhotoName ? 'Change Uploaded Photo' : 'Click to Upload Invoice Photo'}
+                    </label>
+                  </div>
+                </div>
+
+                {/* Preview Thumbnail Strip if photo selected */}
+                {invoicePhotoUrl && (
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '10px 14px',
+                    background: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '8px',
+                    marginTop: '4px'
+                  }}>
+                    {invoicePhotoUrl.startsWith('data:image') ? (
+                      <img
+                        src={invoicePhotoUrl}
+                        alt="Invoice preview"
+                        style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}
+                        onClick={() => setPreviewPhotoModal({ url: invoicePhotoUrl, title: `Invoice Photo: ${supplierInvoiceNo || invoicePhotoName}`, filename: invoicePhotoName })}
+                      />
+                    ) : (
+                      <div style={{ width: '48px', height: '48px', borderRadius: '6px', background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1d4ed8' }}>
+                        <FileText size={24} />
+                      </div>
+                    )}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {invoicePhotoName}
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>
+                        Attached to GRN record & visible during 3-Way Match Clearance
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewPhotoModal({ url: invoicePhotoUrl, title: `Invoice Photo: ${supplierInvoiceNo || invoicePhotoName}`, filename: invoicePhotoName })}
+                        style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#ffffff', fontSize: '11px', color: '#1d4ed8', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                      >
+                        <Eye size={12} /> Preview
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInvoicePhotoUrl('');
+                          setInvoicePhotoName('');
+                        }}
+                        style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #fecdd3', background: '#fff1f2', fontSize: '11px', color: '#b91c1c', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                      >
+                        <Trash2 size={12} /> Remove
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Row 3: Joint Inspection Signatories */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <div>
@@ -824,6 +1028,58 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
                 <div><strong>Inspection Status:</strong> <span style={{ color: '#059669', fontWeight: 700 }}>Joint Inspection Passed</span></div>
               </div>
             </div>
+
+            {/* Attached Supplier Invoice / Delivery Document Banner */}
+            {selectedGrnForPrint.invoice_document_url && (
+              <div style={{
+                background: '#eff6ff',
+                border: '1px solid #bfdbfe',
+                borderRadius: '8px',
+                padding: '12px 16px',
+                marginBottom: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '10px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <Camera size={20} color="#1d4ed8" />
+                  <div>
+                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#1e3a8a' }}>
+                      Physical Supplier Invoice Photo Attached
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#64748b' }}>
+                      Invoice #{selectedGrnForPrint.supplier_invoice_number || 'N/A'} • Attached by {selectedGrnForPrint.store_officer_name}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPreviewPhotoModal({
+                    url: selectedGrnForPrint.invoice_document_url!,
+                    title: `Supplier Invoice: ${selectedGrnForPrint.supplier_invoice_number || selectedGrnForPrint.delivery_challan_number}`,
+                    filename: selectedGrnForPrint.invoice_document_name
+                  })}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    background: '#1d4ed8',
+                    color: '#ffffff',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <Eye size={13} /> View Attached Invoice Photo
+                </button>
+              </div>
+            )}
 
             {/* Items Table */}
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', marginBottom: '24px' }}>
@@ -1046,6 +1302,110 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: INVOICE PHOTO LIGHTBOX MODAL */}
+      {previewPhotoModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(15, 23, 42, 0.75)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 10000,
+          padding: '20px'
+        }}>
+          <div style={{
+            background: '#ffffff',
+            borderRadius: '12px',
+            maxWidth: '850px',
+            maxHeight: '90vh',
+            width: '100%',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+          }}>
+            <div style={{
+              padding: '14px 20px',
+              borderBottom: '1px solid #e2e8f0',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              background: '#f8fafc'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Camera size={18} color="#123f91" />
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+                  {previewPhotoModal.title}
+                </h4>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <a
+                  href={previewPhotoModal.url}
+                  download={previewPhotoModal.filename || 'supplier_invoice.png'}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    color: '#0f172a',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}
+                >
+                  <Download size={13} /> Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewPhotoModal(null)}
+                  style={{
+                    border: 'none',
+                    background: 'none',
+                    fontSize: '18px',
+                    cursor: 'pointer',
+                    color: '#64748b'
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div style={{
+              flex: 1,
+              padding: '20px',
+              overflowY: 'auto',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              background: '#0f172a'
+            }}>
+              {previewPhotoModal.url.startsWith('data:image') || previewPhotoModal.url.endsWith('.png') || previewPhotoModal.url.endsWith('.jpg') || previewPhotoModal.url.endsWith('.jpeg') ? (
+                <img
+                  src={previewPhotoModal.url}
+                  alt="Supplier physical invoice scan"
+                  style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain', borderRadius: '4px' }}
+                />
+              ) : (
+                <iframe
+                  src={previewPhotoModal.url}
+                  title="Document Preview"
+                  style={{ width: '100%', height: '70vh', border: 'none', background: '#ffffff' }}
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

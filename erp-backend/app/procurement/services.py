@@ -1086,7 +1086,9 @@ def create_comparative_statement(
             delivery_period_days=it.delivery_period_days,
             market_benchmark_diff=diff,
             is_recommended=(it.supplier_name == rec_supplier_name),
-            evaluation_remarks=it.evaluation_remarks
+            evaluation_remarks=it.evaluation_remarks,
+            quotation_document_url=it.quotation_document_url,
+            quotation_document_name=it.quotation_document_name
         )
         db.add(cs_item)
 
@@ -1125,6 +1127,17 @@ def create_comparative_statement(
                 uploaded_by=payload.prepared_by_name
             )
             db.add(doc)
+
+            for it in payload.items:
+                if it.quotation_document_url:
+                    qdoc = ARGApprovalFileDocument(
+                        approval_file_id=app_file.id,
+                        doc_type="Supplier Quotation",
+                        doc_name=it.quotation_document_name or f"Quotation_{it.supplier_name}.pdf",
+                        file_url=it.quotation_document_url,
+                        uploaded_by=payload.prepared_by_name
+                    )
+                    db.add(qdoc)
 
     db.commit()
     db.refresh(cs)
@@ -1604,6 +1617,9 @@ def _format_grn_response(record: BuyingRecord, db: Session) -> GoodsReceiptRespo
         company=record.company,
         delivery_challan_number=data.get("delivery_challan_number") or "",
         delivery_challan_date=dc_date,
+        supplier_invoice_number=data.get("supplier_invoice_number"),
+        invoice_document_url=data.get("invoice_document_url"),
+        invoice_document_name=data.get("invoice_document_name"),
         warehouse=data.get("warehouse") or "Central Stores - Lahore Plant",
         status=record.state or "Accepted",
         joint_inspection_passed=bool(data.get("joint_inspection_passed", True)),
@@ -1680,6 +1696,9 @@ def create_goods_receipt(
         "supplier_name": payload.supplier_name,
         "delivery_challan_number": payload.delivery_challan_number,
         "delivery_challan_date": payload.delivery_challan_date.isoformat(),
+        "supplier_invoice_number": payload.supplier_invoice_number,
+        "invoice_document_url": payload.invoice_document_url,
+        "invoice_document_name": payload.invoice_document_name,
         "warehouse": payload.warehouse,
         "store_officer_name": payload.store_officer_name,
         "store_officer_user_id": payload.store_officer_user_id,
@@ -1740,6 +1759,14 @@ def create_goods_receipt(
                 uploaded_by=payload.store_officer_name
             )
             db.add(doc)
+            if payload.invoice_document_url:
+                inv_doc = ARGApprovalFileDocument(
+                    approval_file_id=app_file.id,
+                    doc_type="Supplier Invoice Photo (Warehouse Receipt)",
+                    doc_name=payload.invoice_document_name or f"Invoice_{payload.supplier_invoice_number or grn_number}.jpg",
+                    uploaded_by=payload.store_officer_name
+                )
+                db.add(inv_doc)
 
     db.commit()
     db.refresh(record)
@@ -2502,6 +2529,10 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
             sop_clause="Clause 8.2 & Clause 11",
             details={
                 "grn_number": grn.title,
+                "supplier_invoice_number": (grn.data or {}).get("supplier_invoice_number"),
+                "invoice_document_url": (grn.data or {}).get("invoice_document_url"),
+                "invoice_document_name": (grn.data or {}).get("invoice_document_name"),
+                "delivery_challan_number": (grn.data or {}).get("delivery_challan_number"),
                 "joint_inspection_passed": True,
                 "damaged_qty_rejected": 0,
                 "status": "Accepted into Central Stores"

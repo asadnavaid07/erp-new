@@ -23,7 +23,10 @@ import {
   Package,
   Award,
   Scale,
-  History
+  History,
+  ChevronDown,
+  ChevronUp,
+  Download
 } from 'lucide-react';
 
 interface ParsedBusinessPurpose {
@@ -119,6 +122,13 @@ export const ApprovalEngineTab: React.FC<Props> = ({
   const [visualModalFile, setVisualModalFile] = useState<RequisitionItem | null>(null);
   const [visualSteps, setVisualSteps] = useState<VisualWorkflowStep[]>([]);
   const [delegationModal, setDelegationModal] = useState(false);
+
+  // Dropdown collapse states for prior workflow history in CFO & CEO reviews
+  const [showPriorHistoryCfo, setShowPriorHistoryCfo] = useState<boolean>(false);
+  const [showPriorHistoryCeo, setShowPriorHistoryCeo] = useState<boolean>(false);
+
+  // Lightbox preview modal for vendor quotation documents
+  const [previewQuotationModal, setPreviewQuotationModal] = useState<{ url: string; title: string; filename?: string } | null>(null);
 
   // Action form state
   const [selectedAction, setSelectedAction] = useState<'APPROVE' | 'RETURN' | 'REJECT'>('APPROVE');
@@ -1051,160 +1061,176 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                     overflow: 'hidden',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
                   }}>
-                    {/* Header */}
-                    <div style={{
-                      background: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
-                      padding: '10px 16px',
-                      borderBottom: '1px solid #e2e8f0',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: '8px'
-                    }}>
+                    {/* Header with Accordion Toggle */}
+                    <div
+                      onClick={() => setShowPriorHistoryCfo(prev => !prev)}
+                      style={{
+                        background: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
+                        padding: '10px 16px',
+                        borderBottom: showPriorHistoryCfo ? '1px solid #e2e8f0' : 'none',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '8px',
+                        cursor: 'pointer',
+                        userSelect: 'none'
+                      }}
+                      title="Click to toggle prior workflow history"
+                    >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <History size={16} color="#123f91" />
                         <span style={{ fontWeight: 700, color: '#123f91', fontSize: '13px' }}>
                           Prior Workflow Process & Clearance Audit (Stages 1 – 3)
                         </span>
+                        <span style={{ fontSize: '11px', color: '#64748b' }}>
+                          ({showPriorHistoryCfo ? 'Click to collapse' : 'Click to expand history'})
+                        </span>
                       </div>
-                      <span style={{
-                        fontSize: '11px',
-                        color: '#059669',
-                        background: '#dcfce7',
-                        padding: '2px 8px',
-                        borderRadius: '4px',
-                        fontWeight: 600,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px'
-                      }}>
-                        <CheckCircle2 size={12} /> Pre-CFO Clearances Complete
-                      </span>
-                    </div>
-
-                    {/* 3 Prior Milestones Cards */}
-                    <div style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                      gap: '10px',
-                      padding: '14px 16px',
-                      background: '#fafbfc',
-                      borderBottom: '1px solid #f1f5f9'
-                    }}>
-                      {/* Stage 1 Milestone */}
-                      <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 1: Form 1</span>
-                          <CheckCircle2 size={13} color="#16a34a" />
-                        </div>
-                        <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Demand & HOD Approval</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                          Raised by <strong>{actionModalFile.requester_name}</strong> ({actionModalFile.department})
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
-                          ✓ Operational Need & Budget Allocated
-                        </div>
-                      </div>
-
-                      {/* Stage 2 Milestone */}
-                      <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 2: Form 2</span>
-                          <CheckCircle2 size={13} color="#16a34a" />
-                        </div>
-                        <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Admin Gatekeeping</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                          Verified by <strong>Admin Department</strong>
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
-                          ✓ Warehouse Stock Nil • Quota Cleared
-                        </div>
-                      </div>
-
-                      {/* Stage 3 Milestone */}
-                      <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 3: Form 3</span>
-                          <CheckCircle2 size={13} color="#16a34a" />
-                        </div>
-                        <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Competitive Sourcing</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                          Evaluated by <strong>Procurement Officer</strong>
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
-                          ✓ 3 Quotes Matrix & CS Prepared
-                        </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{
+                          fontSize: '11px',
+                          color: '#059669',
+                          background: '#dcfce7',
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}>
+                          <CheckCircle2 size={12} /> Pre-CFO Clearances Complete
+                        </span>
+                        {showPriorHistoryCfo ? <ChevronUp size={16} color="#64748b" /> : <ChevronDown size={16} color="#64748b" />}
                       </div>
                     </div>
 
-                    {/* Prior Action History Log */}
-                    <div style={{ padding: '12px 16px' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
-                        Digital Sign-Off Audit Trail & Officer Comments:
-                      </div>
-
-                      {actionModalFile.actions && actionModalFile.actions.length > 0 ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                          {actionModalFile.actions.map((act, idx) => (
-                            <div
-                              key={act.id || idx}
-                              style={{
-                                background: '#f8fafc',
-                                border: '1px solid #e2e8f0',
-                                borderRadius: '6px',
-                                padding: '8px 12px',
-                                fontSize: '12px'
-                              }}
-                            >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span style={{ fontWeight: 700, color: '#123f91' }}>{act.workflow_stage}</span>
-                                  <span style={{
-                                    fontSize: '10px',
-                                    fontWeight: 700,
-                                    background: act.action_type === 'APPROVED' ? '#dcfce7' : '#fef3c7',
-                                    color: act.action_type === 'APPROVED' ? '#15803d' : '#92400e',
-                                    padding: '1px 6px',
-                                    borderRadius: '4px'
-                                  }}>
-                                    {act.action_type}
-                                  </span>
-                                </div>
-                                <span style={{ fontSize: '11px', color: '#64748b' }}>
-                                  {act.action_timestamp ? new Date(act.action_timestamp).toLocaleString() : '—'}
-                                </span>
-                              </div>
-
-                              <div style={{ color: '#334155', marginTop: '4px' }}>
-                                <span style={{ color: '#64748b' }}>Officer: </span>
-                                <strong>{act.action_by_name}</strong>
-                                <span style={{ color: '#64748b', marginLeft: '4px' }}>({act.approver_role})</span>
-                              </div>
-
-                              {act.comments && (
-                                <div style={{
-                                  marginTop: '4px',
-                                  padding: '6px 10px',
-                                  background: '#ffffff',
-                                  border: '1px solid #e2e8f0',
-                                  borderRadius: '4px',
-                                  color: '#1e293b',
-                                  fontStyle: 'italic',
-                                  fontSize: '11px'
-                                }}>
-                                  "{act.comments}"
-                                </div>
-                              )}
+                    {showPriorHistoryCfo && (
+                      <>
+                        {/* 3 Prior Milestones Cards */}
+                        <div style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                          gap: '10px',
+                          padding: '14px 16px',
+                          background: '#fafbfc',
+                          borderBottom: '1px solid #f1f5f9'
+                        }}>
+                          {/* Stage 1 Milestone */}
+                          <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 1: Form 1</span>
+                              <CheckCircle2 size={13} color="#16a34a" />
                             </div>
-                          ))}
+                            <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Demand & HOD Approval</div>
+                            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                              Raised by <strong>{actionModalFile.requester_name}</strong> ({actionModalFile.department})
+                            </div>
+                            <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
+                              ✓ Operational Need & Budget Allocated
+                            </div>
+                          </div>
+
+                          {/* Stage 2 Milestone */}
+                          <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 2: Form 2</span>
+                              <CheckCircle2 size={13} color="#16a34a" />
+                            </div>
+                            <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Admin Gatekeeping</div>
+                            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                              Verified by <strong>Admin Department</strong>
+                            </div>
+                            <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
+                              ✓ Warehouse Stock Nil • Quota Cleared
+                            </div>
+                          </div>
+
+                          {/* Stage 3 Milestone */}
+                          <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 3: Form 3</span>
+                              <CheckCircle2 size={13} color="#16a34a" />
+                            </div>
+                            <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Competitive Sourcing</div>
+                            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                              Evaluated by <strong>Procurement Officer</strong>
+                            </div>
+                            <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
+                              ✓ 3 Quotes Matrix & CS Prepared
+                            </div>
+                          </div>
                         </div>
-                      ) : (
-                        <div style={{ fontSize: '12px', color: '#64748b', fontStyle: 'italic', padding: '4px 0' }}>
-                          Requisition initiated by {actionModalFile.requester_name} ({actionModalFile.department}) on {new Date(actionModalFile.created_at).toLocaleDateString()}, cleared through Admin Gatekeeping and Procurement Comparative Sourcing.
+
+                        {/* Prior Action History Log */}
+                        <div style={{ padding: '12px 16px' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
+                            Digital Sign-Off Audit Trail & Officer Comments:
+                          </div>
+
+                          {actionModalFile.actions && actionModalFile.actions.length > 0 ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                              {actionModalFile.actions.map((act, idx) => (
+                                <div
+                                  key={act.id || idx}
+                                  style={{
+                                    background: '#f8fafc',
+                                    border: '1px solid #e2e8f0',
+                                    borderRadius: '6px',
+                                    padding: '8px 12px',
+                                    fontSize: '12px'
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                      <span style={{ fontWeight: 700, color: '#123f91' }}>{act.workflow_stage}</span>
+                                      <span style={{
+                                        fontSize: '10px',
+                                        fontWeight: 700,
+                                        background: act.action_type === 'APPROVED' ? '#dcfce7' : '#fef3c7',
+                                        color: act.action_type === 'APPROVED' ? '#15803d' : '#92400e',
+                                        padding: '1px 6px',
+                                        borderRadius: '4px'
+                                      }}>
+                                        {act.action_type}
+                                      </span>
+                                    </div>
+                                    <span style={{ fontSize: '11px', color: '#64748b' }}>
+                                      {act.action_timestamp ? new Date(act.action_timestamp).toLocaleString() : '—'}
+                                    </span>
+                                  </div>
+
+                                  <div style={{ color: '#334155', marginTop: '4px' }}>
+                                    <span style={{ color: '#64748b' }}>Officer: </span>
+                                    <strong>{act.action_by_name}</strong>
+                                    <span style={{ color: '#64748b', marginLeft: '4px' }}>({act.approver_role})</span>
+                                  </div>
+
+                                  {act.comments && (
+                                    <div style={{
+                                      marginTop: '4px',
+                                      padding: '6px 10px',
+                                      background: '#ffffff',
+                                      border: '1px solid #e2e8f0',
+                                      borderRadius: '4px',
+                                      color: '#1e293b',
+                                      fontStyle: 'italic',
+                                      fontSize: '11px'
+                                    }}>
+                                      "{act.comments}"
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div style={{ fontSize: '12px', color: '#64748b', fontStyle: 'italic', padding: '4px 0' }}>
+                              Requisition initiated by {actionModalFile.requester_name} ({actionModalFile.department}) on {new Date(actionModalFile.created_at).toLocaleDateString()}, cleared through Admin Gatekeeping and Procurement Comparative Sourcing.
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Sourcing & Comparative Quotations Matrix for CFO Review */}
@@ -1260,6 +1286,7 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                                 <th style={{ padding: '8px 12px' }}>Payment Terms</th>
                                 <th style={{ padding: '8px 12px' }}>Delivery & Warranty</th>
                                 <th style={{ padding: '8px 12px' }}>Technical Evaluation</th>
+                                <th style={{ padding: '8px 12px', textAlign: 'center' }}>Quotation Document</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -1336,6 +1363,39 @@ export const ApprovalEngineTab: React.FC<Props> = ({
 
                                     <td style={{ padding: '10px 12px', color: '#475569', fontSize: '11px' }}>
                                       {it.evaluation_remarks || (isRec ? 'Lowest compliant evaluated bid' : 'Alternative pricing')}
+                                    </td>
+
+                                    <td style={{ padding: '10px 12px', textAlign: 'center' }}>
+                                      {it.quotation_document_url ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => setPreviewQuotationModal({
+                                            url: it.quotation_document_url!,
+                                            title: `Supplier Quotation: ${it.supplier_name}`,
+                                            filename: it.quotation_document_name
+                                          })}
+                                          style={{
+                                            padding: '4px 8px',
+                                            borderRadius: '4px',
+                                            border: '1px solid #bfdbfe',
+                                            background: '#eff6ff',
+                                            color: '#1d4ed8',
+                                            fontSize: '11px',
+                                            fontWeight: 600,
+                                            cursor: 'pointer',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '4px'
+                                          }}
+                                          title={it.quotation_document_name || 'View uploaded quotation'}
+                                        >
+                                          <Eye size={12} /> View Quote
+                                        </button>
+                                      ) : (
+                                        <span style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic' }}>
+                                          No file
+                                        </span>
+                                      )}
                                     </td>
                                   </tr>
                                 );
@@ -1417,171 +1477,188 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                     border: '1px solid #cbd5e1',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
                   }}>
-                    <div style={{
-                      fontWeight: 700,
-                      color: '#0f172a',
-                      fontSize: '13px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: '10px',
-                      borderBottom: '1px solid #e2e8f0',
-                      paddingBottom: '8px'
-                    }}>
+                    {/* Prior Workflow Process & Clearance Audit Header with Accordion Toggle */}
+                    <div
+                      onClick={() => setShowPriorHistoryCeo(prev => !prev)}
+                      style={{
+                        fontWeight: 700,
+                        color: '#0f172a',
+                        fontSize: '13px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: showPriorHistoryCeo ? '10px' : '0',
+                        borderBottom: showPriorHistoryCeo ? '1px solid #e2e8f0' : 'none',
+                        paddingBottom: showPriorHistoryCeo ? '8px' : '0',
+                        cursor: 'pointer',
+                        userSelect: 'none'
+                      }}
+                      title="Click to toggle prior workflow history"
+                    >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <History size={16} color="#123f91" />
                         <span style={{ color: '#123f91' }}>Prior Workflow Process & Clearance Audit (Stages 1 – 4)</span>
+                        <span style={{ fontSize: '11px', color: '#64748b' }}>
+                          ({showPriorHistoryCeo ? 'Click to collapse' : 'Click to expand history'})
+                        </span>
                       </div>
-                      <span style={{
-                        fontSize: '11px',
-                        background: '#dcfce7',
-                        color: '#15803d',
-                        padding: '2px 8px',
-                        borderRadius: '12px',
-                        fontWeight: 600,
-                        border: '1px solid #86efac'
-                      }}>
-                        ✓ Pre-CEO Clearances Complete
-                      </span>
-                    </div>
-
-                    {/* Milestone Cards Grid (Stages 1 to 4) */}
-                    <div style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                      gap: '10px',
-                      marginBottom: '12px',
-                      paddingBottom: '12px',
-                      borderBottom: '1px solid #f1f5f9'
-                    }}>
-                      {/* Stage 1 Milestone */}
-                      <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 1: Form 1</span>
-                          <CheckCircle2 size={13} color="#16a34a" />
-                        </div>
-                        <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Demand & HOD Approval</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                          Raised by <strong>{actionModalFile.requester_name}</strong> ({actionModalFile.department})
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
-                          ✓ Operational Need & Budget Allocated
-                        </div>
-                      </div>
-
-                      {/* Stage 2 Milestone */}
-                      <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 2: Form 2</span>
-                          <CheckCircle2 size={13} color="#16a34a" />
-                        </div>
-                        <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Admin Gatekeeping</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                          Verified by <strong>Admin Department</strong>
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
-                          ✓ Warehouse Stock Nil • Quota Cleared
-                        </div>
-                      </div>
-
-                      {/* Stage 3 Milestone */}
-                      <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 3: Form 3</span>
-                          <CheckCircle2 size={13} color="#16a34a" />
-                        </div>
-                        <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Competitive Sourcing</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                          Evaluated by <strong>Procurement Officer</strong>
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
-                          ✓ 3 Quotes Evaluated & CS Recommended
-                        </div>
-                      </div>
-
-                      {/* Stage 4 Milestone */}
-                      <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 4: Form 4</span>
-                          <CheckCircle2 size={13} color="#16a34a" />
-                        </div>
-                        <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>CFO Financial Review</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                          Verified by <strong>Farhan Zaidi (CFO)</strong>
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
-                          ✓ Budget Line Sufficient (PKR {Number(actionModalFile.estimated_amount).toLocaleString()})
-                        </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{
+                          fontSize: '11px',
+                          background: '#dcfce7',
+                          color: '#15803d',
+                          padding: '2px 8px',
+                          borderRadius: '12px',
+                          fontWeight: 600,
+                          border: '1px solid #86efac'
+                        }}>
+                          ✓ Pre-CEO Clearances Complete
+                        </span>
+                        {showPriorHistoryCeo ? <ChevronUp size={16} color="#64748b" /> : <ChevronDown size={16} color="#64748b" />}
                       </div>
                     </div>
 
-                    {/* Prior Action History Log */}
-                    <div style={{ padding: '4px 0' }}>
-                      <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
-                        Digital Sign-Off Audit Trail & Officer Comments:
-                      </div>
-
-                      {actionModalFile.actions && actionModalFile.actions.length > 0 ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                          {actionModalFile.actions.map((act, idx) => (
-                            <div
-                              key={act.id || idx}
-                              style={{
-                                background: '#ffffff',
-                                border: '1px solid #e2e8f0',
-                                borderRadius: '6px',
-                                padding: '8px 12px',
-                                fontSize: '12px'
-                              }}
-                            >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span style={{ fontWeight: 700, color: '#123f91' }}>{act.workflow_stage}</span>
-                                  <span style={{
-                                    fontSize: '10px',
-                                    fontWeight: 700,
-                                    background: act.action_type === 'APPROVED' ? '#dcfce7' : '#fef3c7',
-                                    color: act.action_type === 'APPROVED' ? '#15803d' : '#92400e',
-                                    padding: '1px 6px',
-                                    borderRadius: '4px'
-                                  }}>
-                                    {act.action_type}
-                                  </span>
-                                </div>
-                                <span style={{ fontSize: '11px', color: '#64748b' }}>
-                                  {act.action_timestamp ? new Date(act.action_timestamp).toLocaleString() : '—'}
-                                </span>
-                              </div>
-
-                              <div style={{ color: '#334155', marginTop: '4px' }}>
-                                <span style={{ color: '#64748b' }}>Officer: </span>
-                                <strong>{act.action_by_name}</strong>
-                                <span style={{ color: '#64748b', marginLeft: '4px' }}>({act.approver_role})</span>
-                              </div>
-
-                              {act.comments && (
-                                <div style={{
-                                  marginTop: '4px',
-                                  padding: '6px 10px',
-                                  background: '#f8fafc',
-                                  border: '1px solid #e2e8f0',
-                                  borderRadius: '4px',
-                                  color: '#1e293b',
-                                  fontStyle: 'italic',
-                                  fontSize: '11px'
-                                }}>
-                                  "{act.comments}"
-                                </div>
-                              )}
+                    {showPriorHistoryCeo && (
+                      <>
+                        {/* Milestone Cards Grid (Stages 1 to 4) */}
+                        <div style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                          gap: '10px',
+                          marginBottom: '12px',
+                          paddingBottom: '12px',
+                          borderBottom: '1px solid #f1f5f9'
+                        }}>
+                          {/* Stage 1 Milestone */}
+                          <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 1: Form 1</span>
+                              <CheckCircle2 size={13} color="#16a34a" />
                             </div>
-                          ))}
+                            <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Demand & HOD Approval</div>
+                            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                              Raised by <strong>{actionModalFile.requester_name}</strong> ({actionModalFile.department})
+                            </div>
+                            <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
+                              ✓ Operational Need & Budget Allocated
+                            </div>
+                          </div>
+
+                          {/* Stage 2 Milestone */}
+                          <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 2: Form 2</span>
+                              <CheckCircle2 size={13} color="#16a34a" />
+                            </div>
+                            <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Admin Gatekeeping</div>
+                            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                              Verified by <strong>Admin Department</strong>
+                            </div>
+                            <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
+                              ✓ Warehouse Stock Nil • Quota Cleared
+                            </div>
+                          </div>
+
+                          {/* Stage 3 Milestone */}
+                          <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 3: Form 3</span>
+                              <CheckCircle2 size={13} color="#16a34a" />
+                            </div>
+                            <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>Competitive Sourcing</div>
+                            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                              Evaluated by <strong>Procurement Officer</strong>
+                            </div>
+                            <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
+                              ✓ 3 Quotes Evaluated & CS Recommended
+                            </div>
+                          </div>
+
+                          {/* Stage 4 Milestone */}
+                          <div style={{ background: '#ffffff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '10px', fontWeight: 700, color: '#123f91', textTransform: 'uppercase' }}>Stage 4: Form 4</span>
+                              <CheckCircle2 size={13} color="#16a34a" />
+                            </div>
+                            <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>CFO Financial Review</div>
+                            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                              Verified by <strong>Farhan Zaidi (CFO)</strong>
+                            </div>
+                            <div style={{ fontSize: '10px', color: '#047857', marginTop: '4px', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', fontWeight: 500 }}>
+                              ✓ Budget Line Sufficient (PKR {Number(actionModalFile.estimated_amount).toLocaleString()})
+                            </div>
+                          </div>
                         </div>
-                      ) : (
-                        <div style={{ fontSize: '12px', color: '#64748b', fontStyle: 'italic', padding: '4px 0' }}>
-                          Requisition initiated by {actionModalFile.requester_name} ({actionModalFile.department}) on {new Date(actionModalFile.created_at).toLocaleDateString()}, cleared through Admin Gatekeeping, Procurement Comparative Sourcing, and CFO Financial Review.
+
+                        {/* Prior Action History Log */}
+                        <div style={{ padding: '4px 0' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
+                            Digital Sign-Off Audit Trail & Officer Comments:
+                          </div>
+
+                          {actionModalFile.actions && actionModalFile.actions.length > 0 ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                              {actionModalFile.actions.map((act, idx) => (
+                                <div
+                                  key={act.id || idx}
+                                  style={{
+                                    background: '#ffffff',
+                                    border: '1px solid #e2e8f0',
+                                    borderRadius: '6px',
+                                    padding: '8px 12px',
+                                    fontSize: '12px'
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                      <span style={{ fontWeight: 700, color: '#123f91' }}>{act.workflow_stage}</span>
+                                      <span style={{
+                                        fontSize: '10px',
+                                        fontWeight: 700,
+                                        background: act.action_type === 'APPROVED' ? '#dcfce7' : '#fef3c7',
+                                        color: act.action_type === 'APPROVED' ? '#15803d' : '#92400e',
+                                        padding: '1px 6px',
+                                        borderRadius: '4px'
+                                      }}>
+                                        {act.action_type}
+                                      </span>
+                                    </div>
+                                    <span style={{ fontSize: '11px', color: '#64748b' }}>
+                                      {act.action_timestamp ? new Date(act.action_timestamp).toLocaleString() : '—'}
+                                    </span>
+                                  </div>
+
+                                  <div style={{ color: '#334155', marginTop: '4px' }}>
+                                    <span style={{ color: '#64748b' }}>Officer: </span>
+                                    <strong>{act.action_by_name}</strong>
+                                    <span style={{ color: '#64748b', marginLeft: '4px' }}>({act.approver_role})</span>
+                                  </div>
+
+                                  {act.comments && (
+                                    <div style={{
+                                      marginTop: '4px',
+                                      padding: '6px 10px',
+                                      background: '#f8fafc',
+                                      border: '1px solid #e2e8f0',
+                                      borderRadius: '4px',
+                                      color: '#1e293b',
+                                      fontStyle: 'italic',
+                                      fontSize: '11px'
+                                    }}>
+                                      "{act.comments}"
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div style={{ fontSize: '12px', color: '#64748b', fontStyle: 'italic', padding: '4px 0' }}>
+                              Requisition initiated by {actionModalFile.requester_name} ({actionModalFile.department}) on {new Date(actionModalFile.created_at).toLocaleDateString()}, cleared through Admin Gatekeeping, Procurement Comparative Sourcing, and CFO Financial Review.
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Sourcing & Comparative Quotations Matrix for CEO Review */}
@@ -1637,6 +1714,7 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                                 <th style={{ padding: '8px 12px' }}>Payment Terms</th>
                                 <th style={{ padding: '8px 12px' }}>Delivery & Warranty</th>
                                 <th style={{ padding: '8px 12px' }}>Technical Evaluation</th>
+                                <th style={{ padding: '8px 12px', textAlign: 'center' }}>Quotation Document</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -1713,6 +1791,39 @@ export const ApprovalEngineTab: React.FC<Props> = ({
 
                                     <td style={{ padding: '10px 12px', color: '#475569', fontSize: '11px' }}>
                                       {it.evaluation_remarks || (isRec ? 'Lowest compliant evaluated bid' : 'Alternative pricing')}
+                                    </td>
+
+                                    <td style={{ padding: '10px 12px', textAlign: 'center' }}>
+                                      {it.quotation_document_url ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => setPreviewQuotationModal({
+                                            url: it.quotation_document_url!,
+                                            title: `Supplier Quotation: ${it.supplier_name}`,
+                                            filename: it.quotation_document_name
+                                          })}
+                                          style={{
+                                            padding: '4px 8px',
+                                            borderRadius: '4px',
+                                            border: '1px solid #bfdbfe',
+                                            background: '#eff6ff',
+                                            color: '#1d4ed8',
+                                            fontSize: '11px',
+                                            fontWeight: 600,
+                                            cursor: 'pointer',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '4px'
+                                          }}
+                                          title={it.quotation_document_name || 'View uploaded quotation'}
+                                        >
+                                          <Eye size={12} /> View Quote
+                                        </button>
+                                      ) : (
+                                        <span style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic' }}>
+                                          No file
+                                        </span>
+                                      )}
                                     </td>
                                   </tr>
                                 );
@@ -2468,6 +2579,118 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quotation Document Lightbox Preview Modal for CFO & CEO Reviews */}
+      {previewQuotationModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(15, 23, 42, 0.75)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 10000,
+          padding: '20px'
+        }}>
+          <div style={{
+            background: '#ffffff',
+            borderRadius: '12px',
+            maxWidth: '900px',
+            maxHeight: '92vh',
+            width: '100%',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+          }}>
+            <div style={{
+              padding: '14px 20px',
+              borderBottom: '1px solid #e2e8f0',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              background: '#f8fafc'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <FileText size={18} color="#123f91" />
+                <div>
+                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+                    {previewQuotationModal.title}
+                  </h4>
+                  {previewQuotationModal.filename && (
+                    <div style={{ fontSize: '11px', color: '#64748b' }}>
+                      File: {previewQuotationModal.filename}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <a
+                  href={previewQuotationModal.url}
+                  download={previewQuotationModal.filename || 'quotation_document'}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    color: '#0f172a',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}
+                >
+                  <Download size={13} /> Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewQuotationModal(null)}
+                  style={{
+                    border: 'none',
+                    background: 'none',
+                    fontSize: '18px',
+                    cursor: 'pointer',
+                    color: '#64748b'
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div style={{
+              flex: 1,
+              padding: '20px',
+              overflowY: 'auto',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              background: '#0f172a',
+              minHeight: '400px'
+            }}>
+              {previewQuotationModal.url.startsWith('data:image') || previewQuotationModal.url.endsWith('.png') || previewQuotationModal.url.endsWith('.jpg') || previewQuotationModal.url.endsWith('.jpeg') ? (
+                <img
+                  src={previewQuotationModal.url}
+                  alt="Supplier quotation document"
+                  style={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain', borderRadius: '4px' }}
+                />
+              ) : (
+                <iframe
+                  src={previewQuotationModal.url}
+                  title="Quotation PDF Preview"
+                  style={{ width: '100%', height: '75vh', border: 'none', background: '#ffffff', borderRadius: '4px' }}
+                />
+              )}
             </div>
           </div>
         </div>

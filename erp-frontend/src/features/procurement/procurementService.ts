@@ -589,6 +589,8 @@ export interface ComparativeStatementItem {
   market_benchmark_diff: number;
   is_recommended: boolean;
   evaluation_remarks?: string;
+  quotation_document_url?: string;
+  quotation_document_name?: string;
 }
 
 export interface ComparativeStatement {
@@ -916,6 +918,9 @@ export interface GoodsReceipt {
   company: string;
   delivery_challan_number: string;
   delivery_challan_date?: string;
+  supplier_invoice_number?: string;
+  invoice_document_url?: string;
+  invoice_document_name?: string;
   warehouse: string;
   status: 'Accepted' | 'Partially Accepted' | 'Rejected';
   joint_inspection_passed: boolean;
@@ -934,6 +939,9 @@ export interface GoodsReceiptCreatePayload {
   company?: string;
   delivery_challan_number: string;
   delivery_challan_date: string;
+  supplier_invoice_number?: string;
+  invoice_document_url?: string;
+  invoice_document_name?: string;
   warehouse?: string;
   store_officer_name?: string;
   store_officer_user_id?: number;
