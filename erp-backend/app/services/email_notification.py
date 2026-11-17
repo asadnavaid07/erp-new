@@ -2,6 +2,7 @@ import os
 import smtplib
 import threading
 import logging
+import re
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from typing import Optional, Dict, Any
@@ -171,6 +172,42 @@ def _send_email_worker(subject: str, html_body: str, recipient: str = NOTIFICATI
         logger.error(f"Failed to send email notification to {recipient}: {e}", exc_info=True)
 
 
+def _plain_email_subject(event_title: str) -> str:
+    """Return a short, human-readable subject without internal workflow details."""
+    title = " ".join(event_title.split()).strip()
+    normalized = title.casefold()
+
+    if "system verification" in normalized:
+        return "Email Notification Test"
+    if "new purchase request" in normalized and "submitted" in normalized:
+        return "New Purchase Request Submitted"
+    if "resubmitted" in normalized:
+        return "Purchase Request Resubmitted"
+    if "comparative statement" in normalized:
+        return "Purchase Request Ready for Review"
+    if "three-way match" in normalized:
+        return "Purchase Order Match Complete"
+    if "returned" in normalized or "revision" in normalized:
+        return "Purchase Request Needs Changes"
+    if "reject" in normalized:
+        return "Purchase Request Rejected"
+    if "ready for po release" in normalized or "po release" in normalized:
+        return "Purchase Order Ready for Release"
+    if "sourcing required" in normalized:
+        return "Purchase Request Ready for Sourcing"
+    if any(term in normalized for term in ("required", "scrutiny", "approval stage", "workflow action")):
+        return "Action Required: Purchase Request"
+    if any(term in normalized for term in ("approved", "clearance completed", "sign-off granted")):
+        return "Purchase Request Approved"
+
+    # Keep an unfamiliar event readable while dropping forms, stages, and IDs.
+    subject = re.sub(r"\s*\([^)]*\)", "", title)
+    subject = re.sub(r"\s+-\s+.*$", "", subject)
+    subject = re.sub(r"\b(?:Form|Stage)\s+\d+\b", "", subject, flags=re.IGNORECASE)
+    subject = re.sub(r"\s+", " ", subject).strip(" -:.")
+    return subject or "ERP Update"
+
+
 def dispatch_workflow_notification_async(
     event_title: str,
     target_role: str,
@@ -189,7 +226,7 @@ def dispatch_workflow_notification_async(
     Prepares and fires the notification in a background thread.
     Returns immediately without blocking the request handler.
     """
-    subject = f"[ARG ERP - {target_role}] {event_title} ({file_number})"
+    subject = _plain_email_subject(event_title)
     
     html_body = build_professional_email_html(
         event_title=event_title,
