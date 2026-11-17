@@ -128,6 +128,67 @@
     ]
   },
   {
+    "key": "hr",
+    "title": "HR & Staff Portal",
+    "items": [
+      {
+        "label": "My Staff Portal",
+        "target": "Self-Service",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Staff Directory & Team",
+        "target": "Directory",
+        "kind": "DocType"
+      },
+      {
+        "label": "Daily Attendance & Shifts",
+        "target": "Attendance",
+        "kind": "DocType"
+      },
+      {
+        "label": "Leave Requests & Balances",
+        "target": "Leaves",
+        "kind": "DocType"
+      },
+      {
+        "label": "Salary & Monthly Payslips",
+        "target": "Payroll",
+        "kind": "DocType"
+      },
+      {
+        "label": "Taxes & Medical Benefits",
+        "target": "Taxation",
+        "kind": "DocType"
+      },
+      {
+        "label": "Expense Claims & Travel",
+        "target": "Expenses",
+        "kind": "DocType"
+      },
+      {
+        "label": "Performance Reviews & Goals",
+        "target": "Appraisals",
+        "kind": "DocType"
+      },
+      {
+        "label": "Job Openings & Hiring",
+        "target": "Recruitment",
+        "kind": "DocType"
+      },
+      {
+        "label": "Trainings & Courses",
+        "target": "Training",
+        "kind": "DocType"
+      },
+      {
+        "label": "Staff Reports & Summary",
+        "target": "Analytics",
+        "kind": "Workspace"
+      }
+    ]
+  },
+  {
     "key": "crm",
     "title": "CRM",
     "items": [
