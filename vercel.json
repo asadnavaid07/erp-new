@@ -12,10 +12,8 @@
   },
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "erp-backend"
-      }
+      "source": "/api/:path*",
+      "destination": "https://blaspheme-enjoyer-deviator.ngrok-free.dev/api/:path*"
     },
     {
       "source": "/(.*)",
