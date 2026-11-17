@@ -65,8 +65,8 @@ export function canAccessModule(roles: string[] = [], moduleKey: string): boolea
   // Settings is strictly for CEO / Admin
   if (moduleKey === 'erpnext_settings') return false;
 
-  // Common tools, projects and procurement accessible to all logged in users
-  if (moduleKey === 'other_tools' || moduleKey === 'arg_projects' || moduleKey === 'procurement') return true;
+  // Common tools, projects, procurement and HR portal accessible to all logged in users
+  if (moduleKey === 'other_tools' || moduleKey === 'arg_projects' || moduleKey === 'procurement' || moduleKey === 'hr') return true;
 
   const dept = MODULE_DEPARTMENT[moduleKey];
   if (!dept) return true;
