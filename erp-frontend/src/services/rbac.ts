@@ -3,6 +3,7 @@ export type RoleName =
   | 'ADMIN'
   | 'CFO'
   | 'EMPLOYEE'
+  | 'HR_OFFICER'
   | 'FINANCE_HEAD'
   | 'FINANCE_EMPLOYEE'
   | 'SALES_HEAD'
@@ -130,6 +131,7 @@ export function canPerformAction(
 export function getRoleDisplayBadge(roles: string[] = []): { title: string; subtitle: string; isHead: boolean } {
   if (roles.includes('CEO')) return { title: 'CEO', subtitle: 'Chief Executive Officer', isHead: true };
   if (roles.includes('ADMIN')) return { title: 'System Admin', subtitle: 'Full System Access', isHead: true };
+  if (roles.includes('HR_OFFICER')) return { title: 'HR Officer', subtitle: 'Human Resources & People Operations', isHead: true };
   if (roles.includes('CFO') || roles.includes('FINANCE_HEAD')) return { title: 'Finance Head', subtitle: 'Accounts & Finance', isHead: true };
   if (roles.includes('SALES_HEAD')) return { title: 'Sales Head', subtitle: 'Sales & Commercial', isHead: true };
   if (roles.includes('BUYING_HEAD')) return { title: 'Procurement Head', subtitle: 'Purchasing & Buying', isHead: true };

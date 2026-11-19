@@ -41,6 +41,7 @@ export const LeaveManagementTab: React.FC<Props> = ({
   const isApprover =
     currentRole === 'DEPT_HEAD' ||
     currentRole === 'ADMIN' ||
+    currentRole === 'HR_OFFICER' ||
     currentRole === 'SUPERADMIN' ||
     currentRole === 'HR_MANAGER' ||
     currentRole === 'CEO';

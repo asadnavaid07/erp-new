@@ -18,7 +18,8 @@ from app.services import file_storage
 
 router = APIRouter(prefix="/api/hr", tags=["HR & Staff Portal"])
 TAX_CATEGORIES = {"Voluntary PF", "Charity / Donation", "Educational Proof", "Life Insurance Premium"}
-FINANCE_ROLES = {"CFO", "ADMIN", "CEO", "FINANCE_HEAD", "FINANCE_EMPLOYEE"}
+FINANCE_ROLES = {"CFO", "ADMIN", "CEO", "FINANCE_HEAD", "FINANCE_EMPLOYEE", "HR_OFFICER"}
+HR_ROLES = {"HR_OFFICER", "ADMIN", "CEO", "CFO", "FINANCE_HEAD"}
 TICKET_CATEGORIES = {
     "Payroll & Tax", "Leaves & Attendance", "Workplace Conduct", "Company Letters",
     "Benefits & Insurance", "General Query",
@@ -58,7 +59,7 @@ def _ticket_response(item: HrHelpdeskTicket) -> dict:
 @router.get("/helpdesk/tickets")
 def list_helpdesk_tickets(db: Session = Depends(get_db), user: User = Depends(require_cash_user)):
     query = db.query(HrHelpdeskTicket)
-    if not any(role.name in FINANCE_ROLES for role in user.roles):
+    if not any(role.name in HR_ROLES for role in user.roles):
         query = query.filter(HrHelpdeskTicket.employee_id == user.id)
     return [_ticket_response(item) for item in query.order_by(HrHelpdeskTicket.created_at.desc(), HrHelpdeskTicket.id.desc()).all()]
 

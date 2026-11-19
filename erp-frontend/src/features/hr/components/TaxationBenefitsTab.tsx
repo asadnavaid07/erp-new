@@ -24,6 +24,7 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
   notify,
   currentUserId = 'emp-001'
 }) => {
+  const isEmployeeOnly = currentRole === 'EMPLOYEE';
   const [declarations, setDeclarations] = useState<TaxDeclaration[]>([]);
   const [loadingDeclarations, setLoadingDeclarations] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -179,6 +180,7 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
           <table className="hrTable">
             <thead>
               <tr>
+                {!isEmployeeOnly && <th style={{ minWidth: '130px' }}>Employee</th>}
                 <th style={{ minWidth: '110px' }}>Fiscal Year</th>
                 <th style={{ minWidth: '160px' }}>Category</th>
                 <th style={{ minWidth: '130px' }}>Declared Amount</th>
@@ -188,10 +190,15 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
               </tr>
             </thead>
             <tbody>
-              {loadingDeclarations && <tr><td colSpan={6}>Loading tax declarations…</td></tr>}
-              {!loadingDeclarations && declarations.length === 0 && <tr><td colSpan={6}>No tax proofs submitted yet.</td></tr>}
+              {loadingDeclarations && <tr><td colSpan={isEmployeeOnly ? 6 : 7}>Loading tax declarations…</td></tr>}
+              {!loadingDeclarations && declarations.length === 0 && <tr><td colSpan={isEmployeeOnly ? 6 : 7}>No tax proofs submitted yet.</td></tr>}
               {declarations.map(dec => (
                 <tr key={dec.id}>
+                  {!isEmployeeOnly && (
+                    <td>
+                      <strong style={{ color: '#0f172a' }}>{dec.employeeName || 'Staff Member'}</strong>
+                    </td>
+                  )}
                   <td style={{ whiteSpace: 'nowrap' }}>
                     <strong>{dec.fiscalYear}</strong>
                   </td>

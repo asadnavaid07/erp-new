@@ -50,7 +50,8 @@ import './hr.css';
 export type HrPersona =
   | 'EMPLOYEE'     // Staff Member: Tariq Khan
   | 'DEPT_HEAD'     // Line Manager: Muhammad Usman
-  | 'ADMIN'         // HR & Admin Officer: Syed Ali Shah
+  | 'HR_OFFICER'   // HR Officer: People & Staff Operations
+  | 'ADMIN'         // System Admin
   | 'FINANCE'       // CFO & Payroll Auditor: Farhan Zaidi
   | 'CEO'           // Group CEO: Mian Muhammad
   | 'SUPERADMIN';   // Full Access: Khizra
@@ -134,7 +135,9 @@ export const HRWorkspace: React.FC<Props> = ({
   // Determine Persona from login
   useEffect(() => {
     const uname = currentUser?.username?.toLowerCase() || '';
-    if (uname === 'employee') {
+    if (roles.includes('HR_OFFICER') || uname === 'hr_officer') {
+      setPersona('HR_OFFICER');
+    } else if (uname === 'employee') {
       setPersona('EMPLOYEE');
     } else if (uname === 'dept_head') {
       setPersona('DEPT_HEAD');
@@ -215,6 +218,21 @@ export const HRWorkspace: React.FC<Props> = ({
           { key: 'training', label: 'Trainings & Courses', icon: GraduationCap }
         ];
 
+      case 'HR_OFFICER':
+        return [
+          { key: 'directory', label: 'Staff Directory & Team Tree', icon: Users },
+          { key: 'attendance', label: 'Daily Attendance & Shifts', icon: Clock },
+          { key: 'leaves', label: 'Leave Requests & Approvals', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
+          { key: 'recruitment', label: 'Job Openings & Hiring', icon: Briefcase },
+          { key: 'training', label: 'Trainings & Courses', icon: GraduationCap },
+          { key: 'analytics', label: 'Staff Reports & Summary', icon: BarChart3 },
+          { key: 'ess', label: 'Staff Portal & Helpdesk', icon: FileText, badge: openTicketsCount > 0 ? String(openTicketsCount) : undefined },
+          { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
+          { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
+          { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
+          { key: 'performance', label: 'Performance Reviews & Goals', icon: Target }
+        ];
+
       case 'ADMIN':
       case 'FINANCE':
       case 'CEO':
@@ -259,7 +277,7 @@ export const HRWorkspace: React.FC<Props> = ({
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <span className="hrPortalBadge">
-              {persona === 'EMPLOYEE' ? 'Staff Portal' : persona === 'DEPT_HEAD' ? 'Manager Desk' : 'HR & Staff Portal'}
+              {persona === 'EMPLOYEE' ? 'Staff Portal' : persona === 'DEPT_HEAD' ? 'Manager Desk' : persona === 'HR_OFFICER' ? 'HR Officer Desk' : 'HR & Staff Portal'}
             </span>
             <span className="hrHeaderMeta">{company || 'ARG Textiles Lahore'}</span>
           </div>
@@ -313,9 +331,10 @@ export const HRWorkspace: React.FC<Props> = ({
                 }}
               >
                 <option value="SUPERADMIN">Admin (Full Company View)</option>
+                <option value="HR_OFFICER">HR Officer (People & Staff Operations)</option>
                 <option value="EMPLOYEE">Staff Member (Tariq Khan)</option>
                 <option value="DEPT_HEAD">Line Manager (Muhammad Usman)</option>
-                <option value="ADMIN">HR Officer (Syed Ali Shah)</option>
+                <option value="ADMIN">System Admin (Full System Access)</option>
                 <option value="FINANCE">Finance / CFO (Farhan Zaidi)</option>
                 <option value="CEO">Group CEO (Mian Muhammad)</option>
               </select>

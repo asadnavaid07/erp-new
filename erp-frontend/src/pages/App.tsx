@@ -110,7 +110,7 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
   const username = user.username?.toLowerCase() || '';
   const roles = user.roles || [];
 
-  if (username === 'khizra' || isSuperAdmin(roles) || username === 'admin_officer' || username === 'cfo' || username === 'ceo') {
+  if (username === 'khizra' || isSuperAdmin(roles) || roles.includes('HR_OFFICER') || username === 'hr_officer' || username === 'admin_officer' || username === 'cfo' || username === 'ceo') {
     return allItems;
   }
 

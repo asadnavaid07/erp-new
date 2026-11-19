@@ -1,9 +1,9 @@
-const DEFAULT_API_BASE = import.meta.env.PROD
-  ? 'https://blaspheme-enjoyer-deviator.ngrok-free.dev'
-  : 'http://localhost:8000';
+const isLocalBrowser = typeof window !== 'undefined' && /localhost|127\.0\.0\.1/i.test(window.location.hostname);
+const DEFAULT_API_BASE = isLocalBrowser
+  ? 'http://localhost:8000'
+  : (import.meta.env.PROD ? 'https://blaspheme-enjoyer-deviator.ngrok-free.dev' : 'http://localhost:8000');
 const configuredBase = import.meta.env.VITE_API_BASE_URL;
-const useProductionDefault = import.meta.env.PROD && (!configuredBase || /localhost|127\.0\.0\.1/i.test(configuredBase));
-const rawBase = useProductionDefault ? DEFAULT_API_BASE : configuredBase || DEFAULT_API_BASE;
+const rawBase = isLocalBrowser ? 'http://localhost:8000' : (configuredBase || DEFAULT_API_BASE);
 export const API_BASE = rawBase.replace(/\/$/, '');
 const TOKEN_KEY = 'arg-erp-session-token';
 

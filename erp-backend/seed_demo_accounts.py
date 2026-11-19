@@ -2,12 +2,13 @@
 Seed script to create and update demo accounts for ARG Procurement RBAC:
 1. employee / Employee@1234 (Employee / Requestor: Tariq Khan)
 2. dept_head / DeptHead@1234 (Department Head: Muhammad Usman)
-3. admin_officer / Admin@123456 (Admin Department: Syed Ali Shah)
-4. procurement / Procure@1234 (Procurement Officer: Bilal Ahmed)
-5. cfo / CFO@12345678 (Chief Financial Officer: Farhan Zaidi)
-6. ceo / CEO@12345678 (Group CEO: Mian Muhammad)
-7. stock_keeper / Stock@1234567 (Store In-Charge: Hamid Raza)
-8. khizra / Khizra@123456 (Superadmin / Full System Access)
+3. hr_officer / HROfficer@1234 (HR Officer: People & Staff Operations)
+4. admin_officer / Admin@123456 (System Admin: Syed Ali Shah)
+5. procurement / Procure@1234 (Procurement Officer: Bilal Ahmed)
+6. cfo / CFO@12345678 (Chief Financial Officer: Farhan Zaidi)
+7. ceo / CEO@12345678 (Group CEO: Mian Muhammad)
+8. stock_keeper / Stock@1234567 (Store In-Charge: Hamid Raza)
+9. khizra / Khizra@123456 (Superadmin / Full System Access)
 """
 import sys
 import os
@@ -27,7 +28,7 @@ DEMO_USERS = [
         "username": "khizra",
         "email": "khizra@erp.com",
         "password": "Khizra@123456",
-        "roles": ["CEO", "CFO", "ADMIN", "EMPLOYEE", "BUYING_HEAD", "MANUFACTURING_HEAD"]
+        "roles": ["CEO", "CFO", "ADMIN", "HR_OFFICER", "EMPLOYEE", "BUYING_HEAD", "MANUFACTURING_HEAD"]
     },
     {
         "username": "employee",
@@ -40,6 +41,12 @@ DEMO_USERS = [
         "email": "dept.head@arg.com",
         "password": "DeptHead@1234",
         "roles": ["MANUFACTURING_HEAD", "EMPLOYEE"]
+    },
+    {
+        "username": "hr_officer",
+        "email": "hr.officer@arg.com",
+        "password": "HROfficer@1234",
+        "roles": ["HR_OFFICER", "EMPLOYEE"]
     },
     {
         "username": "admin_officer",
