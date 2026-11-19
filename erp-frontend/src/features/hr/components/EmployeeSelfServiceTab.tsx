@@ -15,6 +15,8 @@ import {
   Award
 } from 'lucide-react';
 import { HrHelpdeskTicket, hrService } from '../hrService';
+import { Employee, AttendanceRecord, LeaveRecord } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   tickets: HrHelpdeskTicket[];
@@ -22,6 +24,10 @@ interface Props {
   onRefresh: () => void;
   notify: (msg: string) => void;
   currentUserId?: string;
+  employees: Employee[];
+  attendance: AttendanceRecord[];
+  leaves: LeaveRecord[];
+  switchTab: (tabKey: string) => void;
 }
 
 export const EmployeeSelfServiceTab: React.FC<Props> = ({
@@ -29,7 +35,11 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   currentRole,
   onRefresh,
   notify,
-  currentUserId = 'emp-001'
+  currentUserId = 'emp-001',
+  employees,
+  attendance,
+  leaves,
+  switchTab
 }) => {
   const [showLetterModal, setShowLetterModal] = useState(false);
   const [letterType, setLetterType] = useState('Salary Verification Letter');
@@ -43,60 +53,112 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   const [ticketSubject, setTicketSubject] = useState('');
   const [ticketDesc, setTicketDesc] = useState('');
   const [ticketPriority, setTicketPriority] = useState<HrHelpdeskTicket['priority']>('Medium');
+  const [submittingTicket, setSubmittingTicket] = useState(false);
 
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
 
-  const myTickets = tickets.filter(t => (isEmployeeOnly ? t.employeeId === currentUserId : true));
+  // Employee specific derived data (only for EMPLOYEE view)
+  const currentEmployee = employees.find(e => e.id === currentUserId);
+  const employeeAttendance = attendance.filter(a => a.employeeId === currentUserId);
+  const totalLateCount = employeeAttendance.filter(a => a.lateMinutes > 0).length;
+  const totalLateMinutes = employeeAttendance.reduce((sum, a) => sum + a.lateMinutes, 0);
+  const leaveBalance = hrService.getLeaveBalance(currentUserId);
+  const nextPayDate = hrService.getNextSalaryPayDate(currentUserId);
+  const sickLeavesCount = leaves.filter(l => l.employeeId === currentUserId && l.leaveType === 'Sick Leave' && l.status === 'Approved').reduce((sum, l) => sum + l.totalDays, 0);
 
-  const handleTicketSubmit = (e: React.FormEvent) => {
+  // The backend scopes employee sessions to their own tickets and grants HR roles the team queue.
+  const myTickets = tickets;
+
+  const handleTicketSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ticketSubject.trim() || !ticketDesc.trim()) {
       notify('Please enter ticket subject and description');
       return;
     }
 
-    hrService.submitTicket({
-      employeeId: currentUserId,
-      employeeName: 'Tariq Khan',
-      department: 'Manufacturing',
-      category: ticketCategory,
-      subject: ticketSubject.trim(),
-      description: ticketDesc.trim(),
-      priority: ticketPriority
-    });
-
-    notify(`Helpdesk ticket submitted successfully. Assigned to HR Operations Desk.`);
-    setShowTicketModal(false);
-    setTicketSubject('');
-    setTicketDesc('');
-    onRefresh();
+    setSubmittingTicket(true);
+    try {
+      await api<HrHelpdeskTicket>('/api/hr/helpdesk/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: ticketCategory,
+          subject: ticketSubject.trim(),
+          description: ticketDesc.trim(),
+          priority: ticketPriority,
+        }),
+      });
+      notify('Helpdesk ticket submitted successfully. Assigned to HR Operations Desk.');
+      setShowTicketModal(false);
+      setTicketSubject('');
+      setTicketDesc('');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Helpdesk ticket could not be submitted: ${error.message}` : 'Helpdesk ticket could not be submitted');
+    } finally {
+      setSubmittingTicket(false);
+    }
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {/* ESS QUICK ACTIONS & SUMMARY */}
-      <div className="hrKpiGrid">
-        <div className="hrKpiCard kpiBlue">
-          <span className="hrKpiLabel">Staff Member</span>
-          <span className="hrKpiValue">Tariq Khan</span>
-          <span className="hrKpiSub">Spinning Department &bull; Full-Time &bull; Lahore</span>
+      {isEmployeeOnly ? (
+        <div className="hrKpiGrid">
+          <div className="hrKpiCard kpiBlue">
+            <span className="hrKpiLabel">Staff Member</span>
+            <span className="hrKpiValue">{currentEmployee?.name ?? 'Not available yet'}</span>
+            <span className="hrKpiSub">{currentEmployee?.department ?? '—'} &bull; {currentEmployee?.designation ?? '—'} &bull; {currentEmployee?.location ?? '—'}</span>
+          </div>
+          <div className="hrKpiCard kpiGreen">
+            <span className="hrKpiLabel">Available Annual Leaves</span>
+            <span className="hrKpiValue">{leaveBalance?.annual?.pending ?? '—'} Days Remaining</span>
+            <span className="hrKpiSub">Casual: {leaveBalance?.casual?.pending ?? '—'} Days &bull; Sick: {leaveBalance?.sick?.pending ?? '—'} Days</span>
+          </div>
+          <div className="hrKpiCard kpiAmber">
+            <span className="hrKpiLabel">Next Salary Pay Date</span>
+            <span className="hrKpiValue">{nextPayDate}</span>
+            <span className="hrKpiSub">Based on your latest payroll record</span>
+          </div>
+          <div className="hrKpiCard kpiPurple">
+            <span className="hrKpiLabel">My Support Requests</span>
+            <span className="hrKpiValue">{myTickets.filter(t => t.status !== 'Resolved').length} Active Request(s)</span>
+            <span className="hrKpiSub">Reply Time: Within 1 business day</span>
+          </div>
+          <div className="hrKpiCard kpiRed">
+            <span className="hrKpiLabel">Late Arrivals</span>
+            <span className="hrKpiValue">{totalLateCount}</span>
+            <span className="hrKpiSub">Total late minutes: {totalLateMinutes}</span>
+          </div>
+          <div className="hrKpiCard kpiRed">
+            <span className="hrKpiLabel">Sick Leaves Taken</span>
+            <span className="hrKpiValue">{sickLeavesCount}</span>
+            <span className="hrKpiSub">(approved)</span>
+          </div>
         </div>
-        <div className="hrKpiCard kpiGreen">
-          <span className="hrKpiLabel">Available Annual Leaves</span>
-          <span className="hrKpiValue">9 Days Remaining</span>
-          <span className="hrKpiSub">Casual: 8 Days &bull; Sick: 7 Days</span>
+      ) : (
+        <div className="hrKpiGrid">
+          <div className="hrKpiCard kpiBlue">
+            <span className="hrKpiLabel">Staff Member</span>
+            <span className="hrKpiValue">{currentEmployee?.name ?? 'Not available yet'}</span>
+            <span className="hrKpiSub">{currentEmployee?.department ?? '—'} &bull; {currentEmployee?.employmentType ?? '—'} &bull; {currentEmployee?.location ?? '—'}</span>
+          </div>
+          <div className="hrKpiCard kpiGreen">
+            <span className="hrKpiLabel">Available Annual Leaves</span>
+            <span className="hrKpiValue">{leaveBalance.annual.pending} Days Remaining</span>
+            <span className="hrKpiSub">Casual: {leaveBalance.casual.pending} Days &bull; Sick: {leaveBalance.sick.pending} Days</span>
+          </div>
+          <div className="hrKpiCard kpiAmber">
+            <span className="hrKpiLabel">Next Salary Pay Date</span>
+            <span className="hrKpiValue">{nextPayDate}</span>
+            <span className="hrKpiSub">—</span>
+          </div>
+          <div className="hrKpiCard kpiPurple">
+            <span className="hrKpiLabel">My Support Requests</span>
+            <span className="hrKpiValue">{myTickets.filter(t => t.status !== 'Resolved').length} Active Request(s)</span>
+            <span className="hrKpiSub">Reply Time: Within 1 business day</span>
+          </div>
         </div>
-        <div className="hrKpiCard kpiAmber">
-          <span className="hrKpiLabel">Next Salary Pay Date</span>
-          <span className="hrKpiValue">01 Dec 2026</span>
-          <span className="hrKpiSub">Direct Bank Deposit (Meezan Bank)</span>
-        </div>
-        <div className="hrKpiCard kpiPurple">
-          <span className="hrKpiLabel">My Support Requests</span>
-          <span className="hrKpiValue">{myTickets.filter(t => t.status !== 'Resolved').length} Active Request(s)</span>
-          <span className="hrKpiSub">Reply Time: Within 1 business day</span>
-        </div>
-      </div>
+      )}
 
       {/* ACTION DESK */}
       <div className="hrSectionCard" style={{ padding: '16px 20px' }}>
@@ -296,17 +358,17 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                       <strong style={{ fontSize: '15px', color: '#123f91' }}>ARG TEXTILES (PVT) LIMITED</strong>
                       <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>Industrial Area, Kot Lakhpat, Lahore</p>
                     </div>
-                    <small>Date: 17 November 2026</small>
+                    <small>Date: {new Date().toLocaleDateString()}</small>
                   </div>
 
                   <p><b>{letterRecipient}</b></p>
                   <p><u><b>SUBJECT: {letterType.toUpperCase()}</b></u></p>
 
                   <p>
-                    This is to formally certify that <b>Mr. Tariq Khan</b> (CNIC: 35202-8492019-3) is a bonafide full-time employee of ARG Textiles (Pvt) Limited, currently working as <b>Senior Spinning Specialist</b> in our Manufacturing Department since <b>15 March 2021</b>.
+                    This is to formally certify that <b>{currentEmployee?.name ?? 'the employee'}</b>{currentEmployee?.cnic ? <> (CNIC: {currentEmployee.cnic})</> : null} is a bonafide {currentEmployee?.employmentType ?? 'current'} employee of ARG Textiles (Pvt) Limited, currently working as <b>{currentEmployee?.designation ?? '—'}</b> in our {currentEmployee?.department ?? '—'} Department since <b>{currentEmployee?.joiningDate ? new Date(`${currentEmployee.joiningDate}T00:00:00`).toLocaleDateString() : '—'}</b>.
                   </p>
                   <p>
-                    His current gross remuneration is <b>PKR 145,000/- (One Hundred Forty-Five Thousand Rupees Only)</b> per month. His employment status with our organization is permanent and in good professional standing.
+                    His current gross remuneration is <b>PKR {currentEmployee?.baseSalary?.toLocaleString() ?? '—'}/-</b> per month. His employment status with our organization is <b>{currentEmployee?.status ?? '—'}</b>.
                   </p>
                   <p>
                     This certificate is being issued upon his specific request for <i>{letterReason}</i> without any financial liability on part of the company.
@@ -332,7 +394,13 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                   <button type="button" className="button secondary" onClick={() => setShowLetterModal(false)}>
                     Cancel
                   </button>
-                  <button type="button" className="button primary" onClick={() => setPreviewLetter(true)}>
+                  <button type="button" className="button primary" onClick={() => {
+                    if (!letterRecipient.trim() || !letterReason.trim()) {
+                      notify('Please enter the recipient and purpose before previewing the letter.');
+                      return;
+                    }
+                    setPreviewLetter(true);
+                  }}>
                     Preview Letter
                   </button>
                 </>
@@ -345,7 +413,15 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                     type="button"
                     className="button primary"
                     onClick={() => {
-                      notify('Official letter downloaded with digital cryptographic watermark.');
+                      const printable = window.open('', '_blank');
+                      if (!printable) {
+                        notify('Please allow pop-ups to print or save your letter as PDF.');
+                        return;
+                      }
+                      const content = document.querySelector('.hrModalBody');
+                      printable.document.write(`<!doctype html><html><head><title>${letterType}</title><style>body{font:14px Arial,sans-serif;line-height:1.6;padding:40px;color:#0f172a}button{display:none}</style></head><body>${content?.innerHTML ?? ''}<script>window.onload=()=>window.print()<\/script></body></html>`);
+                      printable.document.close();
+                      notify('Print dialog opened. Choose Save as PDF to download the letter.');
                       setShowLetterModal(false);
                       setPreviewLetter(false);
                     }}
@@ -420,11 +496,11 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
               </div>
 
               <div className="hrModalFooter">
-                <button type="button" className="button secondary" onClick={() => setShowTicketModal(false)}>
+                <button type="button" className="button secondary" disabled={submittingTicket} onClick={() => setShowTicketModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary">
-                  Submit Ticket
+                <button type="submit" className="button primary" disabled={submittingTicket}>
+                  {submittingTicket ? 'Submitting…' : 'Submit Ticket'}
                 </button>
               </div>
             </form>

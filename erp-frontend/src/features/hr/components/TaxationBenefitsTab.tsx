@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ShieldCheck,
   FileCheck,
@@ -11,6 +11,7 @@ import {
   Heart
 } from 'lucide-react';
 import { PAKISTAN_TAX_SLABS, TaxDeclaration } from '../hrService';
+import { api, apiBlob } from '../../../services/api';
 
 interface Props {
   currentRole: string;
@@ -23,52 +24,72 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
   notify,
   currentUserId = 'emp-001'
 }) => {
-  const [declarations, setDeclarations] = useState<TaxDeclaration[]>([
-    {
-      id: 'dec-1',
-      employeeId: 'emp-001',
-      employeeName: 'Tariq Khan',
-      fiscalYear: 'FY 2026-27',
-      category: 'Voluntary PF',
-      declaredAmount: 60000,
-      proofDocument: 'provident-fund-receipt-2026.pdf',
-      status: 'Verified',
-      verifiedAmount: 60000
-    },
-    {
-      id: 'dec-2',
-      employeeId: 'emp-001',
-      employeeName: 'Tariq Khan',
-      fiscalYear: 'FY 2026-27',
-      category: 'Charity / Donation',
-      declaredAmount: 25000,
-      proofDocument: 'shaukat-khanum-donation-receipt.pdf',
-      status: 'Verified',
-      verifiedAmount: 25000
-    }
-  ]);
+  const [declarations, setDeclarations] = useState<TaxDeclaration[]>([]);
+  const [loadingDeclarations, setLoadingDeclarations] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [proofFile, setProofFile] = useState<File | null>(null);
 
   const [showDeclareModal, setShowDeclareModal] = useState(false);
   const [category, setCategory] = useState<TaxDeclaration['category']>('Charity / Donation');
   const [amount, setAmount] = useState('30000');
-  const [proofName, setProofName] = useState('tax-rebate-proof.pdf');
+  useEffect(() => {
+    let active = true;
+    api<TaxDeclaration[]>('/api/hr/tax-declarations')
+      .then(items => { if (active) setDeclarations(items); })
+      .catch(error => { if (active) notify(error instanceof Error ? `Tax declarations could not be loaded: ${error.message}` : 'Tax declarations could not be loaded'); })
+      .finally(() => { if (active) setLoadingDeclarations(false); });
+    return () => { active = false; };
+  }, []);
 
-  const handleDeclareSubmit = (e: React.FormEvent) => {
+  const handleDeclareSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newDec: TaxDeclaration = {
-      id: 'dec-' + Date.now(),
-      employeeId: currentUserId,
-      employeeName: 'Tariq Khan',
-      fiscalYear: 'FY 2026-27',
-      category,
-      declaredAmount: parseFloat(amount) || 0,
-      proofDocument: proofName,
-      status: 'Pending',
-      verifiedAmount: 0
-    };
-    setDeclarations([newDec, ...declarations]);
-    notify(`Tax investment proof of PKR ${Number(amount).toLocaleString()} submitted for Finance verification.`);
-    setShowDeclareModal(false);
+    if (!proofFile) {
+      notify('Please select a PDF or JPG receipt/certificate to upload.');
+      return;
+    }
+    if (proofFile.size > 10 * 1024 * 1024) {
+      notify('The proof file must be 10 MB or smaller.');
+      return;
+    }
+    const extension = proofFile.name.split('.').pop()?.toLowerCase();
+    if (!['pdf', 'jpg', 'jpeg'].includes(extension || '')) {
+      notify('Only PDF and JPG files are accepted.');
+      return;
+    }
+    const contentType = proofFile.type || (extension === 'pdf' ? 'application/pdf' : 'image/jpeg');
+    const params = new URLSearchParams({ category, amount, fiscal_year: 'FY 2026-27' });
+    setUploading(true);
+    try {
+      const saved = await api<TaxDeclaration>(`/api/hr/tax-declarations?${params}`, {
+        method: 'POST',
+        headers: { 'Content-Type': contentType, 'X-File-Name': encodeURIComponent(proofFile.name) },
+        body: proofFile,
+      });
+      setDeclarations(current => [saved, ...current]);
+      notify(`Tax investment proof of PKR ${Number(amount).toLocaleString()} submitted for Finance verification.`);
+      setShowDeclareModal(false);
+      setProofFile(null);
+    } catch (error) {
+      notify(error instanceof Error ? `Tax proof could not be submitted: ${error.message}` : 'Tax proof could not be submitted');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const downloadProof = async (declaration: TaxDeclaration) => {
+    try {
+      const blob = await apiBlob(`/api/hr/tax-declarations/${encodeURIComponent(declaration.id)}/proof`);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = declaration.proofDocument;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      notify(error instanceof Error ? `Proof could not be downloaded: ${error.message}` : 'Proof could not be downloaded');
+    }
   };
 
   return (
@@ -167,6 +188,8 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
               </tr>
             </thead>
             <tbody>
+              {loadingDeclarations && <tr><td colSpan={6}>Loading tax declarations…</td></tr>}
+              {!loadingDeclarations && declarations.length === 0 && <tr><td colSpan={6}>No tax proofs submitted yet.</td></tr>}
               {declarations.map(dec => (
                 <tr key={dec.id}>
                   <td style={{ whiteSpace: 'nowrap' }}>
@@ -177,9 +200,9 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
                     <strong>PKR {dec.declaredAmount.toLocaleString()}</strong>
                   </td>
                   <td>
-                    <span style={{ color: '#123f91', textDecoration: 'underline', cursor: 'pointer', fontSize: '12px' }}>
+                    <button type="button" onClick={() => void downloadProof(dec)} style={{ color: '#123f91', textDecoration: 'underline', cursor: 'pointer', fontSize: '12px', border: 0, background: 'none', padding: 0 }}>
                       {dec.proofDocument}
-                    </span>
+                    </button>
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     {dec.verifiedAmount > 0 ? (
@@ -267,6 +290,8 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
                   <label>Declared Investment / Donation Amount (PKR) *</label>
                   <input
                     type="number"
+                    min="0.01"
+                    step="0.01"
                     value={amount}
                     onChange={e => setAmount(e.target.value)}
                     required
@@ -276,22 +301,23 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
                 <div className="hrFormGroup">
                   <label>Upload Payment Receipt / Official Certificate (PDF/JPG) *</label>
                   <input
-                    type="text"
-                    value={proofName}
-                    onChange={e => setProofName(e.target.value)}
-                    placeholder="e.g. edhi-foundation-receipt-2026.pdf"
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
+                    onChange={e => setProofFile(e.target.files?.[0] ?? null)}
                     required
+                    disabled={uploading}
                   />
-                  <small style={{ color: '#64748b' }}>Must show official NTN / registration number of receiving entity.</small>
+                  <small style={{ color: '#64748b' }}>PDF or JPG, up to 10 MB. Must show official NTN / registration number of receiving entity.</small>
+                  {proofFile && <small style={{ color: '#334155' }}>Selected: {proofFile.name} ({Math.ceil(proofFile.size / 1024)} KB)</small>}
                 </div>
               </div>
 
               <div className="hrModalFooter">
-                <button type="button" className="button secondary" onClick={() => setShowDeclareModal(false)}>
+                <button type="button" className="button secondary" disabled={uploading} onClick={() => { setShowDeclareModal(false); setProofFile(null); }}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary">
-                  Submit to Finance
+                <button type="submit" className="button primary" disabled={uploading}>
+                  {uploading ? 'Uploading proof…' : 'Submit to Finance'}
                 </button>
               </div>
             </form>

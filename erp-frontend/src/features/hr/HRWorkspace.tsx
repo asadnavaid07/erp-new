@@ -43,6 +43,7 @@ import { EmployeeSelfServiceTab } from './components/EmployeeSelfServiceTab';
 import { HrAnalyticsTab } from './components/HrAnalyticsTab';
 
 import type { AuthUser } from '../../services/AuthContext';
+import { api } from '../../services/api';
 import { isSuperAdmin } from '../../services/rbac';
 import './hr.css';
 
@@ -148,7 +149,7 @@ export const HRWorkspace: React.FC<Props> = ({
     }
   }, [currentUser, roles]);
 
-  const loadData = () => {
+  const loadData = async () => {
     setLoading(true);
     setEmployees(hrService.getEmployees());
     setAttendance(hrService.getAttendance());
@@ -159,8 +160,14 @@ export const HRWorkspace: React.FC<Props> = ({
     setJobs(hrService.getJobOpenings());
     setCandidates(hrService.getCandidates());
     setTrainings(hrService.getTrainings());
-    setTickets(hrService.getTickets());
-    setLoading(false);
+    try {
+      setTickets(await api<HrHelpdeskTicket[]>('/api/hr/helpdesk/tickets'));
+    } catch (error) {
+      setTickets([]);
+      console.error('HR helpdesk tickets could not be loaded', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -339,6 +346,10 @@ export const HRWorkspace: React.FC<Props> = ({
           currentRole={persona}
           onRefresh={loadData}
           notify={notify}
+          employees={employees}
+          attendance={attendance}
+          leaves={leaves}
+          switchTab={switchTab}
         />
       )}
 

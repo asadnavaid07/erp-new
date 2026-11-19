@@ -30,4 +30,5 @@ node_modules/
 dist/
 **/dist/
 /erp-backend/private_buying_uploads/
+/erp-backend/private_cash_uploads/
 .pytest_cache/

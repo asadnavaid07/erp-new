@@ -1194,6 +1194,55 @@ export const hrService = {
   },
 
   getSalarySlips: (): SalarySlip[] => loadOrSeed(KEY_SLIPS, INITIAL_SALARY_SLIPS),
+  getLeaveBalance: (employeeId: string): LeaveBalance => {
+    const leaves = hrService.getLeaves().filter(l => l.employeeId === employeeId && l.status === 'Approved');
+    const total = { annual: 30, casual: 10, sick: 10, maternity: 0 };
+    const used = { annual: 0, casual: 0, sick: 0, maternity: 0 };
+    leaves.forEach(l => {
+      const days = l.totalDays;
+      switch (l.leaveType) {
+        case 'Annual Leave':
+          used.annual += days;
+          break;
+        case 'Casual Leave':
+          used.casual += days;
+          break;
+        case 'Sick Leave':
+          used.sick += days;
+          break;
+        case 'Maternity Leave':
+          used.maternity += days;
+          break;
+        default:
+          break;
+      }
+    });
+    const pending = {
+      annual: total.annual - used.annual,
+      casual: total.casual - used.casual,
+      sick: total.sick - used.sick,
+      maternity: total.maternity - used.maternity,
+    };
+    return { annual: { total: total.annual, used: used.annual, pending: pending.annual },
+      casual: { total: total.casual, used: used.casual, pending: pending.casual },
+      sick: { total: total.sick, used: used.sick, pending: pending.sick },
+      maternity: { total: total.maternity, used: used.maternity, pending: pending.maternity } };
+  },
+  getNextSalaryPayDate: (employeeId: string): string => {
+    const slips = hrService.getSalarySlips().filter(s => s.employeeId === employeeId);
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const today = new Date();
+    const latestSlip = slips.reduce<SalarySlip | undefined>((latest, slip) => {
+      const slipMonth = monthNames.indexOf(slip.month);
+      const latestMonth = latest ? monthNames.indexOf(latest.month) : -1;
+      return !latest || slip.year > latest.year || (slip.year === latest.year && slipMonth > latestMonth) ? slip : latest;
+    }, undefined);
+    const payrollMonth = latestSlip && (latestSlip.year > today.getFullYear() || (latestSlip.year === today.getFullYear() && monthNames.indexOf(latestSlip.month) > today.getMonth()))
+      ? new Date(latestSlip.year, monthNames.indexOf(latestSlip.month), 1)
+      : today;
+    const nextPayDate = new Date(payrollMonth.getFullYear(), payrollMonth.getMonth() + 1, 1);
+    return `1 ${monthNames[nextPayDate.getMonth()]} ${nextPayDate.getFullYear()}`;
+  },
   generateMonthlyPayroll: (month: string, year: number): SalarySlip[] => {
     const existing = hrService.getSalarySlips();
     const employees = hrService.getEmployees().filter(e => e.status === 'Active');

@@ -19,6 +19,7 @@ from app.models.account import (
 )  # register accounts metadata
 from app.buying import models as _buying  # register additive Buying tables
 from app.models import quality as _quality  # register Quality management tables
+from app.models import hr as _hr  # register HR tax declaration storage
 from app.models.security import Role, User as _user  # register identity metadata
 from app.models.cash_management import (
     CashAccount,
