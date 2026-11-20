@@ -10,10 +10,12 @@ import {
   Upload,
   Receipt
 } from 'lucide-react';
-import { BusinessTravel, ExpenseClaim, hrService } from '../hrService';
+import { BusinessTravel, ExpenseClaim } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   expenses: ExpenseClaim[];
+  travels: BusinessTravel[];
   currentRole: string;
   onRefresh: () => void;
   notify: (msg: string) => void;
@@ -22,6 +24,7 @@ interface Props {
 
 export const ExpenseTravelTab: React.FC<Props> = ({
   expenses,
+  travels,
   currentRole,
   onRefresh,
   notify,
@@ -44,28 +47,14 @@ export const ExpenseTravelTab: React.FC<Props> = ({
   const [travelEstimated, setTravelEstimated] = useState('45000');
   const [travelAdvance, setTravelAdvance] = useState('25000');
 
-  const [travels, setTravels] = useState<BusinessTravel[]>([
-    {
-      id: 'trv-1',
-      travelNo: 'TRV-2026-018',
-      employeeId: 'emp-001',
-      employeeName: 'Tariq Khan',
-      department: 'Manufacturing',
-      destination: 'Faisalabad Textile Expo',
-      startDate: '2026-11-20',
-      endDate: '2026-11-22',
-      purpose: 'Technical session on high-speed rapier loom maintenance',
-      estimatedExpense: 32000,
-      advanceRequested: 20000,
-      status: 'Approved'
-    }
-  ]);
-
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
   const isFinanceOrManager =
-    currentRole === 'DEPT_HEAD' ||
     currentRole === 'FINANCE' ||
     currentRole === 'CFO' ||
+    currentRole === 'HR_OFFICER' ||
+    currentRole === 'HR_MANAGER' ||
+    currentRole === 'FINANCE_HEAD' ||
+    currentRole === 'CEO' ||
     currentRole === 'ADMIN' ||
     currentRole === 'SUPERADMIN';
 
@@ -76,54 +65,63 @@ export const ExpenseTravelTab: React.FC<Props> = ({
 
   const totalClaimed = displayExpenses.reduce((sum, e) => sum + e.amount, 0);
 
-  const handleSubmitExpense = (e: React.FormEvent) => {
+  const handleSubmitExpense = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim()) {
       notify('Please enter a description for the expense');
       return;
     }
-    hrService.submitExpense({
-      employeeId: currentUserId,
-      employeeName: 'Tariq Khan',
-      department: 'Manufacturing',
-      date: new Date().toISOString().split('T')[0],
-      category,
-      amount: parseFloat(amount) || 0,
-      description: description.trim(),
-      hasReceipt: true,
-      receiptName
-    });
-    notify(`Expense claim of PKR ${Number(amount).toLocaleString()} submitted to Line Manager for approval.`);
-    setShowExpenseModal(false);
-    setDescription('');
-    onRefresh();
+    try {
+      await api<ExpenseClaim>('/api/hr/expense-claims', {
+        method: 'POST',
+        body: JSON.stringify({
+          expense_date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }),
+          category,
+          amount: parseFloat(amount) || 0,
+          description: description.trim(),
+          has_receipt: Boolean(receiptName.trim()),
+          receipt_name: receiptName.trim() || null,
+        }),
+      });
+      notify(`Expense claim of PKR ${Number(amount).toLocaleString()} submitted for review.`);
+      setShowExpenseModal(false);
+      setDescription('');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Expense claim could not be submitted: ${error.message}` : 'Expense claim could not be submitted');
+    }
   };
 
-  const handleSubmitTravel = (e: React.FormEvent) => {
+  const handleSubmitTravel = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newTrv: BusinessTravel = {
-      id: 'trv-' + Date.now(),
-      travelNo: 'TRV-2026-' + String(travels.length + 20).padStart(3, '0'),
-      employeeId: currentUserId,
-      employeeName: 'Tariq Khan',
-      department: 'Manufacturing',
-      destination: travelDestination,
-      startDate: travelStartDate,
-      endDate: travelEndDate,
-      purpose: travelPurpose,
-      estimatedExpense: parseFloat(travelEstimated) || 0,
-      advanceRequested: parseFloat(travelAdvance) || 0,
-      status: 'Pending Approval'
-    };
-    setTravels([newTrv, ...travels]);
-    notify(`Business travel request to ${travelDestination} submitted to Admin & CFO.`);
-    setShowTravelModal(false);
+    try {
+      await api<BusinessTravel>('/api/hr/travel-requests', {
+        method: 'POST',
+        body: JSON.stringify({
+          destination: travelDestination,
+          start_date: travelStartDate,
+          end_date: travelEndDate,
+          purpose: travelPurpose,
+          estimated_expense: parseFloat(travelEstimated) || 0,
+          advance_requested: parseFloat(travelAdvance) || 0,
+        }),
+      });
+      notify(`Business travel request to ${travelDestination} submitted for approval.`);
+      setShowTravelModal(false);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Travel request could not be submitted: ${error.message}` : 'Travel request could not be submitted');
+    }
   };
 
-  const handleApproveExpense = (id: string) => {
-    hrService.updateExpenseStatus(id, 'Approved');
-    notify('Expense claim approved and cleared for reimbursement.');
-    onRefresh();
+  const reviewRequest = async (path: string, id: string, status: 'Approved' | 'Rejected') => {
+    try {
+      await api(`${path}/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+      notify(`${status === 'Approved' ? 'Request approved' : 'Request rejected'}.`);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Request could not be updated: ${error.message}` : 'Request could not be updated');
+    }
   };
 
   return (
@@ -249,7 +247,7 @@ export const ExpenseTravelTab: React.FC<Props> = ({
                           type="button"
                           className="button primary"
                           style={{ padding: '3px 8px', fontSize: '11px', background: '#059669', borderColor: '#059669', whiteSpace: 'nowrap' }}
-                          onClick={() => handleApproveExpense(exp.id)}
+                          onClick={() => reviewRequest('/api/hr/expense-claims', exp.id, 'Approved')}
                         >
                           Approve
                         </button>
@@ -284,6 +282,7 @@ export const ExpenseTravelTab: React.FC<Props> = ({
                 <th style={{ minWidth: '130px' }}>Estimated Budget</th>
                 <th style={{ minWidth: '130px' }}>Advance Issued</th>
                 <th style={{ minWidth: '110px' }}>Approval Status</th>
+                {isFinanceOrManager && <th style={{ minWidth: '150px' }}>Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -311,6 +310,12 @@ export const ExpenseTravelTab: React.FC<Props> = ({
                   <td style={{ whiteSpace: 'nowrap' }}>
                     <span className="hrBadge success">{t.status}</span>
                   </td>
+                  {isFinanceOrManager && <td style={{ whiteSpace: 'nowrap' }}>
+                    {t.status === 'Pending Approval' && <div style={{ display: 'flex', gap: '6px' }}>
+                      <button type="button" className="button primary" onClick={() => reviewRequest('/api/hr/travel-requests', t.id, 'Approved')}>Approve</button>
+                      <button type="button" className="button secondary" onClick={() => reviewRequest('/api/hr/travel-requests', t.id, 'Rejected')}>Reject</button>
+                    </div>}
+                  </td>}
                 </tr>
               ))}
             </tbody>

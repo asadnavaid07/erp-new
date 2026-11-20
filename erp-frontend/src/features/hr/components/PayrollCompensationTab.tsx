@@ -12,6 +12,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { SalarySlip, hrService } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   slips: SalarySlip[];
@@ -40,6 +41,8 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     currentRole === 'SUPERADMIN' ||
     currentRole === 'ADMIN' ||
     currentRole === 'HR_MANAGER' ||
+    currentRole === 'HR_OFFICER' ||
+    currentRole === 'FINANCE_HEAD' ||
     currentRole === 'FINANCE' ||
     currentRole === 'CFO' ||
     currentRole === 'CEO';
@@ -54,17 +57,43 @@ export const PayrollCompensationTab: React.FC<Props> = ({
   const totalPayrollOutflow = displaySlips.reduce((acc, s) => acc + s.netSalary, 0);
   const totalTaxWithheld = displaySlips.reduce((acc, s) => acc + s.deductions.incomeTax, 0);
 
-  const handleRunPayroll = () => {
-    hrService.generateMonthlyPayroll('November', 2026);
-    notify('November 2026 Monthly Payroll batch processed for all active staff!');
-    onRefresh();
+  const handleRunPayroll = async () => {
+    const now = new Date();
+    const month = now.toLocaleString('en-US', { month: 'long' });
+    const year = now.getFullYear();
+    try {
+      const nextSlips = hrService.generateMonthlyPayroll(month, year);
+      await api('/api/hr/portal-data/payroll', { method: 'PUT', body: JSON.stringify({ payload: nextSlips }) });
+      notify(`${month} ${year} payroll batch was saved for HR review.`);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Payroll batch could not be saved: ${error.message}` : 'Payroll batch could not be saved');
+    }
   };
 
-  const handleAdvanceSubmit = (e: React.FormEvent) => {
+  const handleAdvanceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    notify(`Salary advance request for PKR ${Number(advanceAmount).toLocaleString()} submitted to CFO for approval.`);
-    setShowAdvanceModal(false);
-    setAdvanceReason('');
+    if (!advanceReason.trim()) {
+      notify('Please explain why you need the salary advance.');
+      return;
+    }
+    try {
+      await api('/api/hr/helpdesk/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: 'Payroll & Tax',
+          subject: `Salary advance request: PKR ${Number(advanceAmount).toLocaleString()}`,
+          description: `${advanceReason.trim()}\n\nRequested amount: PKR ${Number(advanceAmount).toLocaleString()}\nRepayment period: ${repaymentMonths} months. Please review this request.`,
+          priority: 'Medium',
+        }),
+      });
+      notify('Salary advance request was sent directly to HR for review.');
+      setShowAdvanceModal(false);
+      setAdvanceReason('');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Salary advance request could not be submitted: ${error.message}` : 'Salary advance request could not be submitted');
+    }
   };
 
   return (

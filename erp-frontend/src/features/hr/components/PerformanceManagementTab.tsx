@@ -11,6 +11,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { EmployeeAppraisal, hrService } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   appraisals: EmployeeAppraisal[];
@@ -47,7 +48,7 @@ export const PerformanceManagementTab: React.FC<Props> = ({
 
   const activeAppraisal = displayAppraisals[0] || appraisals[0];
 
-  const handleManagerReviewSubmit = (e: React.FormEvent) => {
+  const handleManagerReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAppraisal) return;
     const updated: EmployeeAppraisal = {
@@ -56,11 +57,16 @@ export const PerformanceManagementTab: React.FC<Props> = ({
       recommendedIncrement: recommendedInc,
       status: 'Completed'
     };
-    hrService.saveAppraisal(updated);
-    notify(`Appraisal review for ${selectedAppraisal.employeeName} completed and finalized!`);
-    setShowReviewModal(false);
-    setSelectedAppraisal(null);
-    onRefresh();
+    try {
+      const nextAppraisals = hrService.saveAppraisal(updated);
+      await api('/api/hr/portal-data/appraisals', { method: 'PUT', body: JSON.stringify({ payload: nextAppraisals }) });
+      notify(`Appraisal review for ${selectedAppraisal.employeeName} was saved.`);
+      setShowReviewModal(false);
+      setSelectedAppraisal(null);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Appraisal could not be saved: ${error.message}` : 'Appraisal could not be saved');
+    }
   };
 
   return (

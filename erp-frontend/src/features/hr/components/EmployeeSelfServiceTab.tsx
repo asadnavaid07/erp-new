@@ -21,6 +21,7 @@ import { api } from '../../../services/api';
 interface Props {
   tickets: HrHelpdeskTicket[];
   currentRole: string;
+  currentUserName?: string;
   onRefresh: () => void;
   notify: (msg: string) => void;
   currentUserId?: string;
@@ -33,6 +34,7 @@ interface Props {
 export const EmployeeSelfServiceTab: React.FC<Props> = ({
   tickets,
   currentRole,
+  currentUserName,
   onRefresh,
   notify,
   currentUserId = 'emp-001',
@@ -54,11 +56,16 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   const [ticketDesc, setTicketDesc] = useState('');
   const [ticketPriority, setTicketPriority] = useState<HrHelpdeskTicket['priority']>('Medium');
   const [submittingTicket, setSubmittingTicket] = useState(false);
+  const [ticketReplies, setTicketReplies] = useState<Record<string, string>>({});
+  const [updatingTicketId, setUpdatingTicketId] = useState<string | null>(null);
+  const [ticketOverrides, setTicketOverrides] = useState<Record<string, HrHelpdeskTicket>>({});
 
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
+  const isHrOperator = ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'SUPERADMIN', 'CEO', 'CFO', 'FINANCE'].includes(currentRole);
 
   // Employee specific derived data (only for EMPLOYEE view)
   const currentEmployee = employees.find(e => e.id === currentUserId);
+  const currentEmployeeName = currentEmployee?.name || currentUserName || 'Not available yet';
   const employeeAttendance = attendance.filter(a => a.employeeId === currentUserId);
   const totalLateCount = employeeAttendance.filter(a => a.lateMinutes > 0).length;
   const totalLateMinutes = employeeAttendance.reduce((sum, a) => sum + a.lateMinutes, 0);
@@ -67,7 +74,11 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   const sickLeavesCount = leaves.filter(l => l.employeeId === currentUserId && l.leaveType === 'Sick Leave' && l.status === 'Approved').reduce((sum, l) => sum + l.totalDays, 0);
 
   // The backend scopes employee sessions to their own tickets and grants HR roles the team queue.
-  const myTickets = tickets;
+  const myTickets = Object.values({
+    ...Object.fromEntries(tickets.map(ticket => [ticket.id, ticket])),
+    ...ticketOverrides,
+  }).sort((a, b) => Number(b.id) - Number(a.id));
+  const latestTicket = myTickets[0];
 
   const handleTicketSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +89,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
 
     setSubmittingTicket(true);
     try {
-      await api<HrHelpdeskTicket>('/api/hr/helpdesk/tickets', {
+      const createdTicket = await api<HrHelpdeskTicket>('/api/hr/helpdesk/tickets', {
         method: 'POST',
         body: JSON.stringify({
           category: ticketCategory,
@@ -87,7 +98,8 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
           priority: ticketPriority,
         }),
       });
-      notify('Helpdesk ticket submitted successfully. Assigned to HR Operations Desk.');
+      setTicketOverrides(current => ({ ...current, [createdTicket.id]: createdTicket }));
+      notify('Your query was sent directly to HR. It will appear in your requests and the HR queue.');
       setShowTicketModal(false);
       setTicketSubject('');
       setTicketDesc('');
@@ -99,6 +111,28 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
     }
   };
 
+  const updateTicket = async (ticket: HrHelpdeskTicket, status: 'In Progress' | 'Resolved') => {
+    const resolutionNote = (ticketReplies[ticket.id] || '').trim();
+    if (status === 'Resolved' && !resolutionNote) {
+      notify('Add an HR response before resolving this ticket.');
+      return;
+    }
+    setUpdatingTicketId(ticket.id);
+    try {
+      const updatedTicket = await api<HrHelpdeskTicket>(`/api/hr/helpdesk/tickets/${encodeURIComponent(ticket.id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status, resolution_note: resolutionNote || null }),
+      });
+      setTicketOverrides(current => ({ ...current, [updatedTicket.id]: updatedTicket }));
+      notify(status === 'Resolved' ? 'HR response sent and ticket resolved.' : 'Ticket marked in progress.');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Ticket could not be updated: ${error.message}` : 'Ticket could not be updated');
+    } finally {
+      setUpdatingTicketId(null);
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {/* ESS QUICK ACTIONS & SUMMARY */}
@@ -106,7 +140,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
         <div className="hrKpiGrid">
           <div className="hrKpiCard kpiBlue">
             <span className="hrKpiLabel">Staff Member</span>
-            <span className="hrKpiValue">{currentEmployee?.name ?? 'Not available yet'}</span>
+            <span className="hrKpiValue">{currentEmployeeName}</span>
             <span className="hrKpiSub">{currentEmployee?.department ?? '—'} &bull; {currentEmployee?.designation ?? '—'} &bull; {currentEmployee?.location ?? '—'}</span>
           </div>
           <div className="hrKpiCard kpiGreen">
@@ -122,7 +156,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
           <div className="hrKpiCard kpiPurple">
             <span className="hrKpiLabel">My Support Requests</span>
             <span className="hrKpiValue">{myTickets.filter(t => t.status !== 'Resolved').length} Active Request(s)</span>
-            <span className="hrKpiSub">Reply Time: Within 1 business day</span>
+            <span className="hrKpiSub">{latestTicket ? `Latest: ${latestTicket.subject} · ${latestTicket.status}` : 'No requests submitted yet'}</span>
           </div>
           <div className="hrKpiCard kpiRed">
             <span className="hrKpiLabel">Late Arrivals</span>
@@ -139,7 +173,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
         <div className="hrKpiGrid">
           <div className="hrKpiCard kpiBlue">
             <span className="hrKpiLabel">Staff Member</span>
-            <span className="hrKpiValue">{currentEmployee?.name ?? 'Not available yet'}</span>
+            <span className="hrKpiValue">{currentEmployeeName}</span>
             <span className="hrKpiSub">{currentEmployee?.department ?? '—'} &bull; {currentEmployee?.employmentType ?? '—'} &bull; {currentEmployee?.location ?? '—'}</span>
           </div>
           <div className="hrKpiCard kpiGreen">
@@ -155,7 +189,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
           <div className="hrKpiCard kpiPurple">
             <span className="hrKpiLabel">My Support Requests</span>
             <span className="hrKpiValue">{myTickets.filter(t => t.status !== 'Resolved').length} Active Request(s)</span>
-            <span className="hrKpiSub">Reply Time: Within 1 business day</span>
+            <span className="hrKpiSub">{latestTicket ? `Latest: ${latestTicket.subject} · ${latestTicket.status}` : 'No requests submitted yet'}</span>
           </div>
         </div>
       )}
@@ -252,6 +286,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                 <th style={{ minWidth: '140px' }}>Submitted On</th>
                 <th style={{ minWidth: '100px' }}>Status</th>
                 <th style={{ minWidth: '180px' }}>Resolution Notes</th>
+                {isHrOperator && <th style={{ minWidth: '240px' }}>HR Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -294,12 +329,43 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                       </span>
                     ) : (
                       <span style={{ fontSize: '12px', color: '#d97706', whiteSpace: 'nowrap' }}>
-                        Assigned & In Progress
+                        Waiting for HR response
                       </span>
                     )}
                   </td>
+                  {isHrOperator && (
+                    <td style={{ minWidth: '240px' }}>
+                      {tkt.status !== 'Resolved' ? (
+                        <div style={{ display: 'grid', gap: '6px' }}>
+                          <textarea
+                            rows={2}
+                            value={ticketReplies[tkt.id] ?? tkt.resolutionNote ?? ''}
+                            onChange={event => setTicketReplies(current => ({ ...current, [tkt.id]: event.target.value }))}
+                            placeholder="Write a response for the employee"
+                          />
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            {tkt.status === 'Open' && (
+                              <button type="button" className="button secondary" disabled={updatingTicketId === tkt.id}
+                                onClick={() => void updateTicket(tkt, 'In Progress')}>
+                                Start handling
+                              </button>
+                            )}
+                            <button type="button" className="button primary" disabled={updatingTicketId === tkt.id}
+                              onClick={() => void updateTicket(tkt, 'Resolved')}>
+                              {updatingTicketId === tkt.id ? 'Saving…' : 'Send & resolve'}
+                            </button>
+                          </div>
+                        </div>
+                      ) : <span className="hrBadge success">Resolved</span>}
+                    </td>
+                  )}
                 </tr>
               ))}
+              {myTickets.length === 0 && (
+                <tr><td colSpan={isHrOperator ? 9 : 8} style={{ padding: '22px', textAlign: 'center', color: '#64748b' }}>
+                  {isEmployeeOnly ? 'You have not submitted any HR requests yet.' : 'No employee requests have reached HR yet.'}
+                </td></tr>
+              )}
             </tbody>
           </table>
         </div>

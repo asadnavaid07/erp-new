@@ -28,7 +28,9 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
   const [declarations, setDeclarations] = useState<TaxDeclaration[]>([]);
   const [loadingDeclarations, setLoadingDeclarations] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [proofFile, setProofFile] = useState<File | null>(null);
+  const isTaxReviewer = ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'SUPERADMIN', 'CEO', 'CFO', 'FINANCE', 'FINANCE_HEAD'].includes(currentRole);
 
   const [showDeclareModal, setShowDeclareModal] = useState(false);
   const [category, setCategory] = useState<TaxDeclaration['category']>('Charity / Donation');
@@ -90,6 +92,24 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
       URL.revokeObjectURL(url);
     } catch (error) {
       notify(error instanceof Error ? `Proof could not be downloaded: ${error.message}` : 'Proof could not be downloaded');
+    }
+  };
+
+  const reviewDeclaration = async (declaration: TaxDeclaration, status: 'Verified' | 'Rejected') => {
+    const note = status === 'Rejected' ? window.prompt('Why is this tax proof being rejected?')?.trim() : '';
+    if (status === 'Rejected' && !note) return;
+    setReviewingId(declaration.id);
+    try {
+      const updated = await api<TaxDeclaration>(`/api/hr/tax-declarations/${encodeURIComponent(declaration.id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status, verified_amount: status === 'Verified' ? declaration.declaredAmount : 0, note }),
+      });
+      setDeclarations(current => current.map(item => item.id === updated.id ? updated : item));
+      notify(status === 'Verified' ? 'Tax proof verified.' : 'Tax proof rejected with a reason.');
+    } catch (error) {
+      notify(error instanceof Error ? `Tax proof could not be reviewed: ${error.message}` : 'Tax proof could not be reviewed');
+    } finally {
+      setReviewingId(null);
     }
   };
 
@@ -187,11 +207,12 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
                 <th style={{ minWidth: '200px' }}>Proof Document</th>
                 <th style={{ minWidth: '130px' }}>Verified Amount</th>
                 <th style={{ minWidth: '120px' }}>Verification Status</th>
+                {isTaxReviewer && <th style={{ minWidth: '170px' }}>HR Actions</th>}
               </tr>
             </thead>
             <tbody>
-              {loadingDeclarations && <tr><td colSpan={isEmployeeOnly ? 6 : 7}>Loading tax declarations…</td></tr>}
-              {!loadingDeclarations && declarations.length === 0 && <tr><td colSpan={isEmployeeOnly ? 6 : 7}>No tax proofs submitted yet.</td></tr>}
+              {loadingDeclarations && <tr><td colSpan={isEmployeeOnly ? 6 : isTaxReviewer ? 8 : 7}>Loading tax declarations…</td></tr>}
+              {!loadingDeclarations && declarations.length === 0 && <tr><td colSpan={isEmployeeOnly ? 6 : isTaxReviewer ? 8 : 7}>No tax proofs submitted yet.</td></tr>}
               {declarations.map(dec => (
                 <tr key={dec.id}>
                   {!isEmployeeOnly && (
@@ -221,10 +242,18 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
                     )}
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className={`hrBadge ${dec.status === 'Verified' ? 'success' : 'warning'}`}>
+                    <span className={`hrBadge ${dec.status === 'Verified' ? 'success' : dec.status === 'Rejected' ? 'danger' : 'warning'}`}>
                       {dec.status}
                     </span>
                   </td>
+                  {isTaxReviewer && <td style={{ whiteSpace: 'nowrap' }}>
+                    {dec.status === 'Pending' ? <div style={{ display: 'flex', gap: '6px' }}>
+                      <button type="button" className="button primary" disabled={reviewingId === dec.id}
+                        onClick={() => void reviewDeclaration(dec, 'Verified')}>Verify</button>
+                      <button type="button" className="button secondary" disabled={reviewingId === dec.id}
+                        onClick={() => void reviewDeclaration(dec, 'Rejected')}>Reject</button>
+                    </div> : dec.verificationNote || 'Reviewed'}
+                  </td>}
                 </tr>
               ))}
             </tbody>

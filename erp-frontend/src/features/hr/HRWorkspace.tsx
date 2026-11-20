@@ -23,6 +23,7 @@ import {
   LeaveRecord,
   SalarySlip,
   ExpenseClaim,
+  BusinessTravel,
   EmployeeAppraisal,
   JobOpening,
   CandidateApplicant,
@@ -119,12 +120,14 @@ export const HRWorkspace: React.FC<Props> = ({
   const [leaves, setLeaves] = useState<LeaveRecord[]>([]);
   const [slips, setSlips] = useState<SalarySlip[]>([]);
   const [expenses, setExpenses] = useState<ExpenseClaim[]>([]);
+  const [travels, setTravels] = useState<BusinessTravel[]>([]);
   const [appraisals, setAppraisals] = useState<EmployeeAppraisal[]>([]);
   const [jobs, setJobs] = useState<JobOpening[]>([]);
   const [candidates, setCandidates] = useState<CandidateApplicant[]>([]);
   const [trainings, setTrainings] = useState<TrainingProgram[]>([]);
   const [tickets, setTickets] = useState<HrHelpdeskTicket[]>([]);
   const [loading, setLoading] = useState(false);
+  const activeUserId = currentUser ? String(currentUser.id) : 'emp-001';
 
   // Sync activeTab with URL
   useEffect(() => {
@@ -137,9 +140,9 @@ export const HRWorkspace: React.FC<Props> = ({
     const uname = currentUser?.username?.toLowerCase() || '';
     if (roles.includes('HR_OFFICER') || uname === 'hr_officer') {
       setPersona('HR_OFFICER');
-    } else if (uname === 'employee') {
+    } else if (roles.includes('EMPLOYEE') || roles.some(role => role.endsWith('_EMPLOYEE')) || uname === 'employee') {
       setPersona('EMPLOYEE');
-    } else if (uname === 'dept_head') {
+    } else if (roles.includes('DEPT_HEAD') || uname === 'dept_head') {
       setPersona('DEPT_HEAD');
     } else if (uname === 'admin_officer') {
       setPersona('ADMIN');
@@ -155,22 +158,50 @@ export const HRWorkspace: React.FC<Props> = ({
   const loadData = async () => {
     setLoading(true);
     setEmployees(hrService.getEmployees());
-    setAttendance(hrService.getAttendance());
-    setLeaves(hrService.getLeaves());
     setSlips(hrService.getSalarySlips());
-    setExpenses(hrService.getExpenses());
     setAppraisals(hrService.getAppraisals());
     setJobs(hrService.getJobOpenings());
     setCandidates(hrService.getCandidates());
     setTrainings(hrService.getTrainings());
-    try {
-      setTickets(await api<HrHelpdeskTicket[]>('/api/hr/helpdesk/tickets'));
-    } catch (error) {
-      setTickets([]);
-      console.error('HR helpdesk tickets could not be loaded', error);
-    } finally {
-      setLoading(false);
+    const [attendanceResult, leaveResult, ticketResult, expenseResult, travelResult] = await Promise.allSettled([
+      api<AttendanceRecord[]>('/api/hr/attendance'),
+      api<LeaveRecord[]>('/api/hr/leave-requests'),
+      api<HrHelpdeskTicket[]>('/api/hr/helpdesk/tickets'),
+      api<ExpenseClaim[]>('/api/hr/expense-claims'),
+      api<BusinessTravel[]>('/api/hr/travel-requests'),
+    ]);
+    const canLoadHrRecords = roles.some(role => ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'CEO', 'CFO', 'FINANCE_HEAD', 'SUPERADMIN', 'DEPT_HEAD'].includes(role));
+    const portalRecordResults = canLoadHrRecords ? await Promise.allSettled([
+      api<{ payload: Employee[] | null }>('/api/hr/portal-data/employees'),
+      api<{ payload: SalarySlip[] | null }>('/api/hr/portal-data/payroll'),
+      api<{ payload: EmployeeAppraisal[] | null }>('/api/hr/portal-data/appraisals'),
+      api<{ payload: JobOpening[] | null }>('/api/hr/portal-data/jobs'),
+      api<{ payload: CandidateApplicant[] | null }>('/api/hr/portal-data/candidates'),
+      api<{ payload: TrainingProgram[] | null }>('/api/hr/portal-data/trainings'),
+    ]) : [];
+    if (attendanceResult.status === 'fulfilled') setAttendance(attendanceResult.value);
+    else { setAttendance([]); console.error('HR attendance could not be loaded', attendanceResult.reason); }
+    if (leaveResult.status === 'fulfilled') setLeaves(leaveResult.value);
+    else { setLeaves([]); console.error('HR leave requests could not be loaded', leaveResult.reason); }
+    if (ticketResult.status === 'fulfilled') setTickets(ticketResult.value);
+    else {
+      console.error('HR helpdesk tickets could not be loaded', ticketResult.reason);
+      notify('HR requests could not be refreshed. Check your connection and try Refresh again.');
     }
+    if (expenseResult.status === 'fulfilled') setExpenses(expenseResult.value);
+    else { setExpenses([]); console.error('HR expense claims could not be loaded', expenseResult.reason); }
+    if (travelResult.status === 'fulfilled') setTravels(travelResult.value);
+    else { setTravels([]); console.error('HR travel requests could not be loaded', travelResult.reason); }
+    if (portalRecordResults.length === 6) {
+      const [employeesResult, payrollResult, appraisalsResult, jobsResult, candidatesResult, trainingsResult] = portalRecordResults;
+      if (employeesResult.status === 'fulfilled' && employeesResult.value.payload) setEmployees(employeesResult.value.payload);
+      if (payrollResult.status === 'fulfilled' && payrollResult.value.payload) setSlips(payrollResult.value.payload);
+      if (appraisalsResult.status === 'fulfilled' && appraisalsResult.value.payload) setAppraisals(appraisalsResult.value.payload);
+      if (jobsResult.status === 'fulfilled' && jobsResult.value.payload) setJobs(jobsResult.value.payload);
+      if (candidatesResult.status === 'fulfilled' && candidatesResult.value.payload) setCandidates(candidatesResult.value.payload);
+      if (trainingsResult.status === 'fulfilled' && trainingsResult.value.payload) setTrainings(trainingsResult.value.payload);
+    }
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -209,7 +240,7 @@ export const HRWorkspace: React.FC<Props> = ({
       case 'DEPT_HEAD':
         return [
           { key: 'ess', label: 'My Staff Portal', icon: FileText },
-          { key: 'leaves', label: 'Team Leave Approvals', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
+          { key: 'leaves', label: 'My Leave Requests', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
           { key: 'attendance', label: 'Team Attendance', icon: Clock },
           { key: 'performance', label: 'Team Reviews & Goals', icon: Target },
           { key: 'expenses', label: 'Team Expense Claims', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
@@ -282,7 +313,7 @@ export const HRWorkspace: React.FC<Props> = ({
             <span className="hrHeaderMeta">{company || 'ARG Textiles Lahore'}</span>
           </div>
           <h2>
-            {activeTab === 'ess' && (persona === 'EMPLOYEE' ? 'Welcome Back, Tariq Khan' : 'Staff Self-Service')}
+            {activeTab === 'ess' && (persona === 'EMPLOYEE' ? `Welcome Back, ${currentUser?.username || 'Staff Member'}` : 'Staff Self-Service')}
             {activeTab === 'directory' && 'Staff Directory & Team Tree'}
             {activeTab === 'attendance' && 'Daily Attendance & Shifts'}
             {activeTab === 'leaves' && 'Leave Requests & Balances'}
@@ -363,6 +394,8 @@ export const HRWorkspace: React.FC<Props> = ({
         <EmployeeSelfServiceTab
           tickets={tickets}
           currentRole={persona}
+          currentUserName={currentUser?.username}
+          currentUserId={activeUserId}
           onRefresh={loadData}
           notify={notify}
           employees={employees}
@@ -379,7 +412,7 @@ export const HRWorkspace: React.FC<Props> = ({
           currentRole={persona}
           onRefresh={loadData}
           notify={notify}
-          currentUserId="emp-001"
+          currentUserId={activeUserId}
         />
       )}
 
@@ -390,7 +423,7 @@ export const HRWorkspace: React.FC<Props> = ({
           currentRole={persona}
           onRefresh={loadData}
           notify={notify}
-          currentUserId="emp-001"
+          currentUserId={activeUserId}
         />
       )}
 
@@ -401,7 +434,7 @@ export const HRWorkspace: React.FC<Props> = ({
           currentRole={persona}
           onRefresh={loadData}
           notify={notify}
-          currentUserId="emp-001"
+          currentUserId={activeUserId}
         />
       )}
 
@@ -412,7 +445,7 @@ export const HRWorkspace: React.FC<Props> = ({
           currentRole={persona}
           onRefresh={loadData}
           notify={notify}
-          currentUserId="emp-001"
+          currentUserId={activeUserId}
         />
       )}
 
@@ -421,7 +454,7 @@ export const HRWorkspace: React.FC<Props> = ({
         <TaxationBenefitsTab
           currentRole={persona}
           notify={notify}
-          currentUserId="emp-001"
+          currentUserId={activeUserId}
         />
       )}
 
@@ -429,10 +462,11 @@ export const HRWorkspace: React.FC<Props> = ({
       {activeTab === 'expenses' && (
         <ExpenseTravelTab
           expenses={expenses}
+          travels={travels}
           currentRole={persona}
           onRefresh={loadData}
           notify={notify}
-          currentUserId="emp-001"
+          currentUserId={activeUserId}
         />
       )}
 
@@ -443,7 +477,7 @@ export const HRWorkspace: React.FC<Props> = ({
           currentRole={persona}
           onRefresh={loadData}
           notify={notify}
-          currentUserId="emp-001"
+          currentUserId={activeUserId}
         />
       )}
 
@@ -464,7 +498,8 @@ export const HRWorkspace: React.FC<Props> = ({
           trainings={trainings}
           currentRole={persona}
           notify={notify}
-          currentUserId="emp-001"
+          onRefresh={loadData}
+          currentUserId={activeUserId}
         />
       )}
 

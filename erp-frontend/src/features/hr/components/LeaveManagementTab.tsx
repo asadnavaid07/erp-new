@@ -11,7 +11,8 @@ import {
   X,
   UserCheck
 } from 'lucide-react';
-import { LeaveRecord, hrService } from '../hrService';
+import { LeaveRecord } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   leaves: LeaveRecord[];
@@ -39,12 +40,13 @@ export const LeaveManagementTab: React.FC<Props> = ({
 
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
   const isApprover =
-    currentRole === 'DEPT_HEAD' ||
     currentRole === 'ADMIN' ||
     currentRole === 'HR_OFFICER' ||
     currentRole === 'SUPERADMIN' ||
     currentRole === 'HR_MANAGER' ||
-    currentRole === 'CEO';
+    currentRole === 'CEO' ||
+    currentRole === 'CFO' ||
+    currentRole === 'FINANCE';
 
   // Live balances for demo user Tariq Khan
   const balances = {
@@ -54,7 +56,7 @@ export const LeaveManagementTab: React.FC<Props> = ({
     compOff: { total: 3, used: 1, balance: 2 }
   };
 
-  const handleApply = (e: React.FormEvent) => {
+  const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reason.trim()) {
       notify('Please enter a reason for your leave application');
@@ -66,40 +68,54 @@ export const LeaveManagementTab: React.FC<Props> = ({
     const diffDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / (1000 * 3600 * 24)) + 1);
     const totalDays = isHalfDay ? 0.5 : diffDays;
 
-    hrService.applyLeave({
-      employeeId: currentUserId,
-      employeeName: 'Tariq Khan',
-      department: 'Manufacturing',
-      leaveType,
-      startDate,
-      endDate,
-      totalDays,
-      isHalfDay,
-      reason: reason.trim()
-    });
-
-    notify(`Leave application for ${totalDays} day(s) submitted successfully for Line Manager approval.`);
-    setShowApplyModal(false);
-    setReason('');
-    onRefresh();
+    try {
+      await api<LeaveRecord>('/api/hr/leave-requests', {
+        method: 'POST',
+        body: JSON.stringify({
+          leave_type: leaveType,
+          start_date: startDate,
+          end_date: endDate,
+          is_half_day: isHalfDay,
+          reason: reason.trim(),
+        }),
+      });
+      notify(`Leave application for ${totalDays} day(s) was sent directly to HR.`);
+      setShowApplyModal(false);
+      setReason('');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Leave request could not be submitted: ${error.message}` : 'Leave request could not be submitted');
+    }
   };
 
-  const handleApprove = (leaveId: string, empName: string) => {
-    hrService.updateLeaveStatus(leaveId, 'Approved', 'Muhammad Usman (HOD)');
-    notify(`Leave for ${empName} approved successfully.`);
-    onRefresh();
+  const handleApprove = async (leaveId: string, empName: string) => {
+    try {
+      await api<LeaveRecord>(`/api/hr/leave-requests/${encodeURIComponent(leaveId)}`, {
+        method: 'PATCH', body: JSON.stringify({ status: 'Approved' }),
+      });
+      notify(`Leave for ${empName} approved successfully.`);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Leave could not be approved: ${error.message}` : 'Leave could not be approved');
+    }
   };
 
-  const handleReject = () => {
+  const handleReject = async () => {
     if (!rejectId) return;
-    hrService.updateLeaveStatus(rejectId, 'Rejected', 'Muhammad Usman (HOD)', rejectReason || 'Workload constraints');
-    notify('Leave application rejected.');
-    setRejectId(null);
-    setRejectReason('');
-    onRefresh();
+    try {
+      await api<LeaveRecord>(`/api/hr/leave-requests/${encodeURIComponent(rejectId)}`, {
+        method: 'PATCH', body: JSON.stringify({ status: 'Rejected', reason: rejectReason.trim() || 'Not approved' }),
+      });
+      notify('Leave application rejected.');
+      setRejectId(null);
+      setRejectReason('');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Leave could not be rejected: ${error.message}` : 'Leave could not be rejected');
+    }
   };
 
-  // Pending leaves for managers to review
+  // Leave applications are routed directly to HR for review.
   const pendingApprovals = leaves.filter(l => l.status === 'Pending Approval');
   const myLeaves = leaves.filter(l => (isEmployeeOnly ? l.employeeId === currentUserId : true));
 
@@ -135,7 +151,7 @@ export const LeaveManagementTab: React.FC<Props> = ({
           <div>
             <h3 style={{ margin: 0, fontSize: '16px' }}>Leave & Absence Management</h3>
             <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#64748b' }}>
-              Standard corporate leave policy with automated accruals, holiday exclusions, and manager sign-off.
+              Submit leave requests directly to HR and follow their decision here.
             </p>
           </div>
           <button
@@ -149,15 +165,15 @@ export const LeaveManagementTab: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* PENDING APPROVAL INBOX FOR LINE MANAGERS & HR */}
+      {/* HR REVIEW INBOX */}
       {isApprover && pendingApprovals.length > 0 && (
         <div className="hrSectionCard" style={{ borderLeft: '4px solid #b45309' }}>
           <div className="hrSectionHead">
             <div>
               <h3 style={{ color: '#b45309', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={16} /> Pending Leave Applications Awaiting Your Approval ({pendingApprovals.length})
+                <Clock size={16} /> Leave Applications Awaiting HR Review ({pendingApprovals.length})
               </h3>
-              <p>Review demands from your reporting team members.</p>
+              <p>Employee requests arrive here directly for HR review.</p>
             </div>
           </div>
 

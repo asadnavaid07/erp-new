@@ -13,6 +13,7 @@ import {
   Filter
 } from 'lucide-react';
 import { CandidateApplicant, JobOpening, hrService } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   jobs: JobOpening[];
@@ -54,36 +55,57 @@ export const RecruitmentAtsTab: React.FC<Props> = ({
     'Hired'
   ];
 
-  const handleAdvance = (candId: string, currentStage: CandidateApplicant['stage']) => {
+  const handleAdvance = async (candId: string, currentStage: CandidateApplicant['stage']) => {
     const currentIdx = stages.indexOf(currentStage);
     if (currentIdx < stages.length - 1) {
       const nextStage = stages[currentIdx + 1];
-      hrService.advanceCandidateStage(candId, nextStage);
-      notify(`Candidate moved to ${nextStage}`);
-      onRefresh();
+      try {
+        const nextCandidates = hrService.advanceCandidateStage(candId, nextStage);
+        await api('/api/hr/portal-data/candidates', { method: 'PUT', body: JSON.stringify({ payload: nextCandidates }) });
+        notify(`Candidate moved to ${nextStage}.`);
+        await onRefresh();
+      } catch (error) {
+        notify(error instanceof Error ? `Candidate stage could not be saved: ${error.message}` : 'Candidate stage could not be saved');
+      }
     }
   };
 
-  const handleCreateJob = (e: React.FormEvent) => {
+  const handleCreateJob = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!jobTitle.trim()) {
       notify('Please enter job opening title');
       return;
     }
-    notify(`Job Opening "${jobTitle}" published to Careers Portal & LinkedIn.`);
-    setShowJobModal(false);
-    setJobTitle('');
-    setJobDesc('');
+    const job: JobOpening = {
+      id: `job-${Date.now()}`, title: jobTitle.trim(), department: jobDept, type: jobType,
+      experience: jobExp, location: 'Lahore HQ', status: 'Active', applicantsCount: 0,
+      description: jobDesc.trim(),
+    };
+    try {
+      await api('/api/hr/portal-data/jobs', { method: 'PUT', body: JSON.stringify({ payload: [job, ...jobs] }) });
+      notify(`Job opening "${job.title}" was published.`);
+      setShowJobModal(false);
+      setJobTitle('');
+      setJobDesc('');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Job opening could not be saved: ${error.message}` : 'Job opening could not be saved');
+    }
   };
 
-  const handleIssueOffer = (e: React.FormEvent) => {
+  const handleIssueOffer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCandidate) return;
-    hrService.advanceCandidateStage(selectedCandidate.id, 'Offer Issued');
-    notify(`Formal Job Offer Letter dispatched to ${selectedCandidate.name} (${selectedCandidate.email})!`);
-    setShowOfferModal(false);
-    setSelectedCandidate(null);
-    onRefresh();
+    try {
+      const nextCandidates = hrService.advanceCandidateStage(selectedCandidate.id, 'Offer Issued');
+      await api('/api/hr/portal-data/candidates', { method: 'PUT', body: JSON.stringify({ payload: nextCandidates }) });
+      notify(`Offer status saved for ${selectedCandidate.name}.`);
+      setShowOfferModal(false);
+      setSelectedCandidate(null);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Offer status could not be saved: ${error.message}` : 'Offer status could not be saved');
+    }
   };
 
   return (

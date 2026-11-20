@@ -196,6 +196,7 @@ export interface TaxDeclaration {
   proofDocument: string;
   status: 'Verified' | 'Pending' | 'Rejected';
   verifiedAmount: number;
+  verificationNote?: string;
 }
 
 export interface BenefitPolicy {

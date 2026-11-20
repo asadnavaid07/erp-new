@@ -18,6 +18,7 @@ import {
   FileText
 } from 'lucide-react';
 import { Employee, hrService } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   employees: Employee[];
@@ -52,8 +53,9 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
   const [newReportsTo, setNewReportsTo] = useState('Muhammad Usman');
   const [newBank, setNewBank] = useState('Meezan Bank Ltd');
   const [newIban, setNewIban] = useState('PK45MEZN000');
+  const [forwardingFnf, setForwardingFnf] = useState(false);
 
-  const isAdminOrHR = currentRole === 'SUPERADMIN' || currentRole === 'ADMIN' || currentRole === 'HR_MANAGER';
+  const isAdminOrHR = ['SUPERADMIN', 'ADMIN', 'HR_MANAGER', 'HR_OFFICER'].includes(currentRole);
 
   const departments = ['All', ...Array.from(new Set(employees.map(e => e.department)))];
 
@@ -66,7 +68,7 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
     return matchesSearch && matchesDept;
   });
 
-  const handleAddEmployee = (e: React.FormEvent) => {
+  const handleAddEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newDesignation.trim()) {
       notify('Please provide employee name and designation');
@@ -107,10 +109,39 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
       ]
     };
 
-    hrService.saveEmployee(created);
-    notify(`Employee ${created.name} (${created.code}) created successfully!`);
-    setShowAddModal(false);
-    onRefresh();
+    const nextEmployees = [...employees.filter(employee => employee.id !== created.id), created];
+    try {
+      await api('/api/hr/portal-data/employees', { method: 'PUT', body: JSON.stringify({ payload: nextEmployees }) });
+      hrService.saveEmployee(created);
+      notify(`Employee ${created.name} (${created.code}) created successfully.`);
+      setShowAddModal(false);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Employee could not be saved: ${error.message}` : 'Employee could not be saved');
+    }
+  };
+
+  const forwardFnfToFinance = async () => {
+    if (!selectedEmp) return;
+    setForwardingFnf(true);
+    try {
+      await api('/api/hr/helpdesk/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: 'Payroll & Tax',
+          subject: `Full and final settlement review: ${selectedEmp.name}`,
+          description: `Please review and process the full and final settlement for ${selectedEmp.name} (${selectedEmp.code}) in ${selectedEmp.department}. The settlement was forwarded from the HR staff directory.`,
+          priority: 'High',
+        }),
+      });
+      notify(`Full and final settlement for ${selectedEmp.name} was sent to HR and Finance.`);
+      setShowFnfModal(false);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Settlement could not be forwarded: ${error.message}` : 'Settlement could not be forwarded');
+    } finally {
+      setForwardingFnf(false);
+    }
   };
 
   return (
@@ -645,12 +676,10 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
               <button
                 type="button"
                 className="button primary"
-                onClick={() => {
-                  notify(`F&F settlement voucher for ${selectedEmp.name} approved and forwarded to Finance.`);
-                  setShowFnfModal(false);
-                }}
+                disabled={forwardingFnf}
+                onClick={() => void forwardFnfToFinance()}
               >
-                Approve & Forward to Finance
+                {forwardingFnf ? 'Forwarding…' : 'Send to HR & Finance'}
               </button>
             </div>
           </div>

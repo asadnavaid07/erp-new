@@ -13,7 +13,8 @@ import {
   X,
   Filter
 } from 'lucide-react';
-import { AttendanceRecord, AttendanceRegularization, hrService } from '../hrService';
+import { AttendanceRecord } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   records: AttendanceRecord[];
@@ -32,12 +33,12 @@ export const AttendanceRosterTab: React.FC<Props> = ({
 }) => {
   const [filterDept, setFilterDept] = useState('All');
   const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
-  const [isPunchedIn, setIsPunchedIn] = useState(true);
-  const [punchDuration, setPunchDuration] = useState('04h 12m');
   const [showRegModal, setShowRegModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState('2026-11-17');
   const [regType, setRegType] = useState<'Missed Punch' | 'Work From Home' | 'On Duty'>('Missed Punch');
   const [regReason, setRegReason] = useState('');
+  const [actualCheckIn, setActualCheckIn] = useState('09:00 AM');
+  const [actualCheckOut, setActualCheckOut] = useState('06:00 PM');
 
   // Clock ticker
   useEffect(() => {
@@ -48,7 +49,9 @@ export const AttendanceRosterTab: React.FC<Props> = ({
   }, []);
 
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
-  const isManagerOrAdmin = currentRole === 'DEPT_HEAD' || currentRole === 'ADMIN' || currentRole === 'SUPERADMIN' || currentRole === 'HR_MANAGER';
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+  const todayRecord = records.find(record => record.employeeId === currentUserId && record.date === today);
+  const isPunchedIn = Boolean(todayRecord && todayRecord.checkOut === '--:--');
 
   // If role is employee, filter to show only their own records
   const displayRecords = records.filter(r => {
@@ -61,28 +64,46 @@ export const AttendanceRosterTab: React.FC<Props> = ({
     return true;
   });
 
-  const handlePunchToggle = () => {
-    if (!isPunchedIn) {
-      hrService.punchIn(currentUserId, 'Lahore HQ Web Portal');
-      setIsPunchedIn(true);
-      notify('Punched in successfully at ' + new Date().toLocaleTimeString());
-    } else {
-      hrService.punchOut(currentUserId);
-      setIsPunchedIn(false);
-      notify('Punched out successfully! Work day recorded.');
+  const handlePunchToggle = async () => {
+    try {
+      if (!isPunchedIn) {
+        await api<AttendanceRecord>('/api/hr/attendance/check-in', {
+          method: 'POST', body: JSON.stringify({ location: 'Lahore HQ Web Portal' }),
+        });
+        notify('Checked in successfully.');
+      } else {
+        await api<AttendanceRecord>('/api/hr/attendance/check-out', { method: 'POST' });
+        notify('Checked out successfully.');
+      }
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Attendance could not be saved: ${error.message}` : 'Attendance could not be saved');
     }
-    onRefresh();
   };
 
-  const handleRegularizationSubmit = (e: React.FormEvent) => {
+  const handleRegularizationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!regReason.trim()) {
       notify('Please provide a reason for regularization');
       return;
     }
-    notify(`Regularization request for ${selectedDate} (${regType}) submitted to Line Manager for approval.`);
-    setShowRegModal(false);
-    setRegReason('');
+    try {
+      await api('/api/hr/helpdesk/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: 'Leaves & Attendance',
+          subject: `Attendance correction request for ${selectedDate}`,
+          description: `Request type: ${regType}\nDate: ${selectedDate}\nActual check-in: ${actualCheckIn}\nActual check-out: ${actualCheckOut}\nReason: ${regReason.trim()}`,
+          priority: 'Medium',
+        }),
+      });
+      notify('Attendance correction request sent to HR.');
+      setShowRegModal(false);
+      setRegReason('');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Request could not be sent: ${error.message}` : 'Request could not be sent');
+    }
   };
 
   return (
@@ -101,9 +122,9 @@ export const AttendanceRosterTab: React.FC<Props> = ({
             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Clock size={14} /> Shift: 09:00 AM – 06:00 PM
             </span>
-            {isPunchedIn && (
+            {isPunchedIn && todayRecord && (
               <span style={{ background: 'rgba(255,255,255,0.2)', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
-                Logged in today: {punchDuration}
+                Checked in at {todayRecord.checkIn}
               </span>
             )}
           </div>
@@ -315,11 +336,11 @@ export const AttendanceRosterTab: React.FC<Props> = ({
                 <div className="hrFormRow">
                   <div className="hrFormGroup">
                     <label>Actual In Time</label>
-                    <input type="text" defaultValue="09:00 AM" />
+                    <input type="text" value={actualCheckIn} onChange={e => setActualCheckIn(e.target.value)} />
                   </div>
                   <div className="hrFormGroup">
                     <label>Actual Out Time</label>
-                    <input type="text" defaultValue="06:00 PM" />
+                    <input type="text" value={actualCheckOut} onChange={e => setActualCheckOut(e.target.value)} />
                   </div>
                 </div>
 

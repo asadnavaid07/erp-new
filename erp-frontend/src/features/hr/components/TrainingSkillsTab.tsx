@@ -11,11 +11,13 @@ import {
   Upload
 } from 'lucide-react';
 import { SKILL_MATRIX_DATA, TrainingProgram } from '../hrService';
+import { api } from '../../../services/api';
 
 interface Props {
   trainings: TrainingProgram[];
   currentRole: string;
   notify: (msg: string) => void;
+  onRefresh: () => void;
   currentUserId?: string;
 }
 
@@ -23,11 +25,13 @@ export const TrainingSkillsTab: React.FC<Props> = ({
   trainings,
   currentRole,
   notify,
+  onRefresh,
   currentUserId = 'emp-001'
 }) => {
   const [trainingList, setTrainingList] = useState<TrainingProgram[]>(trainings);
   const [showEnrollModal, setShowEnrollModal] = useState(false);
   const [selectedTraining, setSelectedTraining] = useState<TrainingProgram | null>(null);
+  const [certificateRequesting, setCertificateRequesting] = useState(false);
 
   const [certificates, setCertificates] = useState([
     {
@@ -48,11 +52,46 @@ export const TrainingSkillsTab: React.FC<Props> = ({
     }
   ]);
 
-  const handleEnroll = () => {
+  const handleEnroll = async () => {
     if (!selectedTraining) return;
-    notify(`You have successfully enrolled in "${selectedTraining.title}". Calendar invite dispatched to your email.`);
-    setShowEnrollModal(false);
-    setSelectedTraining(null);
+    try {
+      await api('/api/hr/helpdesk/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: 'General Query',
+          subject: `Training enrollment request: ${selectedTraining.title}`,
+          description: `Employee ${currentUserId} requests enrollment in "${selectedTraining.title}". Please review availability and confirm the enrollment.`,
+          priority: 'Low',
+        }),
+      });
+      notify(`Your request to join "${selectedTraining.title}" was sent directly to HR.`);
+      setShowEnrollModal(false);
+      setSelectedTraining(null);
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Training request could not be submitted: ${error.message}` : 'Training request could not be submitted');
+    }
+  };
+
+  const requestCertificateReview = async () => {
+    setCertificateRequesting(true);
+    try {
+      await api('/api/hr/helpdesk/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: 'Benefits & Insurance',
+          subject: 'Professional certificate verification request',
+          description: `Employee ${currentUserId} requests HR instructions to submit a professional certificate for verification.`,
+          priority: 'Low',
+        }),
+      });
+      notify('Certificate verification request was sent directly to HR.');
+      await onRefresh();
+    } catch (error) {
+      notify(error instanceof Error ? `Certificate request could not be submitted: ${error.message}` : 'Certificate request could not be submitted');
+    } finally {
+      setCertificateRequesting(false);
+    }
   };
 
   return (
@@ -185,9 +224,10 @@ export const TrainingSkillsTab: React.FC<Props> = ({
             type="button"
             className="button secondary"
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-            onClick={() => notify('Certificate upload dialog: Select PDF copy of your credential.')}
+            disabled={certificateRequesting}
+            onClick={() => void requestCertificateReview()}
           >
-            <Upload size={15} /> Upload Certificate
+            <Upload size={15} /> {certificateRequesting ? 'Sending…' : 'Request Certificate Verification'}
           </button>
         </div>
 
