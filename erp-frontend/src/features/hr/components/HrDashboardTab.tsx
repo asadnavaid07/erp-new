@@ -8,6 +8,8 @@ import {
   FileText,
   MessageSquareText,
   Users,
+  Download,
+  Printer,
 } from 'lucide-react';
 import {
   AttendanceRecord,
@@ -18,6 +20,7 @@ import {
   LeaveRecord,
   SalarySlip,
 } from '../hrService';
+import { exportToExcel, openPrintPdfWindow } from '../exportUtils';
 
 interface Props {
   currentRole: string;
@@ -172,7 +175,57 @@ export const HrDashboardTab: React.FC<Props> = ({
         </div>
       ) : (
         <section className="hrDashboardPanel">
-          <div className="hrDashboardPanelHead"><div><h4>Employee activity</h4><p>Open requests and today’s attendance by employee.</p></div><Users size={18} /></div>
+          <div className="hrDashboardPanelHead">
+            <div>
+              <h4>Employee activity</h4>
+              <p>Open requests and today’s attendance by employee.</p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  const rows = staffRows.map(p => ({
+                    'Employee': p.name,
+                    'Department': p.department || '—',
+                    'Attendance Today': p.attendance,
+                    'Pending Leaves': p.leaveCount,
+                    'Open HR Requests': p.queryCount,
+                    'Expense Claims': p.expenseCount,
+                  }));
+                  exportToExcel(rows, 'employee_activity_sheet.xlsx', 'Employee_Activity');
+                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', fontSize: '11px' }}
+                title="Download Activity Sheet as Excel (.xlsx)"
+              >
+                <Download size={13} /> Excel
+              </button>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  openPrintPdfWindow({
+                    title: 'Workforce Activity & Open Requests Overview',
+                    subtitle: `Daily staff punch attendance status and pending HR requests`,
+                    columns: [
+                      { header: 'Employee', key: 'name' },
+                      { header: 'Department', key: 'department' },
+                      { header: 'Attendance Today', key: 'attendance' },
+                      { header: 'Pending Leaves', key: 'leaveCount', align: 'center' },
+                      { header: 'Open HR Requests', key: 'queryCount', align: 'center' },
+                      { header: 'Expense Claims', key: 'expenseCount', align: 'center' },
+                    ],
+                    rows: staffRows,
+                  });
+                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', fontSize: '11px' }}
+                title="Download / Print Activity Sheet as PDF"
+              >
+                <Printer size={13} /> PDF
+              </button>
+              <Users size={18} />
+            </div>
+          </div>
           <div className="hrDashboardTableWrap">
             <table className="hrTable hrDashboardTable">
               <thead><tr><th>Employee</th><th>Department</th><th>Attendance today</th><th>Leave requests</th><th>Open HR requests</th><th>Expense claims</th></tr></thead>

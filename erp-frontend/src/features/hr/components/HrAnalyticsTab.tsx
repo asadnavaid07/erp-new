@@ -8,9 +8,12 @@ import {
   ShieldCheck,
   UserCheck,
   DollarSign,
-  AlertTriangle
+  AlertTriangle,
+  Download,
+  Printer
 } from 'lucide-react';
 import { Employee, SalarySlip } from '../hrService';
+import { exportToExcel, openPrintPdfWindow } from '../exportUtils';
 
 interface Props {
   employees: Employee[];
@@ -41,8 +44,57 @@ export const HrAnalyticsTab: React.FC<Props> = ({ employees, slips, notify }) =>
     { date: '12 Nov 2026 02:45 PM', user: 'Amina Sheikh', action: 'New Job Vacancy Posted', target: 'Chemical Processing Engineer', location: 'HR Operations' }
   ];
 
+  const exportAnalyticsExcel = () => {
+    const data = deptDistribution.map(d => ({
+      'Department Name': d.name,
+      'Allocated Headcount': d.count,
+      'Staff Percentage (%)': d.percent,
+    }));
+    exportToExcel(data, 'hr_analytics_headcount.xlsx', 'Headcount_Analytics');
+    notify('HR analytics data downloaded as Excel (.xlsx)');
+  };
+
+  const exportAnalyticsPdf = () => {
+    openPrintPdfWindow({
+      title: 'HR Operations & Departmental Analytics Report',
+      subtitle: 'Workforce distribution, retention metrics, and organizational headcount allocation',
+      columns: [
+        { header: 'Department Name', key: 'name' },
+        { header: 'Allocated Headcount', key: 'count', align: 'right' },
+        { header: 'Staff Share (%)', key: 'percentFormatted', align: 'right' },
+      ],
+      rows: deptDistribution.map(d => ({
+        ...d,
+        percentFormatted: `${d.percent}%`,
+      })),
+      summaryNotes: [
+        `Total Company Headcount: ${totalHeadcount} Staff Members`,
+        `Staff Retention Rate: 97.9% | Average Tenure: ${avgTenureYears} Years`,
+        `Gender Diversity: ${maleRatio}% Men | ${femaleRatio}% Women`,
+      ],
+    });
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={exportAnalyticsExcel}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '12px' }}
+        >
+          <Download size={13} /> Download Excel
+        </button>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={exportAnalyticsPdf}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '12px' }}
+        >
+          <Printer size={13} /> Download PDF
+        </button>
+      </div>
       {/* EXECUTIVE KPI CARDS */}
       <div className="hrKpiGrid">
         <div className="hrKpiCard kpiBlue">

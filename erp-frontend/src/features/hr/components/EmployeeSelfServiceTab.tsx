@@ -566,7 +566,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                   Cancel
                 </button>
                 <button type="submit" className="button primary" disabled={submittingTicket}>
-                  {submittingTicket ? 'Submitting…' : 'Submit Ticket'}
+                  {submittingTicket ? 'Submitting…' : 'Submit Ticket to HR'}
                 </button>
               </div>
             </form>

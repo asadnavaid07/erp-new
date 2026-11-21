@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { SalarySlip, hrService } from '../hrService';
 import { api } from '../../../services/api';
+import { exportPayrollToExcel, exportPayrollToPdf, exportIndividualPayslipPdf } from '../exportUtils';
 
 interface Props {
   slips: SalarySlip[];
@@ -164,10 +165,33 @@ export const PayrollCompensationTab: React.FC<Props> = ({
 
       {/* SALARY SLIPS REGISTER */}
       <div className="hrSectionCard">
-        <div className="hrSectionHead">
+        <div className="hrSectionHead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <h3>{isEmployeeOnly ? 'My Official Monthly Salary Slips' : 'Company Monthly Salary Slips Register'}</h3>
             <p>Click on any slip to view, print, or download the formal salary document.</p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => {
+                exportPayrollToExcel(displaySlips);
+                notify('Salary sheet downloaded as Excel (.xlsx)');
+              }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
+              title="Download Salary Sheet as Excel (.xlsx)"
+            >
+              <Download size={13} /> Download Excel
+            </button>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => exportPayrollToPdf(displaySlips)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
+              title="Download / Print Salary Register (PDF)"
+            >
+              <Printer size={13} /> Download PDF
+            </button>
           </div>
         </div>
 
@@ -354,8 +378,8 @@ export const PayrollCompensationTab: React.FC<Props> = ({
                 type="button"
                 className="button secondary"
                 onClick={() => {
-                  window.print();
-                  notify('Payslip print dialog launched.');
+                  exportIndividualPayslipPdf(selectedSlip);
+                  notify('Payslip print / PDF dialog launched.');
                 }}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
@@ -365,6 +389,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
                 type="button"
                 className="button primary"
                 onClick={() => {
+                  exportIndividualPayslipPdf(selectedSlip);
                   notify(`Payslip for ${selectedSlip.employeeName} downloaded as PDF.`);
                   setSelectedSlip(null);
                 }}

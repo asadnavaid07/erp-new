@@ -9,10 +9,13 @@ import {
   DollarSign,
   AlertTriangle,
   X,
-  UserCheck
+  UserCheck,
+  Download,
+  Printer
 } from 'lucide-react';
 import { LeaveRecord } from '../hrService';
 import { api } from '../../../services/api';
+import { exportLeavesToExcel, exportLeavesToPdf } from '../exportUtils';
 
 interface Props {
   leaves: LeaveRecord[];
@@ -239,10 +242,33 @@ export const LeaveManagementTab: React.FC<Props> = ({
 
       {/* LEAVE HISTORY / LEDGER TABLE */}
       <div className="hrSectionCard">
-        <div className="hrSectionHead">
+        <div className="hrSectionHead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <h3>{isEmployeeOnly ? 'My Leave Application History' : 'All Leave Applications & Requests'}</h3>
             <p>Official ledger of leave applications, approved dates, and approver audit notes.</p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => {
+                exportLeavesToExcel(myLeaves);
+                notify('Leave records downloaded as Excel (.xlsx)');
+              }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
+              title="Download Leave Records as Excel (.xlsx)"
+            >
+              <Download size={13} /> Download Excel
+            </button>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => exportLeavesToPdf(myLeaves)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
+              title="Download / Print Leave Records as PDF"
+            >
+              <Printer size={13} /> Download PDF
+            </button>
           </div>
         </div>
 
@@ -287,7 +313,7 @@ export const LeaveManagementTab: React.FC<Props> = ({
                     {rec.approvedBy ? (
                       <span style={{ fontSize: '12px', color: '#059669', fontWeight: 600 }}>{rec.approvedBy}</span>
                     ) : (
-                      <span style={{ fontSize: '12px', color: '#d97706' }}>Pending Line Manager</span>
+                      <span style={{ fontSize: '12px', color: '#d97706' }}>Pending HR</span>
                     )}
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
@@ -365,7 +391,7 @@ export const LeaveManagementTab: React.FC<Props> = ({
                   Cancel
                 </button>
                 <button type="submit" className="button primary">
-                  Submit to Manager
+                  Submit to HR
                 </button>
               </div>
             </form>

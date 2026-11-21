@@ -15,10 +15,13 @@ import {
   X,
   UserPlus,
   GitBranch,
-  FileText
+  FileText,
+  Download,
+  Printer
 } from 'lucide-react';
 import { Employee, hrService } from '../hrService';
 import { api } from '../../../services/api';
+import { exportEmployeesToExcel, exportEmployeesToPdf } from '../exportUtils';
 
 interface Props {
   employees: Employee[];
@@ -214,14 +217,37 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
             </div>
 
             {isAdminOrHR && (
-              <button
-                type="button"
-                className="button primary"
-                onClick={() => setShowAddModal(true)}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px' }}
-              >
-                <UserPlus size={15} /> Add Staff Member
-              </button>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => {
+                    exportEmployeesToExcel(filteredEmployees);
+                    notify('Staff directory downloaded as Excel (.xlsx)');
+                  }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 11px', fontSize: '12px' }}
+                  title="Download Employee List as Excel (.xlsx)"
+                >
+                  <Download size={13} /> Download Excel
+                </button>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => exportEmployeesToPdf(filteredEmployees)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 11px', fontSize: '12px' }}
+                  title="Download / Print Employee List (PDF)"
+                >
+                  <Printer size={13} /> Download PDF
+                </button>
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={() => setShowAddModal(true)}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px' }}
+                >
+                  <UserPlus size={15} /> Add Staff Member
+                </button>
+              </div>
             )}
           </div>
         </div>

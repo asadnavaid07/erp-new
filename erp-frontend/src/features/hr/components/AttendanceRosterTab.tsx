@@ -11,10 +11,13 @@ import {
   FileCheck,
   Send,
   X,
-  Filter
+  Filter,
+  Download,
+  Printer
 } from 'lucide-react';
 import { AttendanceRecord } from '../hrService';
 import { api } from '../../../services/api';
+import { exportAttendanceToExcel, exportAttendanceToPdf } from '../exportUtils';
 
 interface Props {
   records: AttendanceRecord[];
@@ -192,24 +195,47 @@ export const AttendanceRosterTab: React.FC<Props> = ({
             <p>Daily in/out records, working hours, and shift status.</p>
           </div>
 
-          {!isEmployeeOnly && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', color: '#64748b' }}>Filter by Department:</span>
-              <select
-                value={filterDept}
-                onChange={e => setFilterDept(e.target.value)}
-                style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
-              >
-                <option value="All">All Departments</option>
-                <option value="Manufacturing">Manufacturing</option>
-                <option value="Admin">Admin</option>
-                <option value="Buying">Buying</option>
-                <option value="Finance">Finance</option>
-                <option value="HR">HR</option>
-                <option value="Stock">Stock</option>
-              </select>
-            </div>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {!isEmployeeOnly && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '12px', color: '#64748b' }}>Filter:</span>
+                <select
+                  value={filterDept}
+                  onChange={e => setFilterDept(e.target.value)}
+                  style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                >
+                  <option value="All">All Departments</option>
+                  <option value="Manufacturing">Manufacturing</option>
+                  <option value="Admin">Admin</option>
+                  <option value="Buying">Buying</option>
+                  <option value="Finance">Finance</option>
+                  <option value="HR">HR</option>
+                  <option value="Stock">Stock</option>
+                </select>
+              </div>
+            )}
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => {
+                exportAttendanceToExcel(displayRecords);
+                notify('Attendance sheet downloaded as Excel (.xlsx)');
+              }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
+              title="Download Attendance Sheet as Excel (.xlsx)"
+            >
+              <Download size={13} /> Download Excel
+            </button>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => exportAttendanceToPdf(displayRecords)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
+              title="Download / Print Attendance Sheet (PDF)"
+            >
+              <Printer size={13} /> Download PDF
+            </button>
+          </div>
         </div>
 
         <div className="hrTableContainer">
@@ -361,7 +387,7 @@ export const AttendanceRosterTab: React.FC<Props> = ({
                   Cancel
                 </button>
                 <button type="submit" className="button primary">
-                  Submit to Line Manager
+                  Submit to HR
                 </button>
               </div>
             </form>

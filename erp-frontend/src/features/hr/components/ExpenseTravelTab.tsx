@@ -139,9 +139,9 @@ export const ExpenseTravelTab: React.FC<Props> = ({
           <span className="hrKpiSub">Settled via Direct Bank Deposit</span>
         </div>
         <div className="hrKpiCard kpiAmber">
-          <span className="hrKpiLabel">Pending Manager Review</span>
+          <span className="hrKpiLabel">Pending HR Review</span>
           <span className="hrKpiValue">PKR 6,800</span>
-          <span className="hrKpiSub">Awaiting Line Manager sign-off</span>
+          <span className="hrKpiSub">Awaiting HR sign-off</span>
         </div>
         <div className="hrKpiCard kpiPurple">
           <span className="hrKpiLabel">Business Travel Desk</span>
@@ -384,7 +384,7 @@ export const ExpenseTravelTab: React.FC<Props> = ({
                   Cancel
                 </button>
                 <button type="submit" className="button primary">
-                  Submit Claim
+                  Submit Claim to HR
                 </button>
               </div>
             </form>
@@ -471,7 +471,7 @@ export const ExpenseTravelTab: React.FC<Props> = ({
                   Cancel
                 </button>
                 <button type="submit" className="button primary">
-                  Submit Travel Authorization
+                  Submit Travel Request to HR
                 </button>
               </div>
             </form>
