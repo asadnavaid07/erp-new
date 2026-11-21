@@ -50,7 +50,20 @@ export const HrDashboardTab: React.FC<Props> = ({
 }) => {
   const isEmployee = currentRole === 'EMPLOYEE';
   const today = karachiToday();
-  const todayAttendance = attendance.find(row => row.date === today);
+
+  const employeeAttendance = attendance.filter(row => row.employeeId === currentUserId);
+  const employeeLeaves = leaves.filter(row => row.employeeId === currentUserId);
+  const employeeTickets = tickets.filter(row => row.employeeId === currentUserId);
+  const employeeExpenses = expenses.filter(row => row.employeeId === currentUserId);
+
+  const todayAttendance = isEmployee
+    ? employeeAttendance.find(row => row.date === today)
+    : attendance.find(row => row.date === today);
+
+  const myOpenTickets = employeeTickets.filter(ticket => ticket.status !== 'Resolved' && ticket.status !== 'Closed');
+  const myPendingLeaves = employeeLeaves.filter(leave => leave.status === 'Pending Approval');
+  const myPendingExpenses = employeeExpenses.filter(expense => expense.status === 'Submitted');
+
   const openTickets = tickets.filter(ticket => ticket.status !== 'Resolved' && ticket.status !== 'Closed');
   const pendingLeaves = leaves.filter(leave => leave.status === 'Pending Approval');
   const pendingExpenses = expenses.filter(expense => expense.status === 'Submitted');
@@ -90,9 +103,9 @@ export const HrDashboardTab: React.FC<Props> = ({
   const metrics = isEmployee
     ? [
         { label: 'Attendance today', value: todayAttendance ? todayAttendance.checkOut === '--:--' ? 'Checked in' : 'Complete' : 'Not checked in', detail: todayAttendance ? `${todayAttendance.checkIn}${todayAttendance.checkOut === '--:--' ? '' : ` – ${todayAttendance.checkOut}`}` : 'Use the attendance page to check in', icon: Clock3, tone: 'blue' },
-        { label: 'Leave requests', value: String(pendingLeaves.length), detail: pendingLeaves.length ? 'Waiting for HR review' : 'No requests waiting', icon: CalendarDays, tone: 'amber' },
-        { label: 'Open HR requests', value: String(openTickets.length), detail: tickets[0]?.subject || 'Your HR requests will appear here', icon: MessageSquareText, tone: 'violet' },
-        { label: 'Expenses in review', value: String(pendingExpenses.length), detail: 'Submitted expense claims', icon: CircleDollarSign, tone: 'green' },
+        { label: 'Leave requests', value: String(myPendingLeaves.length), detail: myPendingLeaves.length ? 'Waiting for HR review' : 'No requests waiting', icon: CalendarDays, tone: 'amber' },
+        { label: 'Open HR requests', value: String(myOpenTickets.length), detail: myOpenTickets[0]?.subject || 'Your HR requests will appear here', icon: MessageSquareText, tone: 'violet' },
+        { label: 'Expenses in review', value: String(myPendingExpenses.length), detail: 'Submitted expense claims', icon: CircleDollarSign, tone: 'green' },
       ]
     : [
         { label: 'Staff members', value: String(staffRows.length), detail: 'Profiles and employees with activity', icon: Users, tone: 'blue' },
@@ -101,11 +114,6 @@ export const HrDashboardTab: React.FC<Props> = ({
         { label: 'Open HR requests', value: String(openTickets.length), detail: 'Employee queries awaiting action', icon: MessageSquareText, tone: 'violet' },
         { label: 'Expense claims', value: String(pendingExpenses.length), detail: `${pendingTravel.length} travel requests awaiting review`, icon: CircleDollarSign, tone: 'rose' },
       ];
-
-  const employeeAttendance = attendance.filter(row => row.employeeId === currentUserId);
-  const employeeLeaves = leaves.filter(row => row.employeeId === currentUserId);
-  const employeeTickets = tickets.filter(row => row.employeeId === currentUserId);
-  const employeeExpenses = expenses.filter(row => row.employeeId === currentUserId);
 
   return (
     <div className="hrUnifiedDashboard">

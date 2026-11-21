@@ -132,6 +132,11 @@
     "title": "HR & Staff Portal",
     "items": [
       {
+        "label": "Dashboard",
+        "target": "Dashboard",
+        "kind": "Workspace"
+      },
+      {
         "label": "My Staff Portal",
         "target": "Self-Service",
         "kind": "Workspace"
@@ -167,18 +172,8 @@
         "kind": "DocType"
       },
       {
-        "label": "Performance Reviews & Goals",
-        "target": "Appraisals",
-        "kind": "DocType"
-      },
-      {
         "label": "Job Openings & Hiring",
         "target": "Recruitment",
-        "kind": "DocType"
-      },
-      {
-        "label": "Trainings & Courses",
-        "target": "Training",
         "kind": "DocType"
       },
       {

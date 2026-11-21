@@ -117,29 +117,28 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
   let allowedLabels: string[] = [];
   if (username === 'employee') {
     allowedLabels = [
+      'Dashboard',
       'My Staff Portal', 'Employee Self-Service',
       'Staff Directory & Team', 'Employee Directory',
       'Daily Attendance & Shifts', 'Attendance & Rostering',
       'Leave Requests & Balances', 'Leave Management',
       'Salary & Monthly Payslips', 'Payroll & Compensation',
       'Taxes & Medical Benefits', 'Taxation & Benefits',
-      'Expense Claims & Travel', 'Expense & Travel',
-      'Performance Reviews & Goals', 'Performance & OKRs',
-      'Trainings & Courses', 'Training & Skills'
+      'Expense Claims & Travel', 'Expense & Travel'
     ];
   } else if (username === 'dept_head' || roles.some((r: string) => r.endsWith('_HEAD'))) {
     allowedLabels = [
+      'Dashboard',
       'My Staff Portal', 'Employee Self-Service',
       'Staff Directory & Team', 'Employee Directory',
       'Daily Attendance & Shifts', 'Attendance & Rostering',
       'Leave Requests & Balances', 'Leave Management',
       'Expense Claims & Travel', 'Expense & Travel',
-      'Performance Reviews & Goals', 'Performance & OKRs',
-      'Job Openings & Hiring', 'Recruitment & ATS',
-      'Trainings & Courses', 'Training & Skills'
+      'Job Openings & Hiring', 'Recruitment & ATS'
     ];
   } else {
     allowedLabels = [
+      'Dashboard',
       'My Staff Portal', 'Employee Self-Service',
       'Daily Attendance & Shifts', 'Attendance & Rostering',
       'Leave Requests & Balances', 'Leave Management',
@@ -271,7 +270,7 @@ function App(){
       go('/procurement/' + defaultSlug);
     } else if(m.key==='hr'){
       const hrItems = getHrItemsForUser(user, m.items);
-      const defaultSlug = hrItems[0]?slug(hrItems[0].label):'employee-self-service';
+      const defaultSlug = hrItems[0]?slug(hrItems[0].label):'dashboard';
       go('/hr/' + defaultSlug);
     } else {
       go('/'+routeKey(m)+'/dashboard');
@@ -291,7 +290,7 @@ function App(){
   <>
     {getHrItemsForUser(user, m.items).map(item=>{
       const itemSlug = slug(item.label);
-      const isActive = current === item.label || routeSegment === itemSlug || (itemSlug === 'employee-self-service' && (routeSegment === 'overview' || routeSegment === 'dashboard'));
+      const isActive = current === item.label || routeSegment === itemSlug || (itemSlug === 'dashboard' && (routeSegment === 'overview' || routeSegment === 'dashboard' || !routeSegment));
       return (
         <button key={item.label} className={'navLink '+(isActive?'active':'')} onClick={()=>go('/hr/'+itemSlug)} title={item.kind}>{item.label}</button>
       );
