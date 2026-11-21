@@ -576,6 +576,211 @@
   border-radius: 0 0 12px 12px;
 }
 
+/* Keep performance indicators in one consistent portal dashboard. */
+.hrWorkspace .hrKpiGrid {
+  display: none;
+}
+
+.hrUnifiedDashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.hrDashboardHero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 24px 26px;
+  border: 1px solid #dbe5f0;
+  border-radius: 14px;
+  background: linear-gradient(118deg, #ffffff 0%, #f5f8fd 72%, #eef4fb 100%);
+}
+.hrDashboardEyebrow {
+  display: block;
+  color: #547096;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.1px;
+}
+.hrDashboardHero h3 {
+  margin: 7px 0 4px;
+  color: #142b47;
+  font-size: 23px;
+  font-weight: 700;
+}
+.hrDashboardHero p {
+  margin: 0;
+  color: #64778d;
+  font-size: 13px;
+}
+.hrDashboardHeroActions,
+.hrDashboardQuickLinks {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hrDashboardHeroActions button,
+.hrDashboardQuickLinks button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  color: #23466f;
+  background: #ffffff;
+  border: 1px solid #d5e0ec;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.hrDashboardHeroActions button:hover,
+.hrDashboardQuickLinks button:hover {
+  border-color: #8aa6c9;
+  background: #f8fbff;
+}
+.hrDashboardMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 13px;
+}
+.hrDashboardMetric {
+  min-width: 0;
+  padding: 16px 17px 15px;
+  background: #ffffff;
+  border: 1px solid #dfe7f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 7px rgba(23, 45, 72, 0.035);
+}
+.hrDashboardMetricTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #64778d;
+  font-size: 11px;
+  font-weight: 650;
+}
+.hrDashboardMetricIcon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+  color: var(--metric-color, #123f91);
+  background: var(--metric-bg, #edf3fc);
+}
+.hrDashboardMetric strong {
+  display: block;
+  margin-top: 10px;
+  color: #152b43;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 720;
+}
+.hrDashboardMetric small {
+  display: block;
+  min-height: 16px;
+  margin-top: 5px;
+  color: #8290a2;
+  font-size: 11px;
+}
+.hrDashboardMetric.blue { --metric-color: #2455a0; --metric-bg: #edf3fc; }
+.hrDashboardMetric.green { --metric-color: #168462; --metric-bg: #eaf7f1; }
+.hrDashboardMetric.amber { --metric-color: #bd7813; --metric-bg: #fff5e4; }
+.hrDashboardMetric.violet { --metric-color: #7750ac; --metric-bg: #f3effa; }
+.hrDashboardMetric.rose { --metric-color: #b44c63; --metric-bg: #fff0f2; }
+.hrDashboardLowerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);
+  gap: 16px;
+}
+.hrDashboardPanel {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dfe7f0;
+  border-radius: 12px;
+}
+.hrDashboardPanelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 19px;
+  color: #547096;
+  border-bottom: 1px solid #edf1f6;
+}
+.hrDashboardPanelHead h4 {
+  margin: 0;
+  color: #1b3048;
+  font-size: 14px;
+}
+.hrDashboardPanelHead p {
+  margin: 4px 0 0;
+  color: #8290a2;
+  font-size: 11px;
+}
+.hrDashboardActivityList {
+  padding: 4px 18px;
+}
+.hrDashboardActivity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 58px;
+  border-bottom: 1px solid #f0f3f7;
+  color: #71839a;
+}
+.hrDashboardActivity:last-child { border-bottom: 0; }
+.hrDashboardActivity > div { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.hrDashboardActivity strong { overflow: hidden; color: #293f59; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.hrDashboardActivity span { color: #8492a3; font-size: 11px; }
+.hrDashboardActivity button,
+.hrDashboardTextLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 2px;
+  color: #2455a0;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.hrDashboardEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 92px;
+  padding: 18px;
+  color: #8492a3;
+  font-size: 12px;
+  text-align: center;
+}
+.hrDashboardPayPanel { display: flex; flex-direction: column; }
+.hrDashboardPayAmount { padding: 21px 19px 2px; color: #1b3048; font-size: 25px; }
+.hrDashboardPayPanel > span { padding: 0 19px; color: #8492a3; font-size: 11px; }
+.hrDashboardPayPanel .hrDashboardTextLink { align-self: flex-start; margin: 10px 17px 4px; }
+.hrDashboardPayFoot { display: grid; gap: 7px; margin: auto 17px 17px; padding: 12px; color: #667b93; background: #f7f9fc; border-radius: 8px; font-size: 11px; }
+.hrDashboardTableWrap { overflow-x: auto; }
+.hrDashboardTable { min-width: 730px; }
+.hrDashboardCount { display: inline-grid; place-items: center; min-width: 23px; height: 23px; padding: 0 6px; color: #355678; background: #f0f4f8; border-radius: 7px; font-size: 11px; font-weight: 650; }
+.hrDashboardNoRows { padding: 25px !important; color: #8290a2 !important; text-align: center; }
+.hrDashboardQuickLinks { padding: 13px 17px; border-top: 1px solid #edf1f6; }
+
+@media (max-width: 760px) {
+  .hrDashboardLowerGrid { grid-template-columns: 1fr; }
+  .hrDashboardHero { align-items: flex-start; padding: 20px; }
+  .hrDashboardHero h3 { font-size: 20px; }
+  .hrDashboardMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hrDashboardMetric { padding: 13px; }
+  .hrDashboardMetric strong { font-size: 20px; }
+}
+
 /* Form inputs inside HR */
 .hrFormGroup {
   display: flex;

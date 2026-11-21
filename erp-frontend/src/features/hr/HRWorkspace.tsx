@@ -6,14 +6,10 @@ import {
   DollarSign,
   ShieldCheck,
   CreditCard,
-  Target,
   Briefcase,
-  GraduationCap,
   FileText,
   BarChart3,
   RefreshCw,
-  Sparkles,
-  ChevronRight,
   UserCheck
 } from 'lucide-react';
 import {
@@ -24,10 +20,8 @@ import {
   SalarySlip,
   ExpenseClaim,
   BusinessTravel,
-  EmployeeAppraisal,
   JobOpening,
   CandidateApplicant,
-  TrainingProgram,
   HrHelpdeskTicket
 } from './hrService';
 
@@ -37,11 +31,10 @@ import { LeaveManagementTab } from './components/LeaveManagementTab';
 import { PayrollCompensationTab } from './components/PayrollCompensationTab';
 import { TaxationBenefitsTab } from './components/TaxationBenefitsTab';
 import { ExpenseTravelTab } from './components/ExpenseTravelTab';
-import { PerformanceManagementTab } from './components/PerformanceManagementTab';
 import { RecruitmentAtsTab } from './components/RecruitmentAtsTab';
-import { TrainingSkillsTab } from './components/TrainingSkillsTab';
 import { EmployeeSelfServiceTab } from './components/EmployeeSelfServiceTab';
 import { HrAnalyticsTab } from './components/HrAnalyticsTab';
+import { HrDashboardTab } from './components/HrDashboardTab';
 
 import type { AuthUser } from '../../services/AuthContext';
 import { api } from '../../services/api';
@@ -69,7 +62,8 @@ interface Props {
 
 export const pathToHrTab = (pathname: string): string => {
   const seg = (pathname || '').split('/')[2]?.toLowerCase() || '';
-  if (!seg || seg === 'overview' || seg === 'dashboard' || seg === 'ess' || seg === 'ess-dashboard' || seg === 'employee-self-service' || seg === 'my-staff-portal' || seg === 'self-service') {
+  if (!seg || seg === 'overview' || seg === 'dashboard') return 'dashboard';
+  if (seg === 'ess' || seg === 'ess-dashboard' || seg === 'employee-self-service' || seg === 'my-staff-portal' || seg === 'self-service') {
     return 'ess';
   }
   if (seg.includes('directory') || seg.includes('staff') || seg.includes('team') || seg.includes('employee')) {
@@ -81,14 +75,13 @@ export const pathToHrTab = (pathname: string): string => {
   if (seg.includes('salary') || seg.includes('payslip') || seg.includes('payroll')) return 'payroll';
   if (seg.includes('tax') || seg.includes('benefit') || seg.includes('medical')) return 'taxation';
   if (seg.includes('expense') || seg.includes('travel') || seg.includes('claim')) return 'expenses';
-  if (seg.includes('performance') || seg.includes('review') || seg.includes('goal') || seg.includes('okr') || seg.includes('appraisal')) return 'performance';
   if (seg.includes('job') || seg.includes('hiring') || seg.includes('recruitment') || seg.includes('ats')) return 'recruitment';
-  if (seg.includes('training') || seg.includes('course') || seg.includes('skill')) return 'training';
   if (seg.includes('report') || seg.includes('summary') || seg.includes('analytic') || seg.includes('governance')) return 'analytics';
-  return 'ess';
+  return 'dashboard';
 };
 
 export const hrTabToSlug: Record<string, string> = {
+  dashboard: 'dashboard',
   ess: 'my-staff-portal',
   directory: 'staff-directory-team',
   attendance: 'daily-attendance-shifts',
@@ -96,9 +89,7 @@ export const hrTabToSlug: Record<string, string> = {
   payroll: 'salary-monthly-payslips',
   taxation: 'taxes-medical-benefits',
   expenses: 'expense-claims-travel',
-  performance: 'performance-reviews-goals',
   recruitment: 'job-openings-hiring',
-  training: 'trainings-courses',
   analytics: 'staff-reports-summary'
 };
 
@@ -121,10 +112,8 @@ export const HRWorkspace: React.FC<Props> = ({
   const [slips, setSlips] = useState<SalarySlip[]>([]);
   const [expenses, setExpenses] = useState<ExpenseClaim[]>([]);
   const [travels, setTravels] = useState<BusinessTravel[]>([]);
-  const [appraisals, setAppraisals] = useState<EmployeeAppraisal[]>([]);
   const [jobs, setJobs] = useState<JobOpening[]>([]);
   const [candidates, setCandidates] = useState<CandidateApplicant[]>([]);
-  const [trainings, setTrainings] = useState<TrainingProgram[]>([]);
   const [tickets, setTickets] = useState<HrHelpdeskTicket[]>([]);
   const [loading, setLoading] = useState(false);
   const activeUserId = currentUser ? String(currentUser.id) : 'emp-001';
@@ -159,10 +148,8 @@ export const HRWorkspace: React.FC<Props> = ({
     setLoading(true);
     setEmployees(hrService.getEmployees());
     setSlips(hrService.getSalarySlips());
-    setAppraisals(hrService.getAppraisals());
     setJobs(hrService.getJobOpenings());
     setCandidates(hrService.getCandidates());
-    setTrainings(hrService.getTrainings());
     const [attendanceResult, leaveResult, ticketResult, expenseResult, travelResult] = await Promise.allSettled([
       api<AttendanceRecord[]>('/api/hr/attendance'),
       api<LeaveRecord[]>('/api/hr/leave-requests'),
@@ -174,10 +161,8 @@ export const HRWorkspace: React.FC<Props> = ({
     const portalRecordResults = canLoadHrRecords ? await Promise.allSettled([
       api<{ payload: Employee[] | null }>('/api/hr/portal-data/employees'),
       api<{ payload: SalarySlip[] | null }>('/api/hr/portal-data/payroll'),
-      api<{ payload: EmployeeAppraisal[] | null }>('/api/hr/portal-data/appraisals'),
       api<{ payload: JobOpening[] | null }>('/api/hr/portal-data/jobs'),
       api<{ payload: CandidateApplicant[] | null }>('/api/hr/portal-data/candidates'),
-      api<{ payload: TrainingProgram[] | null }>('/api/hr/portal-data/trainings'),
     ]) : [];
     if (attendanceResult.status === 'fulfilled') setAttendance(attendanceResult.value);
     else { setAttendance([]); console.error('HR attendance could not be loaded', attendanceResult.reason); }
@@ -192,14 +177,12 @@ export const HRWorkspace: React.FC<Props> = ({
     else { setExpenses([]); console.error('HR expense claims could not be loaded', expenseResult.reason); }
     if (travelResult.status === 'fulfilled') setTravels(travelResult.value);
     else { setTravels([]); console.error('HR travel requests could not be loaded', travelResult.reason); }
-    if (portalRecordResults.length === 6) {
-      const [employeesResult, payrollResult, appraisalsResult, jobsResult, candidatesResult, trainingsResult] = portalRecordResults;
+    if (portalRecordResults.length === 4) {
+      const [employeesResult, payrollResult, jobsResult, candidatesResult] = portalRecordResults;
       if (employeesResult.status === 'fulfilled' && employeesResult.value.payload) setEmployees(employeesResult.value.payload);
       if (payrollResult.status === 'fulfilled' && payrollResult.value.payload) setSlips(payrollResult.value.payload);
-      if (appraisalsResult.status === 'fulfilled' && appraisalsResult.value.payload) setAppraisals(appraisalsResult.value.payload);
       if (jobsResult.status === 'fulfilled' && jobsResult.value.payload) setJobs(jobsResult.value.payload);
       if (candidatesResult.status === 'fulfilled' && candidatesResult.value.payload) setCandidates(candidatesResult.value.payload);
-      if (trainingsResult.status === 'fulfilled' && trainingsResult.value.payload) setTrainings(trainingsResult.value.payload);
     }
     setLoading(false);
   };
@@ -226,42 +209,39 @@ export const HRWorkspace: React.FC<Props> = ({
     switch (persona) {
       case 'EMPLOYEE':
         return [
+          { key: 'dashboard', label: 'Dashboard', icon: Users },
           { key: 'ess', label: 'My Staff Portal', icon: FileText },
           { key: 'attendance', label: 'Daily Attendance & Shifts', icon: Clock },
           { key: 'leaves', label: 'Leave Requests & Balances', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
           { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
           { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
           { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard },
-          { key: 'performance', label: 'Performance Reviews & Goals', icon: Target },
-          { key: 'training', label: 'Trainings & Courses', icon: GraduationCap },
           { key: 'directory', label: 'Staff Directory', icon: Users }
         ];
 
       case 'DEPT_HEAD':
         return [
+          { key: 'dashboard', label: 'Dashboard', icon: Users },
           { key: 'ess', label: 'My Staff Portal', icon: FileText },
           { key: 'leaves', label: 'My Leave Requests', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
           { key: 'attendance', label: 'Team Attendance', icon: Clock },
-          { key: 'performance', label: 'Team Reviews & Goals', icon: Target },
           { key: 'expenses', label: 'Team Expense Claims', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
           { key: 'recruitment', label: 'Job Openings & Hiring', icon: Briefcase },
-          { key: 'directory', label: 'Staff Directory', icon: Users },
-          { key: 'training', label: 'Trainings & Courses', icon: GraduationCap }
+          { key: 'directory', label: 'Staff Directory', icon: Users }
         ];
 
       case 'HR_OFFICER':
         return [
+          { key: 'dashboard', label: 'Dashboard', icon: Users },
           { key: 'directory', label: 'Staff Directory & Team Tree', icon: Users },
           { key: 'attendance', label: 'Daily Attendance & Shifts', icon: Clock },
           { key: 'leaves', label: 'Leave Requests & Approvals', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
           { key: 'recruitment', label: 'Job Openings & Hiring', icon: Briefcase },
-          { key: 'training', label: 'Trainings & Courses', icon: GraduationCap },
           { key: 'analytics', label: 'Staff Reports & Summary', icon: BarChart3 },
           { key: 'ess', label: 'Staff Portal & Helpdesk', icon: FileText, badge: openTicketsCount > 0 ? String(openTicketsCount) : undefined },
           { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
           { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
-          { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
-          { key: 'performance', label: 'Performance Reviews & Goals', icon: Target }
+          { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined }
         ];
 
       case 'ADMIN':
@@ -270,6 +250,7 @@ export const HRWorkspace: React.FC<Props> = ({
       case 'SUPERADMIN':
       default:
         return [
+          { key: 'dashboard', label: 'Dashboard', icon: Users },
           { key: 'ess', label: 'Staff Portal', icon: FileText },
           { key: 'directory', label: 'Staff Directory & Team Tree', icon: Users },
           { key: 'attendance', label: 'Daily Attendance & Shifts', icon: Clock },
@@ -277,13 +258,11 @@ export const HRWorkspace: React.FC<Props> = ({
           { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
           { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
           { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
-          { key: 'performance', label: 'Performance Reviews & Goals', icon: Target },
           { key: 'recruitment', label: 'Job Openings & Hiring', icon: Briefcase },
-          { key: 'training', label: 'Trainings & Courses', icon: GraduationCap },
           { key: 'analytics', label: 'Staff Reports & Summary', icon: BarChart3 }
         ];
     }
-  }, [persona, pendingLeavesCount, pendingExpensesCount]);
+  }, [persona, pendingLeavesCount, pendingExpensesCount, openTicketsCount]);
 
   // Guard: if current tab is not allowed for persona, switch to first allowed tab
   useEffect(() => {
@@ -291,7 +270,7 @@ export const HRWorkspace: React.FC<Props> = ({
     if (!isActualAdmin && persona !== 'SUPERADMIN') {
       const allowedKeys = currentTabs.map(t => t.key);
       if (!allowedKeys.includes(activeTab)) {
-        const fallback = allowedKeys[0] || 'ess';
+        const fallback = allowedKeys.includes('dashboard') ? 'dashboard' : allowedKeys[0] || 'dashboard';
         setActiveTab(fallback);
         const slug = hrTabToSlug[fallback] || fallback;
         if (onNavigate) {
@@ -313,6 +292,7 @@ export const HRWorkspace: React.FC<Props> = ({
             <span className="hrHeaderMeta">{company || 'ARG Textiles Lahore'}</span>
           </div>
           <h2>
+            {activeTab === 'dashboard' && (persona === 'EMPLOYEE' ? 'My Dashboard' : 'HR Operations Dashboard')}
             {activeTab === 'ess' && (persona === 'EMPLOYEE' ? `Welcome Back, ${currentUser?.username || 'Staff Member'}` : 'Staff Self-Service')}
             {activeTab === 'directory' && 'Staff Directory & Team Tree'}
             {activeTab === 'attendance' && 'Daily Attendance & Shifts'}
@@ -320,12 +300,11 @@ export const HRWorkspace: React.FC<Props> = ({
             {activeTab === 'payroll' && 'Salary & Monthly Payslips'}
             {activeTab === 'taxation' && 'Taxes & Health Insurance'}
             {activeTab === 'expenses' && 'Expense Claims & Travel'}
-            {activeTab === 'performance' && 'Performance Reviews & Goals'}
             {activeTab === 'recruitment' && 'Job Openings & Hiring'}
-            {activeTab === 'training' && 'Trainings & Courses'}
             {activeTab === 'analytics' && 'Staff Reports & Summary'}
           </h2>
           <p>
+            {activeTab === 'dashboard' && (persona === 'EMPLOYEE' ? 'Your work activity and requests, together in one view.' : 'A focused view of staff activity and HR requests that need attention.')}
             {activeTab === 'ess' && 'View your leave days, download salary letters, and request HR support.'}
             {activeTab === 'directory' && 'List of all staff members, department contacts, and reporting lines.'}
             {activeTab === 'attendance' && 'Record your daily check-in, review work hours, and see public holidays.'}
@@ -333,9 +312,7 @@ export const HRWorkspace: React.FC<Props> = ({
             {activeTab === 'payroll' && 'Download monthly salary slips and check earnings or provident fund.'}
             {activeTab === 'taxation' && 'Tax brackets, tax relief receipts, and family medical insurance coverage.'}
             {activeTab === 'expenses' && 'Claim work-related petrol, travel, or meal expenses with receipt bills.'}
-            {activeTab === 'performance' && 'Track yearly goals, work achievements, and annual appraisal feedback.'}
             {activeTab === 'recruitment' && 'View open company vacancies and track applicant interview stages.'}
-            {activeTab === 'training' && 'Skill improvement workshops and professional development courses.'}
             {activeTab === 'analytics' && 'Overview of total staff, on-time attendance, and monthly salary budget.'}
           </p>
         </div>
@@ -388,6 +365,22 @@ export const HRWorkspace: React.FC<Props> = ({
       </div>
 
       {/* TAB CONTENTS */}
+
+      {activeTab === 'dashboard' && (
+        <HrDashboardTab
+          currentRole={persona}
+          currentUserId={activeUserId}
+          currentUserName={currentUser?.username || 'Team member'}
+          employees={employees}
+          attendance={attendance}
+          leaves={leaves}
+          slips={slips}
+          expenses={expenses}
+          travels={travels}
+          tickets={tickets}
+          switchTab={switchTab}
+        />
+      )}
 
       {/* 1. Employee Self-Service (ESS) */}
       {activeTab === 'ess' && (
@@ -470,18 +463,7 @@ export const HRWorkspace: React.FC<Props> = ({
         />
       )}
 
-      {/* 8. Performance Management (PMS & OKRs) */}
-      {activeTab === 'performance' && (
-        <PerformanceManagementTab
-          appraisals={appraisals}
-          currentRole={persona}
-          onRefresh={loadData}
-          notify={notify}
-          currentUserId={activeUserId}
-        />
-      )}
-
-      {/* 9. Recruitment & Talent Acquisition (Mini-ATS) */}
+      {/* Recruitment & Talent Acquisition */}
       {activeTab === 'recruitment' && (
         <RecruitmentAtsTab
           jobs={jobs}
@@ -492,18 +474,7 @@ export const HRWorkspace: React.FC<Props> = ({
         />
       )}
 
-      {/* 10. Training & Skills Development */}
-      {activeTab === 'training' && (
-        <TrainingSkillsTab
-          trainings={trainings}
-          currentRole={persona}
-          notify={notify}
-          onRefresh={loadData}
-          currentUserId={activeUserId}
-        />
-      )}
-
-      {/* 11. HR Governance & Analytics */}
+      {/* HR Governance & Analytics */}
       {activeTab === 'analytics' && (
         <HrAnalyticsTab
           employees={employees}
