@@ -29,14 +29,26 @@ export const SopGuideTab: React.FC<Props> = ({ onSwitchPersona, notify }) => {
   };
 
   const demoAccounts = [
-    { username: 'employee', password: 'Employee@1234', role: 'Staff / Requisitioner', name: 'Tariq Khan', dept: 'Yarn Spinning Mill', personaKey: 'EMPLOYEE' },
-    { username: 'dept_head', password: 'DeptHead@1234', role: 'Department Head (HOD)', name: 'Muhammad Usman', dept: 'Head of Production', personaKey: 'DEPT_HEAD' },
-    { username: 'admin_officer', password: 'Admin@123456', role: 'Admin Department', name: 'Syed Ali Shah', dept: 'Administration & Stores', personaKey: 'ADMIN' },
-    { username: 'procurement', password: 'Procure@1234', role: 'Procurement Director', name: 'Bilal Ahmed', dept: 'Sourcing & Purchasing', personaKey: 'PROCUREMENT' },
-    { username: 'cfo', password: 'CFO@12345678', role: 'Chief Financial Officer', name: 'Farhan Zaidi', dept: 'Finance & Accounts', personaKey: 'FINANCE' },
-    { username: 'ceo', password: 'CEO@12345678', role: 'Group CEO / Chairman', name: 'Mian Muhammad', dept: 'Executive Higher Management', personaKey: 'HIGHER_MGMT' },
-    { username: 'stock_keeper', password: 'Stock@1234567', role: 'Central Store In-Charge', name: 'Hamid Raza', dept: 'Central Stores & Logistics', personaKey: 'EMPLOYEE' },
-    { username: 'khizra', password: 'Khizra@123456', role: 'Superadmin / CEO / CFO', name: 'Khizra', dept: 'Full System Administrator', personaKey: 'SUPERADMIN' }
+    { username: 'ceo', password: 'CEO@12345678', role: 'Group CEO / Chairman', name: 'Mian Muhammad', dept: 'Executive Management', personaKey: 'HIGHER_MGMT' },
+    { username: 'admin_officer', password: 'Admin@123456', role: 'System Administrator', name: 'Syed Ali Shah', dept: 'IT & Administration', personaKey: 'ADMIN' },
+    { username: 'khizra', password: 'Khizra@123456', role: 'Superadmin / Full System Access', name: 'Khizra', dept: 'Enterprise Administration', personaKey: 'SUPERADMIN' },
+    { username: 'cfo', password: 'CFO@12345678', role: 'Head of Finance (CFO)', name: 'Farhan Zaidi', dept: 'Finance & Accounts', personaKey: 'FINANCE' },
+    { username: 'finance_emp', password: 'Finance@1234', role: 'Finance Officer (Employee)', name: 'Rashid Minhas', dept: 'Finance & Accounts', personaKey: 'FINANCE' },
+    { username: 'hr_officer', password: 'HROfficer@1234', role: 'Head of HR (HR Officer)', name: 'Amina Sheikh', dept: 'Human Resources', personaKey: 'ADMIN' },
+    { username: 'hr_emp', password: 'HREmp@1234', role: 'HR Assistant (Employee)', name: 'Zainab Bibi', dept: 'Human Resources', personaKey: 'EMPLOYEE' },
+    { username: 'procurement', password: 'Procure@1234', role: 'Head of Procurement', name: 'Bilal Ahmed', dept: 'Sourcing & Purchasing', personaKey: 'PROCUREMENT' },
+    { username: 'buying_emp', password: 'Buying@1234', role: 'Purchase Officer (Employee)', name: 'Kashif Mehmood', dept: 'Procurement & Buying', personaKey: 'PROCUREMENT' },
+    { username: 'stock_head', password: 'StockHead@1234', role: 'Head of Warehouse (Stock Head)', name: 'Nasir Iqbal', dept: 'Warehouse & Logistics', personaKey: 'PROCUREMENT' },
+    { username: 'stock_keeper', password: 'Stock@1234567', role: 'Store Keeper (Employee)', name: 'Hamid Raza', dept: 'Central Stores & Logistics', personaKey: 'EMPLOYEE' },
+    { username: 'dept_head', password: 'DeptHead@1234', role: 'Head of Production (Plant Head)', name: 'Muhammad Usman', dept: 'Production & Manufacturing', personaKey: 'DEPT_HEAD' },
+    { username: 'mfg_emp', password: 'MfgEmp@1234', role: 'Production Floor Lead (Employee)', name: 'Sajid Ali', dept: 'Production & Manufacturing', personaKey: 'EMPLOYEE' },
+    { username: 'quality_head', password: 'Quality@1234', role: 'Head of Quality Assurance (QA Head)', name: 'Dr. Asad Qureshi', dept: 'Quality Control & QA', personaKey: 'DEPT_HEAD' },
+    { username: 'quality_emp', password: 'QAEmp@1234', role: 'QA Inspector (Employee)', name: 'Imran Ashraf', dept: 'Quality Control & QA', personaKey: 'EMPLOYEE' },
+    { username: 'sales_head', password: 'SalesHead@1234', role: 'Head of Sales & CRM', name: 'Salman Butt', dept: 'Sales & Commercial', personaKey: 'DEPT_HEAD' },
+    { username: 'sales_emp', password: 'SalesEmp@1234', role: 'Sales Executive (Employee)', name: 'Fahad Mustafa', dept: 'Sales & Commercial', personaKey: 'EMPLOYEE' },
+    { username: 'support_head', password: 'SupportHead@1234', role: 'Head of Customer Support', name: 'Naveed Akram', dept: 'Customer Support Desk', personaKey: 'DEPT_HEAD' },
+    { username: 'support_emp', password: 'SupportEmp@1234', role: 'Support Agent (Employee)', name: 'Hira Mani', dept: 'Customer Support Desk', personaKey: 'EMPLOYEE' },
+    { username: 'employee', password: 'Employee@1234', role: 'General Staff / Requisitioner', name: 'Tariq Khan', dept: 'Yarn Spinning Mill', personaKey: 'EMPLOYEE' }
   ];
 
   return (

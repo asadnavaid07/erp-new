@@ -1,19 +1,33 @@
 """
-Seed script to create and update demo accounts for ARG Procurement RBAC:
-1. employee / Employee@1234 (Employee / Requestor: Tariq Khan)
-2. dept_head / DeptHead@1234 (Department Head: Muhammad Usman)
-3. hr_officer / HROfficer@1234 (HR Officer: People & Staff Operations)
-4. admin_officer / Admin@123456 (System Admin: Syed Ali Shah)
-5. procurement / Procure@1234 (Procurement Officer: Bilal Ahmed)
-6. cfo / CFO@12345678 (Chief Financial Officer: Farhan Zaidi)
-7. ceo / CEO@12345678 (Group CEO: Mian Muhammad)
-8. stock_keeper / Stock@1234567 (Store In-Charge: Hamid Raza)
-9. khizra / Khizra@123456 (Superadmin / Full System Access)
+Seed script to create and update demo accounts for ARG ERP Strict RBAC:
+Preserves all existing active accounts:
+1. employee / Employee@1234
+2. dept_head / DeptHead@1234
+3. hr_officer / HROfficer@1234
+4. admin_officer / Admin@123456
+5. procurement / Procure@1234
+6. cfo / CFO@12345678
+7. ceo / CEO@12345678
+8. stock_keeper / Stock@1234567
+9. khizra / Khizra@123456
+
+Adds one Department Head and one Department Employee for each department:
+10. finance_emp / Finance@1234 (Finance Officer)
+11. hr_emp / HREmp@1234 (HR Assistant)
+12. buying_emp / Buying@1234 (Purchase Officer)
+13. stock_head / StockHead@1234 (Warehouse Head)
+14. mfg_emp / MfgEmp@1234 (Production Operator)
+15. quality_head / Quality@1234 (QA Head)
+16. quality_emp / QAEmp@1234 (QA Inspector)
+17. sales_head / SalesHead@1234 (Sales Head)
+18. sales_emp / SalesEmp@1234 (Sales Executive)
+19. support_head / SupportHead@1234 (Support Head)
+20. support_emp / SupportEmp@1234 (Support Agent)
 """
 import sys
 import os
 
-backend_dir = r"C:\Users\Administrator\Desktop\ERP_Contribution\erp-frontend\erp-backend"
+backend_dir = os.path.dirname(os.path.abspath(__file__))
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
@@ -24,47 +38,12 @@ from sqlalchemy import text
 
 
 DEMO_USERS = [
+    # 1. Executive & Admins (Preserved)
     {
         "username": "khizra",
         "email": "khizra@erp.com",
         "password": "Khizra@123456",
         "roles": ["CEO", "CFO", "ADMIN", "HR_OFFICER", "EMPLOYEE", "BUYING_HEAD", "MANUFACTURING_HEAD"]
-    },
-    {
-        "username": "employee",
-        "email": "employee@arg.com",
-        "password": "Employee@1234",
-        "roles": ["EMPLOYEE"]
-    },
-    {
-        "username": "dept_head",
-        "email": "dept.head@arg.com",
-        "password": "DeptHead@1234",
-        "roles": ["MANUFACTURING_HEAD", "EMPLOYEE"]
-    },
-    {
-        "username": "hr_officer",
-        "email": "hr.officer@arg.com",
-        "password": "HROfficer@1234",
-        "roles": ["HR_OFFICER", "EMPLOYEE"]
-    },
-    {
-        "username": "admin_officer",
-        "email": "admin.officer@arg.com",
-        "password": "Admin@123456",
-        "roles": ["ADMIN", "EMPLOYEE"]
-    },
-    {
-        "username": "procurement",
-        "email": "procurement@arg.com",
-        "password": "Procure@1234",
-        "roles": ["BUYING_HEAD", "BUYING_EMPLOYEE", "EMPLOYEE"]
-    },
-    {
-        "username": "cfo",
-        "email": "cfo@arg.com",
-        "password": "CFO@12345678",
-        "roles": ["CFO", "FINANCE_HEAD", "EMPLOYEE"]
     },
     {
         "username": "ceo",
@@ -73,16 +52,136 @@ DEMO_USERS = [
         "roles": ["CEO", "ADMIN"]
     },
     {
+        "username": "admin_officer",
+        "email": "admin.officer@arg.com",
+        "password": "Admin@123456",
+        "roles": ["ADMIN", "EMPLOYEE"]
+    },
+
+    # 2. Finance & Accounts (1 Head, 1 Employee)
+    {
+        "username": "cfo",
+        "email": "cfo@arg.com",
+        "password": "CFO@12345678",
+        "roles": ["CFO", "FINANCE_HEAD", "EMPLOYEE"]
+    },
+    {
+        "username": "finance_emp",
+        "email": "finance.emp@arg.com",
+        "password": "Finance@1234",
+        "roles": ["FINANCE_EMPLOYEE", "EMPLOYEE"]
+    },
+
+    # 3. Human Resources (1 Head, 1 Employee)
+    {
+        "username": "hr_officer",
+        "email": "hr.officer@arg.com",
+        "password": "HROfficer@1234",
+        "roles": ["HR_OFFICER", "EMPLOYEE"]
+    },
+    {
+        "username": "hr_emp",
+        "email": "hr.emp@arg.com",
+        "password": "HREmp@1234",
+        "roles": ["EMPLOYEE"]
+    },
+
+    # 4. Procurement & Purchasing (1 Head, 1 Employee)
+    {
+        "username": "procurement",
+        "email": "procurement@arg.com",
+        "password": "Procure@1234",
+        "roles": ["BUYING_HEAD", "BUYING_EMPLOYEE", "EMPLOYEE"]
+    },
+    {
+        "username": "buying_emp",
+        "email": "buying.emp@arg.com",
+        "password": "Buying@1234",
+        "roles": ["BUYING_EMPLOYEE", "EMPLOYEE"]
+    },
+
+    # 5. Warehouse & Stock (1 Head, 1 Employee)
+    {
+        "username": "stock_head",
+        "email": "stock.head@arg.com",
+        "password": "StockHead@1234",
+        "roles": ["STOCK_HEAD", "STOCK_EMPLOYEE", "EMPLOYEE"]
+    },
+    {
         "username": "stock_keeper",
         "email": "stock.keeper@arg.com",
         "password": "Stock@1234567",
-        "roles": ["STOCK_HEAD", "STOCK_EMPLOYEE", "EMPLOYEE"]
+        "roles": ["STOCK_EMPLOYEE", "EMPLOYEE"]
+    },
+
+    # 6. Manufacturing & Production (1 Head, 1 Employee)
+    {
+        "username": "dept_head",
+        "email": "dept.head@arg.com",
+        "password": "DeptHead@1234",
+        "roles": ["MANUFACTURING_HEAD", "EMPLOYEE"]
+    },
+    {
+        "username": "mfg_emp",
+        "email": "mfg.emp@arg.com",
+        "password": "MfgEmp@1234",
+        "roles": ["MANUFACTURING_EMPLOYEE", "EMPLOYEE"]
+    },
+
+    # 7. Quality Control & Assurance (1 Head, 1 Employee)
+    {
+        "username": "quality_head",
+        "email": "quality.head@arg.com",
+        "password": "Quality@1234",
+        "roles": ["MANUFACTURING_HEAD", "EMPLOYEE"]
+    },
+    {
+        "username": "quality_emp",
+        "email": "quality.emp@arg.com",
+        "password": "QAEmp@1234",
+        "roles": ["EMPLOYEE"]
+    },
+
+    # 8. Sales & Commercial / CRM (1 Head, 1 Employee)
+    {
+        "username": "sales_head",
+        "email": "sales.head@arg.com",
+        "password": "SalesHead@1234",
+        "roles": ["SALES_HEAD", "SALES_EMPLOYEE", "EMPLOYEE"]
+    },
+    {
+        "username": "sales_emp",
+        "email": "sales.emp@arg.com",
+        "password": "SalesEmp@1234",
+        "roles": ["SALES_EMPLOYEE", "EMPLOYEE"]
+    },
+
+    # 9. Customer Support & Service (1 Head, 1 Employee)
+    {
+        "username": "support_head",
+        "email": "support.head@arg.com",
+        "password": "SupportHead@1234",
+        "roles": ["SUPPORT_HEAD", "SUPPORT_EMPLOYEE", "EMPLOYEE"]
+    },
+    {
+        "username": "support_emp",
+        "email": "support.emp@arg.com",
+        "password": "SupportEmp@1234",
+        "roles": ["SUPPORT_EMPLOYEE", "EMPLOYEE"]
+    },
+
+    # 10. General Staff (Baseline)
+    {
+        "username": "employee",
+        "email": "employee@arg.com",
+        "password": "Employee@1234",
+        "roles": ["EMPLOYEE"]
     }
 ]
 
 
 def seed():
-    print("=== Seeding / Updating Demo Accounts for ARG Procurement RBAC ===")
+    print("=== Seeding / Updating Demo Accounts for ARG Strict RBAC ===")
     db = SessionLocal()
     try:
         # 1. Ensure required roles exist
