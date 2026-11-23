@@ -71,17 +71,17 @@ function getProcurementItemsForUser(user: AuthUser | null, allItems: NavItem[]):
     ];
   } else if (username === 'admin_officer' || roles.includes('ADMIN')) {
     allowedLabels = [
-      'Approvals & Sign-offs', 'Purchase Requests', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
+      'Approvals & Sign-offs', 'Admin Gatekeeping', 'Admin Completeness Audit', 'Purchase Requests', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
       'Purchase Requisitions', 'Audit & Compliance', 'User Guide'
     ];
   } else if (username === 'procurement' || roles.includes('BUYING_HEAD') || roles.includes('BUYING_EMPLOYEE')) {
     allowedLabels = [
-      'Quotes & Price Comparison', 'Purchase Orders (PO)', 'Registered Suppliers', 'Central Stores & Inventory', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
+      'Procurement Sourcing', 'Ready for Purchase Order', 'Quotes & Price Comparison', 'Purchase Orders (PO)', 'Registered Suppliers', 'Central Stores & Inventory', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
       'Comparative Statements', 'Purchase Orders', 'Stores & Inventory', 'Audit & Compliance', 'User Guide'
     ];
   } else if (username === 'cfo' || roles.includes('CFO') || roles.includes('FINANCE_HEAD')) {
     allowedLabels = [
-      'Approvals & Sign-offs', 'Invoice & Payment Clearance', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
+      'Approvals & Sign-offs', 'CFO Financial Review', 'Finance Funds Lock', 'Invoice & Payment Clearance', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
       'Invoice Clearance', 'Audit & Compliance', 'User Guide'
     ];
   } else if (username === 'ceo' || roles.includes('CEO')) {
@@ -91,7 +91,7 @@ function getProcurementItemsForUser(user: AuthUser | null, allItems: NavItem[]):
     ];
   } else if (username === 'stock_keeper' || roles.includes('STOCK_HEAD') || roles.includes('STOCK_EMPLOYEE')) {
     allowedLabels = [
-      'Goods Receiving & Inspection', 'Central Stores & Inventory', 'User Guide & Role Accounts',
+      'Goods Receiving & Inspection', 'Central Stores & Inventory', 'Completed Files', 'User Guide & Role Accounts',
       'Goods Receiving', 'Stores & Inventory', 'User Guide'
     ];
   } else {
@@ -156,6 +156,7 @@ function App(){
   const {user,loading:authLoading,login,logout}=useAuth();
   const [path,setPath]=useState(location.pathname); const [expanded,setExpanded]=useState(''); const [collapsed,setCollapsed]=useState(true); const [mobileOpen,setMobileOpen]=useState(false); const [query,setQuery]=useState(''); const [filter,setFilter]=useState('All statuses'); const [page,setPage]=useState(1); const [modal,setModal]=useState(false); const [toast,setToast]=useState(''); const [tab,setTab]=useState('Overview'); const [period,setPeriod]=useState('FY 2026-27'); const [records,setRecords]=useState(rowsSeed); const [newName,setNewName]=useState(''); const [newAmount,setNewAmount]=useState('100000'); const [newPostingDate,setNewPostingDate]=useState('2026-11-06'); const [newPaymentTerms,setNewPaymentTerms]=useState('Net 30 Days'); const [company,setCompany]=useState('ARG Textiles Lahore'); const [theme,setTheme]=useState<'light'|'dark'>('light'); const [notificationsOpen,setNotificationsOpen]=useState(false); const [notificationsRead,setNotificationsRead]=useState(false); const notificationsRef=useRef<HTMLDivElement>(null); const [topbarMenu,setTopbarMenu]=useState<'company'|'fiscal'|'profile'|null>(null); const [accountDialog,setAccountDialog]=useState<'settings'|'logout'|null>(null); const [signedOut,setSignedOut]=useState(true); const [loginEmail,setLoginEmail]=useState(''); const [loginPassword,setLoginPassword]=useState(''); const [loginError,setLoginError]=useState(''); const [showLoginPassword,setShowLoginPassword]=useState(false); const companyMenuRef=useRef<HTMLDivElement>(null); const fiscalMenuRef=useRef<HTMLDivElement>(null); const profileMenuRef=useRef<HTMLDivElement>(null); const voiceScribeRef=useRef<HTMLIFrameElement>(null);
   useEffect(()=>{if(location.pathname==='/'){history.replaceState({},'','/dashboard');setPath('/dashboard')}const pop=()=>setPath(location.pathname);addEventListener('popstate',pop);return()=>removeEventListener('popstate',pop)},[]);
+  useEffect(()=>{if(path.startsWith('/procurement/'))setExpanded('procurement')},[path]);
   useEffect(()=>{if(!notificationsOpen)return;const close=(event:PointerEvent)=>{if(!notificationsRef.current?.contains(event.target as Node))setNotificationsOpen(false)};const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setNotificationsOpen(false)};document.addEventListener('pointerdown',close);document.addEventListener('keydown',onKey);return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',onKey)}},[notificationsOpen]);
   useEffect(()=>{if(!topbarMenu)return;const close=(event:PointerEvent)=>{const target=event.target as Node;if(![companyMenuRef.current,fiscalMenuRef.current,profileMenuRef.current].some(ref=>ref?.contains(target)))setTopbarMenu(null)};const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setTopbarMenu(null)};document.addEventListener('pointerdown',close);document.addEventListener('keydown',onKey);return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',onKey)}},[topbarMenu]);
   useEffect(()=>{if(!path.startsWith('/other_tools/voicescribe'))return;voiceScribeRef.current?.contentWindow?.postMessage({type:'theme-change',theme,colorScheme:theme,darkMode:theme==='dark'},'https://voice-scribe-frontend-vercel.vercel.app')},[theme,path]);

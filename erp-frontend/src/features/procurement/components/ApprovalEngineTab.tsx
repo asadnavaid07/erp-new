@@ -86,6 +86,15 @@ interface Props {
   requisitions?: RequisitionItem[];
   persona?: string;
   currentUser?: any;
+  initialStageFilter?: string;
+}
+
+function defaultStageForPersona(persona?: string): string {
+  if (persona === 'FINANCE') return 'Stage 6';
+  if (persona === 'HIGHER_MGMT') return 'Stage 5';
+  if (persona === 'ADMIN') return 'Stage 2';
+  if (persona === 'PROCUREMENT') return 'Stage 3';
+  return 'All';
 }
 
 export const ApprovalEngineTab: React.FC<Props> = ({
@@ -94,26 +103,19 @@ export const ApprovalEngineTab: React.FC<Props> = ({
   notify,
   requisitions,
   persona,
-  currentUser
+  currentUser,
+  initialStageFilter
 }) => {
   const [pendingFiles, setPendingFiles] = useState<RequisitionItem[]>([]);
   const [delegations, setDelegations] = useState<DelegationItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [stageFilter, setStageFilter] = useState('All');
+  const [stageFilter, setStageFilter] = useState(() => initialStageFilter || defaultStageForPersona(persona));
   const [searchQuery, setSearchQuery] = useState('');
 
   // Auto-focus on relevant stage based on persona
   useEffect(() => {
-    if (persona === 'FINANCE') {
-      setStageFilter('Stage 6');
-    } else if (persona === 'HIGHER_MGMT') {
-      setStageFilter('Stage 5');
-    } else if (persona === 'ADMIN') {
-      setStageFilter('Stage 2');
-    } else if (persona === 'PROCUREMENT') {
-      setStageFilter('Stage 3');
-    }
-  }, [persona]);
+    setStageFilter(initialStageFilter || defaultStageForPersona(persona));
+  }, [persona, initialStageFilter]);
 
   // Modals state
   const [actionModalFile, setActionModalFile] = useState<RequisitionItem | null>(null);
@@ -407,15 +409,26 @@ export const ApprovalEngineTab: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Control Header & Stage Filters */}
+      {/* Stage queue header */}
       <div className="procCard" style={{ padding: '20px 24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
             <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#152b43', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FileCheck2 size={20} color="#123f91" /> Approvals & Sign-off Centre
+              <FileCheck2 size={20} color="#123f91" /> {stageFilter === 'All' ? 'Approvals & Sign-off Centre' : ({
+                'Stage 2': 'Admin Gatekeeping',
+                'Stage 3': 'Procurement Sourcing',
+                'Stage 4': 'CFO Financial Review',
+                'Stage 5': 'Executive Board Approval',
+                'Stage 6': 'Finance Funds Lock',
+                'Stage 7': 'Admin Completeness Audit',
+                'Stage 8': 'Ready for Purchase Order',
+                'Stage 9': 'Completed Files'
+              } as Record<string, string>)[stageFilter] || 'Approvals & Sign-off Centre'}
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64778d' }}>
-              Review pending purchase files, verify requirements, and grant digital sign-offs for your department.
+              {stageFilter === 'All'
+                ? 'Review pending purchase files, verify requirements, and grant digital sign-offs for your department.'
+                : `Review purchase files in ${stageFilter} and complete the actions authorized for your role.`}
             </p>
           </div>
 
@@ -440,39 +453,6 @@ export const ApprovalEngineTab: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Stage Filter Pills */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderTop: '1px solid #eef3f8', paddingTop: '14px' }}>
-          {[
-            { id: 'All', label: 'All Pending Files' },
-            { id: 'Stage 2', label: 'Admin Gatekeeping (Form 2)' },
-            { id: 'Stage 3', label: 'Procurement Sourcing (Form 3)' },
-            { id: 'Stage 4', label: 'CFO Financial Review (Form 4)' },
-            { id: 'Stage 5', label: 'Executive Board Approval (Form 5)' },
-            { id: 'Stage 6', label: 'Finance Funds Lock (Form 6)' },
-            { id: 'Stage 7', label: 'Admin Completeness Audit (Form 7)' },
-            { id: 'Stage 8', label: 'Ready for Purchase Order' },
-            { id: 'Stage 9', label: 'Completed Files (Stage 9)' }
-          ].map(tab => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setStageFilter(tab.id)}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '20px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: 'none',
-                cursor: 'pointer',
-                background: stageFilter === tab.id ? '#123f91' : '#f1f5f9',
-                color: stageFilter === tab.id ? '#ffffff' : '#475569',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Approvals Table */}

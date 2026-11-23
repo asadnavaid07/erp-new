@@ -61,6 +61,53 @@ export type ProcurementPersona =
   | 'STOCK'            // Store In-Charge: Hamid Raza
   | 'SUPERADMIN';      // Khizra (Full Access)
 
+const APPROVAL_STAGE_ROUTES: Record<string, string> = {
+  'admin-gatekeeping': 'Stage 2',
+  'procurement-sourcing': 'Stage 3',
+  'cfo-financial-review': 'Stage 4',
+  'executive-board-approval': 'Stage 5',
+  'finance-funds-lock': 'Stage 6',
+  'admin-completeness-audit': 'Stage 7',
+  'ready-for-purchase-order': 'Stage 8',
+  'completed-files': 'Stage 9'
+};
+
+const PERSONA_APPROVAL_STAGES: Record<ProcurementPersona, string[]> = {
+  EMPLOYEE: [],
+  DEPT_HEAD: [],
+  ADMIN: ['Stage 2', 'Stage 7'],
+  PROCUREMENT: ['Stage 3', 'Stage 8'],
+  FINANCE: ['Stage 4', 'Stage 6'],
+  HIGHER_MGMT: ['Stage 5'],
+  STOCK: ['Stage 9'],
+  SUPERADMIN: Object.values(APPROVAL_STAGE_ROUTES)
+};
+
+function resolveProcurementPersona(currentUser: AuthUser | null | undefined, roles: string[]): ProcurementPersona {
+  const username = currentUser?.username?.toLowerCase() || '';
+  if (username === 'khizra') return 'SUPERADMIN';
+  if (username === 'employee') return 'EMPLOYEE';
+  if (username === 'dept_head') return 'DEPT_HEAD';
+  if (username === 'admin_officer') return 'ADMIN';
+  if (username === 'procurement') return 'PROCUREMENT';
+  if (username === 'cfo') return 'FINANCE';
+  if (username === 'ceo') return 'HIGHER_MGMT';
+  if (username === 'stock_keeper') return 'STOCK';
+
+  if (roles.includes('CEO')) return 'HIGHER_MGMT';
+  if (roles.includes('ADMIN')) return 'ADMIN';
+  if (roles.includes('CFO') || roles.includes('FINANCE_HEAD')) return 'FINANCE';
+  if (roles.includes('BUYING_HEAD') || roles.includes('BUYING_EMPLOYEE')) return 'PROCUREMENT';
+  if (roles.includes('STOCK_HEAD') || roles.includes('STOCK_EMPLOYEE')) return 'STOCK';
+  if (roles.some(role => role.endsWith('_HEAD'))) return 'DEPT_HEAD';
+  return 'EMPLOYEE';
+}
+
+function approvalStageForPath(pathname: string): string | undefined {
+  const slug = (pathname || '').split('/')[2]?.toLowerCase() || '';
+  return APPROVAL_STAGE_ROUTES[slug];
+}
+
 interface Props {
   path: string;
   company: string;
@@ -76,7 +123,7 @@ export const pathToTab = (pathname: string): string => {
   const seg = (pathname || '').split('/')[2]?.toLowerCase() || '';
   if (!seg || seg === 'overview' || seg === 'dashboard' || seg === 'executive-dashboard') return 'overview';
   if (seg === 'purchase-requests' || seg === 'purchase-requisitions' || seg === 'requisitions') return 'requisitions';
-  if (seg === 'approvals-sign-offs' || seg === 'approval-engine' || seg === 'approvals') return 'approvals';
+  if (seg === 'approvals-sign-offs' || seg === 'approval-engine' || seg === 'approvals' || APPROVAL_STAGE_ROUTES[seg]) return 'approvals';
   if (seg === 'quotes-price-comparison' || seg === 'comparative-statements' || seg === 'comparative') return 'comparative';
   if (seg === 'purchase-orders-po' || seg === 'purchase-orders' || seg === 'orders') return 'orders';
   if (seg === 'goods-receiving-inspection' || seg === 'goods-receiving' || seg === 'goods-receipt' || seg === 'goods-receipts' || seg === 'receipts') return 'receipts';
@@ -130,7 +177,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
     const matched = pathToTab(path);
     setActiveTab(matched);
   }, [path]);
-  const [persona, setPersona] = useState<ProcurementPersona>('SUPERADMIN');
+  const [persona, setPersona] = useState<ProcurementPersona>(() => resolveProcurementPersona(currentUser, roles));
   const [settings, setSettings] = useState<ProcurementSettings | null>(null);
   const [categories, setCategories] = useState<PurchaseCategory[]>([]);
   const [roleMatrix, setRoleMatrix] = useState<RoleMatrixItem[]>([]);
@@ -141,35 +188,20 @@ export const ProcurementWorkspace: React.FC<Props> = ({
 
   // Initialize persona based on logged-in user
   useEffect(() => {
-    if (currentUser?.username === 'employee') {
-      setPersona('EMPLOYEE');
-    } else if (currentUser?.username === 'dept_head') {
-      setPersona('DEPT_HEAD');
-    } else if (currentUser?.username === 'admin_officer') {
-      setPersona('ADMIN');
-    } else if (currentUser?.username === 'procurement') {
-      setPersona('PROCUREMENT');
-    } else if (currentUser?.username === 'cfo') {
-      setPersona('FINANCE');
-    } else if (currentUser?.username === 'ceo') {
-      setPersona('HIGHER_MGMT');
-    } else if (currentUser?.username === 'stock_keeper') {
-      setPersona('STOCK');
-    } else {
-      setPersona('SUPERADMIN');
-    }
+    const nextPersona = resolveProcurementPersona(currentUser, roles);
+    setPersona(nextPersona);
 
     const seg = (path || '').split('/')[2];
     if (!seg || seg === 'overview' || seg === 'dashboard') {
-      if (currentUser?.username === 'employee' || currentUser?.username === 'dept_head') {
+      if (nextPersona === 'EMPLOYEE' || nextPersona === 'DEPT_HEAD') {
         setActiveTab('requisitions');
-      } else if (currentUser?.username === 'admin_officer' || currentUser?.username === 'ceo') {
+      } else if (nextPersona === 'ADMIN' || nextPersona === 'HIGHER_MGMT') {
         setActiveTab('approvals');
-      } else if (currentUser?.username === 'procurement') {
+      } else if (nextPersona === 'PROCUREMENT') {
         setActiveTab('comparative');
-      } else if (currentUser?.username === 'cfo') {
+      } else if (nextPersona === 'FINANCE') {
         setActiveTab('matching');
-      } else if (currentUser?.username === 'stock_keeper') {
+      } else if (nextPersona === 'STOCK') {
         setActiveTab('receipts');
       }
     }
@@ -276,20 +308,23 @@ export const ProcurementWorkspace: React.FC<Props> = ({
   // Role Access Guard: ensure non-superadmins are strictly locked to their allowed tabs
   useEffect(() => {
     const isActualSuperAdmin = isSuperAdmin(roles) || currentUser?.username === 'khizra';
+    const stageRoute = approvalStageForPath(path);
+    const authorizedStageRoute = Boolean(stageRoute && PERSONA_APPROVAL_STAGES[persona].includes(stageRoute));
     if (!isActualSuperAdmin && persona !== 'SUPERADMIN') {
       const allowedKeys = currentTabs.map(t => t.key);
-      if (!allowedKeys.includes(activeTab)) {
+      const unauthorizedStageRoute = Boolean(stageRoute && !authorizedStageRoute);
+      if (unauthorizedStageRoute || (!allowedKeys.includes(activeTab) && !authorizedStageRoute)) {
         const fallback = allowedKeys[0] || 'requisitions';
-        if (activeTab !== fallback) {
-          setActiveTab(fallback);
-          const slug = tabToSlug[fallback] || fallback;
+        const fallbackPath = '/procurement/' + (tabToSlug[fallback] || fallback);
+        if (activeTab !== fallback) setActiveTab(fallback);
+        if (activeTab !== fallback || unauthorizedStageRoute) {
           if (onNavigate) {
-            onNavigate('/procurement/' + slug);
+            onNavigate(fallbackPath);
           }
         }
       }
     }
-  }, [persona, activeTab, currentTabs, onNavigate, roles, currentUser]);
+  }, [persona, activeTab, currentTabs, onNavigate, roles, currentUser, path]);
 
 
   return (
@@ -451,6 +486,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
           notify={notify}
           persona={persona}
           currentUser={currentUser}
+          initialStageFilter={approvalStageForPath(path)}
         />
       )}
 

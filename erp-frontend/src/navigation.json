@@ -81,6 +81,46 @@
         "kind": "Workspace"
       },
       {
+        "label": "Admin Gatekeeping",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Procurement Sourcing",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
+        "label": "CFO Financial Review",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Executive Board Approval",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Finance Funds Lock",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Admin Completeness Audit",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Ready for Purchase Order",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
+        "label": "Completed Files",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
         "label": "Quotes & Price Comparison",
         "target": "Comparative Statements",
         "kind": "DocType"
