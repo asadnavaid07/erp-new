@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.cash_management import AuditLog
 from app.models.hr import (
-    HrAttendanceRecord, HrExpenseClaim, HrHelpdeskTicket, HrLeaveRequest, HrPortalSnapshot,
-    HrTravelRequest, TaxDeclaration,
+    HrAttendanceRecord, HrCompanyLetter, HrEmployee, HrExpenseClaim, HrHelpdeskTicket,
+    HrLeaveRequest, HrPortalSnapshot, HrTravelRequest, TaxDeclaration,
 )
 from app.models.security import User
 from app.security import EMPLOYEE_ROLE_NAMES, require_employee, require_roles
@@ -55,6 +55,50 @@ class LeaveRequestCreate(BaseModel):
     end_date: date
     is_half_day: bool = False
     reason: str = Field(min_length=1, max_length=5000)
+    department: str | None = None
+
+
+class EmployeeCreateOrUpdate(BaseModel):
+    id: str | None = None
+    code: str | None = None
+    name: str = Field(min_length=1, max_length=120)
+    email: str | None = None
+    phone: str = ""
+    avatar: str = ""
+    gender: str = "Male"
+    dob: str = ""
+    cnic: str = ""
+    department: str = Field(min_length=1, max_length=120)
+    designation: str = Field(min_length=1, max_length=120)
+    joiningDate: str = ""
+    status: str = "Active"
+    employmentType: str = "Full Time"
+    reportsTo: str = ""
+    reportingHead: str = ""
+    location: str = "Lahore HQ"
+    baseSalary: Decimal = Field(default=Decimal("0"), ge=0)
+    bankName: str = ""
+    iban: str = ""
+    bloodGroup: str = ""
+    emergencyContact: dict[str, Any] = {}
+    assets: list[dict[str, Any]] = []
+    onboardingChecklist: list[dict[str, Any]] = []
+    exitDetails: dict[str, Any] | None = None
+
+
+class CompanyLetterCreate(BaseModel):
+    letter_type: Literal[
+        "Salary Verification Letter",
+        "Employment Certificate (Bonafide)",
+        "Embassy / Visa No Objection Certificate (NOC)",
+        "Experience & Relieving Certificate",
+    ]
+    recipient: str = Field(min_length=1, max_length=200)
+    purpose: str = Field(min_length=1, max_length=500)
+    employee_id: int | None = None
+    employee_name: str | None = None
+    department: str | None = None
+    content: str | None = None
 
 
 class LeaveDecision(BaseModel):
@@ -97,6 +141,176 @@ class TaxDeclarationDecision(BaseModel):
     status: Literal["Verified", "Rejected"]
     verified_amount: Decimal = Field(default=Decimal("0"), ge=0, max_digits=18, decimal_places=2)
     note: str | None = Field(default=None, max_length=2000)
+
+
+BASELINE_EMPLOYEES = [
+    {
+        "code": "ARG-EMP-0101", "name": "Tariq Khan", "email": "tariq.khan@arg.com", "phone": "+92 300 1234567",
+        "avatar": "TK", "gender": "Male", "dob": "1992-04-15", "cnic": "35202-4910293-1",
+        "department": "Manufacturing", "designation": "Senior Spinning Specialist", "joining_date": "2021-03-15",
+        "status": "Active", "employment_type": "Full Time", "reports_to": "Muhammad Usman", "reporting_head": "Muhammad Usman",
+        "location": "Lahore HQ", "base_salary": Decimal("145000"), "bank_name": "Meezan Bank Limited",
+        "iban": "PK45MEZN0001029384756102", "blood_group": "B+",
+        "emergency_contact": {"name": "Rashid Khan", "phone": "+92 321 9876543", "relation": "Brother"},
+        "assets": [
+            {"id": "ast-1", "code": "AST-IT-0089", "name": "Lenovo ThinkPad E14 Gen 4", "category": "IT Asset", "serialNo": "PF-491204", "issuedDate": "2021-03-20", "condition": "Good"},
+            {"id": "ast-2", "code": "AST-ID-1029", "name": "Biometric Access Keycard", "category": "Security", "serialNo": "CRD-8492", "issuedDate": "2021-03-15", "condition": "Active"}
+        ],
+        "onboarding_checklist": [
+            {"id": "ob-1", "task": "CNIC & Educational Degrees Verification", "assignedTo": "HR Compliance", "completed": True, "completedDate": "2021-03-14"},
+            {"id": "ob-2", "task": "ERP Account & Company Email Creation", "assignedTo": "IT Systems", "completed": True, "completedDate": "2021-03-15"}
+        ],
+    },
+    {
+        "code": "ARG-EMP-0012", "name": "Muhammad Usman", "email": "muhammad.usman@arg.com", "phone": "+92 301 8492011",
+        "avatar": "MU", "gender": "Male", "dob": "1984-11-20", "cnic": "35201-1928491-1",
+        "department": "Manufacturing", "designation": "Head of Production & Plant Operations", "joining_date": "2018-01-10",
+        "status": "Active", "employment_type": "Full Time", "reports_to": "Mian Muhammad", "reporting_head": "Mian Muhammad",
+        "location": "Lahore HQ", "base_salary": Decimal("320000"), "bank_name": "Habib Bank Limited (HBL)",
+        "iban": "PK36HABB0002938491029384", "blood_group": "O+",
+        "emergency_contact": {"name": "Farida Usman", "phone": "+92 333 4920194", "relation": "Spouse"},
+        "assets": [], "onboarding_checklist": [],
+    },
+    {
+        "code": "ARG-EMP-0008", "name": "Syed Ali Shah", "email": "ali.shah@arg.com", "phone": "+92 332 5019284",
+        "avatar": "AS", "gender": "Male", "dob": "1986-07-25", "cnic": "35202-3948192-5",
+        "department": "Admin", "designation": "Senior Administration & Facility Officer", "joining_date": "2019-06-01",
+        "status": "Active", "employment_type": "Full Time", "reports_to": "Farhan Zaidi", "reporting_head": "Farhan Zaidi",
+        "location": "Lahore HQ", "base_salary": Decimal("185000"), "bank_name": "Bank Alfalah",
+        "iban": "PK12ALFH0003948192849102", "blood_group": "A+",
+        "emergency_contact": {"name": "Zahra Shah", "phone": "+92 345 8492019", "relation": "Spouse"},
+        "assets": [], "onboarding_checklist": [],
+    },
+    {
+        "code": "ARG-EMP-0004", "name": "Farhan Zaidi", "email": "farhan.zaidi@arg.com", "phone": "+92 300 8472910",
+        "avatar": "FZ", "gender": "Male", "dob": "1980-02-14", "cnic": "35202-8392019-3",
+        "department": "Finance & Accounts", "designation": "Chief Financial Officer (CFO)", "joining_date": "2016-09-01",
+        "status": "Active", "employment_type": "Full Time", "reports_to": "Mian Muhammad", "reporting_head": "Mian Muhammad",
+        "location": "Lahore HQ", "base_salary": Decimal("450000"), "bank_name": "Standard Chartered Bank",
+        "iban": "PK89SCBL0004829102938471", "blood_group": "B+",
+        "emergency_contact": {"name": "Nida Zaidi", "phone": "+92 321 8492019", "relation": "Spouse"},
+        "assets": [], "onboarding_checklist": [],
+    },
+    {
+        "code": "ARG-EMP-0018", "name": "Bilal Ahmed", "email": "bilal.ahmed@arg.com", "phone": "+92 321 4820194",
+        "avatar": "BA", "gender": "Male", "dob": "1988-09-30", "cnic": "35201-8492019-7",
+        "department": "Buying & Procurement", "designation": "Procurement & Sourcing Director", "joining_date": "2020-02-01",
+        "status": "Active", "employment_type": "Full Time", "reports_to": "Farhan Zaidi", "reporting_head": "Farhan Zaidi",
+        "location": "Lahore HQ", "base_salary": Decimal("240000"), "bank_name": "Faysal Bank",
+        "iban": "PK29FAYS0003948192039481", "blood_group": "AB+",
+        "emergency_contact": {"name": "Ahmed Din", "phone": "+92 300 4820192", "relation": "Father"},
+        "assets": [], "onboarding_checklist": [],
+    },
+    {
+        "code": "ARG-EMP-0022", "name": "Amina Sheikh", "email": "amina.sheikh@arg.com", "phone": "+92 334 9102938",
+        "avatar": "AS", "gender": "Female", "dob": "1993-12-05", "cnic": "35202-9182736-4",
+        "department": "HR & Admin", "designation": "HR Operations & Talent Specialist", "joining_date": "2021-08-15",
+        "status": "Active", "employment_type": "Full Time", "reports_to": "Syed Ali Shah", "reporting_head": "Syed Ali Shah",
+        "location": "Lahore HQ", "base_salary": Decimal("135000"), "bank_name": "United Bank Limited (UBL)",
+        "iban": "PK55UBLB0002938471928374", "blood_group": "O-",
+        "emergency_contact": {"name": "Sadia Sheikh", "phone": "+92 312 9482019", "relation": "Sister"},
+        "assets": [], "onboarding_checklist": [],
+    },
+    {
+        "code": "ARG-EMP-0031", "name": "Hamid Raza", "email": "hamid.raza@arg.com", "phone": "+92 313 4920194",
+        "avatar": "HR", "gender": "Male", "dob": "1990-03-18", "cnic": "35201-9284719-1",
+        "department": "Warehouse & Store", "designation": "Warehouse & General Store In-Charge", "joining_date": "2019-11-01",
+        "status": "Active", "employment_type": "Full Time", "reports_to": "Syed Ali Shah", "reporting_head": "Syed Ali Shah",
+        "location": "Lahore HQ", "base_salary": Decimal("110000"), "bank_name": "Allied Bank Limited (ABL)",
+        "iban": "PK19ABPA0004928192039481", "blood_group": "A-",
+        "emergency_contact": {"name": "Qasim Raza", "phone": "+92 322 8492019", "relation": "Brother"},
+        "assets": [], "onboarding_checklist": [],
+    },
+    {
+        "code": "ARG-EMP-0001", "name": "Mian Muhammad", "email": "mian.muhammad@arg.com", "phone": "+92 300 0000001",
+        "avatar": "MM", "gender": "Male", "dob": "1965-01-01", "cnic": "35202-0000001-1",
+        "department": "Executive Office", "designation": "Group Chief Executive Officer (CEO)", "joining_date": "2010-01-01",
+        "status": "Active", "employment_type": "Full Time", "reports_to": "Board of Directors", "reporting_head": "Board of Directors",
+        "location": "Lahore HQ", "base_salary": Decimal("850000"), "bank_name": "Meezan Bank Limited",
+        "iban": "PK45MEZN0000000000000001", "blood_group": "O+",
+        "emergency_contact": {"name": "Salma Muhammad", "phone": "+92 300 0000002", "relation": "Spouse"},
+        "assets": [], "onboarding_checklist": [],
+    },
+]
+
+DEMO_USERNAME_MAP = {
+    "employee": ("Tariq Khan", "Manufacturing", "Senior Spinning Specialist"),
+    "dept_head": ("Muhammad Usman", "Manufacturing", "Head of Production & Plant Operations"),
+    "hr_officer": ("Amina Sheikh", "HR & Admin", "HR Operations & Talent Specialist"),
+    "admin_officer": ("Syed Ali Shah", "Admin", "Senior Administration & Facility Officer"),
+    "procurement": ("Bilal Ahmed", "Buying & Procurement", "Procurement & Sourcing Director"),
+    "cfo": ("Farhan Zaidi", "Finance & Accounts", "Chief Financial Officer (CFO)"),
+    "ceo": ("Mian Muhammad", "Executive Office", "Group Chief Executive Officer (CEO)"),
+    "stock_keeper": ("Hamid Raza", "Warehouse & Store", "Warehouse & General Store In-Charge"),
+    "khizra": ("Khizra", "Executive Management", "ERP Super Administrator"),
+}
+
+
+def _resolve_employee_context(user: User, db: Session, fallback_dept: str = "Unassigned") -> tuple[str, str]:
+    emp = db.query(HrEmployee).filter(
+        (HrEmployee.user_id == user.id) |
+        (HrEmployee.email == user.username) |
+        (HrEmployee.name.ilike(user.username))
+    ).first()
+    if emp:
+        return emp.name, emp.department
+
+    uname = (user.username or "").lower().strip()
+    if uname in DEMO_USERNAME_MAP:
+        mapped_name, mapped_dept, _ = DEMO_USERNAME_MAP[uname]
+        return mapped_name, mapped_dept
+
+    dept = fallback_dept if fallback_dept and fallback_dept != "Unassigned" else "General"
+    return user.username, dept
+
+
+def _employee_response(item: HrEmployee) -> dict:
+    return {
+        "id": f"emp-{item.id:03d}",
+        "dbId": item.id,
+        "code": item.employee_code,
+        "name": item.name,
+        "email": item.email,
+        "phone": item.phone,
+        "avatar": item.avatar or "".join([p[0] for p in item.name.split() if p])[:2].upper(),
+        "gender": item.gender,
+        "dob": item.dob,
+        "cnic": item.cnic,
+        "department": item.department,
+        "designation": item.designation,
+        "joiningDate": item.joining_date,
+        "status": item.status,
+        "employmentType": item.employment_type,
+        "reportsTo": item.reports_to,
+        "reportingHead": item.reporting_head or item.reports_to,
+        "location": item.location,
+        "baseSalary": float(item.base_salary),
+        "bankName": item.bank_name,
+        "iban": item.iban,
+        "bloodGroup": item.blood_group,
+        "emergencyContact": item.emergency_contact or {},
+        "assets": item.assets or [],
+        "onboardingChecklist": item.onboarding_checklist or [],
+        "exitDetails": item.exit_details,
+    }
+
+
+def _letter_response(item: HrCompanyLetter) -> dict:
+    return {
+        "id": str(item.id),
+        "letterRef": item.letter_ref,
+        "employeeId": str(item.employee_id),
+        "employeeName": item.employee_name,
+        "department": item.department,
+        "letterType": item.letter_type,
+        "recipient": item.recipient,
+        "purpose": item.purpose,
+        "content": item.content,
+        "signatoryName": item.signatory_name,
+        "signatoryTitle": item.signatory_title,
+        "status": item.status,
+        "issuedAt": item.issued_at.isoformat(),
+    }
 
 
 def _local_now() -> datetime:
@@ -193,8 +407,9 @@ def create_leave_request(
     if payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="End date must be on or after the start date")
     total_days = Decimal("0.5") if payload.is_half_day else Decimal((payload.end_date - payload.start_date).days + 1)
+    emp_name, emp_dept = _resolve_employee_context(user, db, payload.department or "Unassigned")
     item = HrLeaveRequest(
-        employee_id=user.id, employee_name=user.username, department="Unassigned",
+        employee_id=user.id, employee_name=emp_name, department=emp_dept,
         leave_type=payload.leave_type, start_date=payload.start_date, end_date=payload.end_date,
         total_days=total_days, is_half_day=payload.is_half_day, reason=reason,
         status="Pending Approval", applied_on=_local_now(),
@@ -255,8 +470,9 @@ def check_in(
     location = payload.location.strip()
     if not location:
         raise HTTPException(status_code=422, detail="Check-in location is required")
+    emp_name, emp_dept = _resolve_employee_context(user, db)
     item = HrAttendanceRecord(
-        employee_id=user.id, employee_name=user.username, department="Unassigned",
+        employee_id=user.id, employee_name=emp_name, department=emp_dept,
         attendance_date=now.date(), check_in=now, location=location, status="Present",
     )
     db.add(item)
@@ -303,8 +519,9 @@ def create_expense_claim(
     description = payload.description.strip()
     if not description:
         raise HTTPException(status_code=422, detail="An expense description is required")
+    emp_name, emp_dept = _resolve_employee_context(user, db)
     item = HrExpenseClaim(
-        employee_id=user.id, employee_name=user.username, department="Unassigned",
+        employee_id=user.id, employee_name=emp_name, department=emp_dept,
         expense_date=payload.expense_date, category=payload.category, amount=payload.amount,
         description=description, has_receipt=payload.has_receipt, receipt_name=payload.receipt_name,
         status="Submitted",
@@ -355,8 +572,9 @@ def create_travel_request(
         raise HTTPException(status_code=422, detail="Destination and purpose are required")
     if payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="End date must be on or after the start date")
+    emp_name, emp_dept = _resolve_employee_context(user, db)
     item = HrTravelRequest(
-        employee_id=user.id, employee_name=user.username, department="Unassigned",
+        employee_id=user.id, employee_name=emp_name, department=emp_dept,
         destination=destination, start_date=payload.start_date, end_date=payload.end_date,
         purpose=purpose, estimated_expense=payload.estimated_expense,
         advance_requested=payload.advance_requested, status="Pending Approval",
@@ -416,6 +634,39 @@ def update_helpdesk_ticket(
     return _ticket_response(item)
 
 
+def _seed_employees_if_empty(db: Session) -> None:
+    count = db.query(HrEmployee).count()
+    if count == 0:
+        for b in BASELINE_EMPLOYEES:
+            emp = HrEmployee(
+                employee_code=b["code"],
+                name=b["name"],
+                email=b["email"],
+                phone=b["phone"],
+                avatar=b["avatar"],
+                gender=b["gender"],
+                dob=b["dob"],
+                cnic=b["cnic"],
+                department=b["department"],
+                designation=b["designation"],
+                joining_date=b["joining_date"],
+                status=b["status"],
+                employment_type=b["employment_type"],
+                reports_to=b["reports_to"],
+                reporting_head=b["reporting_head"],
+                location=b["location"],
+                base_salary=b["base_salary"],
+                bank_name=b["bank_name"],
+                iban=b["iban"],
+                blood_group=b["blood_group"],
+                emergency_contact=b["emergency_contact"],
+                assets=b["assets"],
+                onboarding_checklist=b["onboarding_checklist"],
+            )
+            db.add(emp)
+        db.commit()
+
+
 @router.get("/portal-data/{module}")
 def get_portal_data(
     module: str,
@@ -424,6 +675,10 @@ def get_portal_data(
 ):
     if module not in PORTAL_SNAPSHOT_MODULES:
         raise HTTPException(status_code=404, detail="HR portal data module not found")
+    if module == "employees":
+        _seed_employees_if_empty(db)
+        items = db.query(HrEmployee).order_by(HrEmployee.id.asc()).all()
+        return {"payload": [_employee_response(item) for item in items]}
     snapshot = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == module).first()
     return {"payload": snapshot.payload if snapshot else None}
 
@@ -445,7 +700,229 @@ def save_portal_data(
         snapshot.payload = payload.payload
         snapshot.updated_by = user.id
     db.commit()
+
+    if module == "employees" and isinstance(payload.payload, list):
+        for raw in payload.payload:
+            if isinstance(raw, dict) and raw.get("name"):
+                code = raw.get("code") or ""
+                existing = db.query(HrEmployee).filter(HrEmployee.employee_code == code).first() if code else None
+                if not existing:
+                    existing = db.query(HrEmployee).filter(HrEmployee.name.ilike(raw.get("name"))).first()
+                if not existing:
+                    new_code = code or f"ARG-EMP-{(db.query(HrEmployee).count() + 101):04d}"
+                    created = HrEmployee(
+                        employee_code=new_code,
+                        name=raw.get("name", "").strip(),
+                        email=raw.get("email", "").strip() or f"{raw.get('name', '').lower().replace(' ', '.')}@arg.com",
+                        phone=raw.get("phone", ""),
+                        avatar=raw.get("avatar", ""),
+                        gender=raw.get("gender", "Male"),
+                        dob=raw.get("dob", ""),
+                        cnic=raw.get("cnic", ""),
+                        department=raw.get("department", "Manufacturing"),
+                        designation=raw.get("designation", "Staff"),
+                        joining_date=raw.get("joiningDate", _local_now().date().isoformat()),
+                        status=raw.get("status", "Active"),
+                        employment_type=raw.get("employmentType", "Full Time"),
+                        reports_to=raw.get("reportsTo", ""),
+                        reporting_head=raw.get("reportingHead", raw.get("reportsTo", "")),
+                        location=raw.get("location", "Lahore HQ"),
+                        base_salary=Decimal(str(raw.get("baseSalary", 0))),
+                        bank_name=raw.get("bankName", ""),
+                        iban=raw.get("iban", ""),
+                        blood_group=raw.get("bloodGroup", ""),
+                        emergency_contact=raw.get("emergencyContact", {}),
+                        assets=raw.get("assets", []),
+                        onboarding_checklist=raw.get("onboardingChecklist", []),
+                    )
+                    db.add(created)
+        db.commit()
+
     return snapshot.payload
+
+
+@router.get("/employees")
+def list_employees(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    _seed_employees_if_empty(db)
+    items = db.query(HrEmployee).order_by(HrEmployee.id.asc()).all()
+    return [_employee_response(item) for item in items]
+
+
+@router.post("/employees", status_code=status.HTTP_201_CREATED)
+def create_or_update_employee(
+    payload: EmployeeCreateOrUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    _seed_employees_if_empty(db)
+    existing = None
+    if payload.code:
+        existing = db.query(HrEmployee).filter(HrEmployee.employee_code == payload.code.strip()).first()
+    if not existing and payload.name:
+        existing = db.query(HrEmployee).filter(HrEmployee.name.ilike(payload.name.strip())).first()
+
+    code = payload.code.strip() if payload.code else f"ARG-EMP-{(db.query(HrEmployee).count() + 101):04d}"
+    email = payload.email.strip() if payload.email else f"{payload.name.lower().replace(' ', '.')}@arg.com"
+    avatar = payload.avatar.strip() if payload.avatar else "".join([p[0] for p in payload.name.split() if p])[:2].upper()
+
+    if existing:
+        existing.name = payload.name.strip()
+        existing.email = email
+        existing.phone = payload.phone.strip()
+        existing.avatar = avatar
+        existing.gender = payload.gender
+        existing.dob = payload.dob
+        existing.cnic = payload.cnic.strip()
+        existing.department = payload.department.strip()
+        existing.designation = payload.designation.strip()
+        if payload.joiningDate:
+            existing.joining_date = payload.joiningDate
+        existing.status = payload.status
+        existing.employment_type = payload.employmentType
+        existing.reports_to = payload.reportsTo.strip()
+        existing.reporting_head = payload.reportingHead.strip() or payload.reportsTo.strip()
+        existing.location = payload.location
+        existing.base_salary = payload.baseSalary
+        existing.bank_name = payload.bankName.strip()
+        existing.iban = payload.iban.strip()
+        existing.blood_group = payload.bloodGroup
+        if payload.emergencyContact:
+            existing.emergency_contact = payload.emergencyContact
+        if payload.assets:
+            existing.assets = payload.assets
+        if payload.onboardingChecklist:
+            existing.onboarding_checklist = payload.onboardingChecklist
+        if payload.exitDetails is not None:
+            existing.exit_details = payload.exitDetails
+        emp = existing
+        action = "UPDATE_EMPLOYEE"
+    else:
+        emp = HrEmployee(
+            employee_code=code,
+            name=payload.name.strip(),
+            email=email,
+            phone=payload.phone.strip(),
+            avatar=avatar,
+            gender=payload.gender,
+            dob=payload.dob,
+            cnic=payload.cnic.strip(),
+            department=payload.department.strip(),
+            designation=payload.designation.strip(),
+            joining_date=payload.joiningDate or _local_now().date().isoformat(),
+            status=payload.status,
+            employment_type=payload.employmentType,
+            reports_to=payload.reportsTo.strip(),
+            reporting_head=payload.reportingHead.strip() or payload.reportsTo.strip(),
+            location=payload.location,
+            base_salary=payload.baseSalary,
+            bank_name=payload.bankName.strip(),
+            iban=payload.iban.strip(),
+            blood_group=payload.bloodGroup,
+            emergency_contact=payload.emergencyContact or {},
+            assets=payload.assets or [],
+            onboarding_checklist=payload.onboardingChecklist or [],
+            exit_details=payload.exitDetails,
+        )
+        db.add(emp)
+        action = "CREATE_EMPLOYEE"
+
+    db.flush()
+    db.add(AuditLog(
+        user_id=user.id,
+        action=action,
+        entity_type="HrEmployee",
+        entity_id=str(emp.id),
+        new_values={
+            "code": emp.employee_code,
+            "name": emp.name,
+            "department": emp.department,
+            "designation": emp.designation,
+        },
+    ))
+    db.commit()
+    db.refresh(emp)
+
+    try:
+        all_emps = [_employee_response(e) for e in db.query(HrEmployee).order_by(HrEmployee.id.asc()).all()]
+        snap = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == "employees").first()
+        if snap is None:
+            snap = HrPortalSnapshot(module="employees", payload=all_emps, updated_by=user.id)
+            db.add(snap)
+        else:
+            snap.payload = all_emps
+            snap.updated_by = user.id
+        db.commit()
+    except Exception:
+        pass
+
+    return _employee_response(emp)
+
+
+@router.get("/letters")
+def list_company_letters(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user)
+):
+    query = db.query(HrCompanyLetter)
+    if not any(role.name in HR_PORTAL_ROLES for role in user.roles):
+        query = query.filter(HrCompanyLetter.employee_id == user.id)
+    return [_letter_response(item) for item in query.order_by(HrCompanyLetter.issued_at.desc(), HrCompanyLetter.id.desc()).all()]
+
+
+@router.post("/letters", status_code=status.HTTP_201_CREATED)
+def create_company_letter(
+    payload: CompanyLetterCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    target_emp_id = payload.employee_id if (payload.employee_id and any(role.name in HR_PORTAL_ROLES for role in user.roles)) else user.id
+    target_user = db.get(User, target_emp_id) or user
+    emp_name, emp_dept = _resolve_employee_context(target_user, db, payload.department or "Unassigned")
+    if payload.employee_name:
+        emp_name = payload.employee_name
+    if payload.department:
+        emp_dept = payload.department
+
+    recipient = payload.recipient.strip()
+    purpose = payload.purpose.strip()
+    if not recipient or not purpose:
+        raise HTTPException(status_code=422, detail="Letter recipient and purpose are required")
+
+    item = HrCompanyLetter(
+        letter_ref="PENDING",
+        employee_id=target_emp_id,
+        employee_name=emp_name,
+        department=emp_dept,
+        letter_type=payload.letter_type,
+        recipient=recipient,
+        purpose=purpose,
+        content=payload.content,
+        signatory_name="Syed Ali Shah",
+        signatory_title="Senior Administration & HR Officer",
+        status="Issued",
+        issued_at=_local_now(),
+    )
+    db.add(item)
+    db.flush()
+    item.letter_ref = f"ARG-HR-{item.issued_at.year}-{item.id:04d}"
+    db.add(AuditLog(
+        user_id=user.id,
+        action="ISSUE_LETTER",
+        entity_type="HrCompanyLetter",
+        entity_id=str(item.id),
+        new_values={
+            "letter_ref": item.letter_ref,
+            "letter_type": item.letter_type,
+            "employee": emp_name,
+            "recipient": recipient,
+        },
+    ))
+    db.commit()
+    db.refresh(item)
+    return _letter_response(item)
 
 
 @router.post("/helpdesk/tickets", status_code=status.HTTP_201_CREATED)
@@ -458,9 +935,10 @@ def create_helpdesk_ticket(
     description = payload.description.strip()
     if not subject or not description:
         raise HTTPException(status_code=422, detail="Ticket subject and description are required")
+    emp_name, emp_dept = _resolve_employee_context(user, db)
     item = HrHelpdeskTicket(
-        ticket_no="PENDING", employee_id=user.id, employee_name=user.username,
-        category=payload.category, subject=subject, description=description, priority=payload.priority,
+        ticket_no="PENDING", employee_id=user.id, employee_name=emp_name,
+        department=emp_dept, category=payload.category, subject=subject, description=description, priority=payload.priority,
     )
     db.add(item)
     db.flush()

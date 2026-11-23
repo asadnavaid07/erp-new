@@ -129,3 +129,58 @@ class HrPortalSnapshot(Base):
     payload: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     updated_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class HrEmployee(Base):
+    """Production employee master record persisted in PostgreSQL / SQLite."""
+
+    __tablename__ = "hr_employees"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    employee_code: Mapped[str] = mapped_column(String(40), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    email: Mapped[str] = mapped_column(String(120), nullable=False)
+    phone: Mapped[str] = mapped_column(String(60), nullable=False, default="")
+    avatar: Mapped[str] = mapped_column(String(10), nullable=False, default="")
+    gender: Mapped[str] = mapped_column(String(20), nullable=False, default="Male")
+    dob: Mapped[str] = mapped_column(String(20), nullable=False, default="")
+    cnic: Mapped[str] = mapped_column(String(30), nullable=False, default="")
+    department: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    designation: Mapped[str] = mapped_column(String(120), nullable=False)
+    joining_date: Mapped[str] = mapped_column(String(20), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="Active")
+    employment_type: Mapped[str] = mapped_column(String(30), nullable=False, default="Full Time")
+    reports_to: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    reporting_head: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    location: Mapped[str] = mapped_column(String(120), nullable=False, default="Lahore HQ")
+    base_salary: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    bank_name: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    iban: Mapped[str] = mapped_column(String(60), nullable=False, default="")
+    blood_group: Mapped[str] = mapped_column(String(10), nullable=False, default="")
+    emergency_contact: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    assets: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    onboarding_checklist: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    exit_details: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class HrCompanyLetter(Base):
+    """Official company letters, bonafide certificates, and NOC records."""
+
+    __tablename__ = "hr_company_letters"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    letter_ref: Mapped[str] = mapped_column(String(60), unique=True, nullable=False, index=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True)
+    employee_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    department: Mapped[str] = mapped_column(String(120), nullable=False, default="Unassigned")
+    letter_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    recipient: Mapped[str] = mapped_column(String(200), nullable=False)
+    purpose: Mapped[str] = mapped_column(String(500), nullable=False)
+    content: Mapped[str | None] = mapped_column(Text)
+    signatory_name: Mapped[str] = mapped_column(String(120), nullable=False, default="Syed Ali Shah")
+    signatory_title: Mapped[str] = mapped_column(String(120), nullable=False, default="Senior Administration & HR Officer")
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="Issued")
+    issued_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)

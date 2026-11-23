@@ -155,43 +155,36 @@ def _upgrade_cash_user_foreign_keys() -> None:
 def migrate_and_seed() -> None:
     """Create missing tables and safe baseline records; never set an opening balance."""
     Base.metadata.create_all(bind=engine)
-    _upgrade_cash_user_foreign_keys()
+    if engine.dialect.name == "sqlite":
+        _upgrade_cash_user_foreign_keys()
+
     with engine.begin() as connection:
         connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_expense_attachment_expense_hash ON expense_attachments (expense_id, file_hash)"))
+
     with engine.begin() as connection:
-        connection.execute(text("CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(100) PRIMARY KEY, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)"))
-        connection.execute(
-            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
-            {"version": MIGRATION_ID},
-        )
-        connection.execute(
-            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
-            {"version": IDENTITY_MIGRATION_ID},
-        )
-        connection.execute(
-            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
-            {"version": CASH_RECONCILIATION_REQUESTS_MIGRATION_ID},
-        )
-        connection.execute(
-            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
-            {"version": ADDITIONAL_CASH_REQUESTS_MIGRATION_ID},
-        )
-        connection.execute(
-            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
-            {"version": BUYING_MIGRATION_ID},
-        )
-        connection.execute(
-            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
-            {"version": MANUFACTURING_MIGRATION_ID},
-        )
-        connection.execute(
-            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
-            {"version": PAYMENTS_MIGRATION_ID},
-        )
-        connection.execute(
-            text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
-            {"version": QUALITY_MIGRATION_ID},
-        )
+        connection.execute(text("CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(100) PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)"))
+        migration_ids = [
+            MIGRATION_ID,
+            IDENTITY_MIGRATION_ID,
+            CASH_RECONCILIATION_REQUESTS_MIGRATION_ID,
+            ADDITIONAL_CASH_REQUESTS_MIGRATION_ID,
+            BUYING_MIGRATION_ID,
+            MANUFACTURING_MIGRATION_ID,
+            PAYMENTS_MIGRATION_ID,
+            QUALITY_MIGRATION_ID,
+        ]
+        if engine.dialect.name == "sqlite":
+            for version in migration_ids:
+                connection.execute(
+                    text("INSERT OR IGNORE INTO schema_migrations (version) VALUES (:version)"),
+                    {"version": version},
+                )
+        else:
+            for version in migration_ids:
+                connection.execute(
+                    text("INSERT INTO schema_migrations (version) VALUES (:version) ON CONFLICT (version) DO NOTHING"),
+                    {"version": version},
+                )
 
     with Session(engine) as db, db.begin():
         for role_name, description in ROLE_SEEDS:

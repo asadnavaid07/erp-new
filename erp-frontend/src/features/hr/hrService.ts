@@ -199,6 +199,22 @@ export interface TaxDeclaration {
   verificationNote?: string;
 }
 
+export interface CompanyLetter {
+  id: string;
+  letterRef: string;
+  employeeId: string;
+  employeeName: string;
+  department: string;
+  letterType: string;
+  recipient: string;
+  purpose: string;
+  content?: string;
+  signatoryName: string;
+  signatoryTitle: string;
+  status: string;
+  issuedAt: string;
+}
+
 export interface BenefitPolicy {
   id: string;
   title: string;
@@ -1090,6 +1106,7 @@ const KEY_JOBS = 'arg_erp_hr_job_openings';
 const KEY_CANDIDATES = 'arg_erp_hr_candidates';
 const KEY_TRAININGS = 'arg_erp_hr_trainings';
 const KEY_TICKETS = 'arg_erp_hr_tickets';
+const KEY_LETTERS = 'arg_erp_hr_letters';
 
 function loadOrSeed<T>(key: string, seed: T): T {
   try {
@@ -1361,5 +1378,13 @@ export const hrService = {
     const updated = [newTkt, ...list];
     save(KEY_TICKETS, updated);
     return newTkt;
+  },
+
+  getLetters: (): CompanyLetter[] => loadOrSeed(KEY_LETTERS, []),
+  saveLetter: (letter: CompanyLetter): CompanyLetter[] => {
+    const list = hrService.getLetters();
+    const updated = [letter, ...list.filter(l => l.id !== letter.id && l.letterRef !== letter.letterRef)];
+    save(KEY_LETTERS, updated);
+    return updated;
   }
 };

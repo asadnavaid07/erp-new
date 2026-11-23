@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FileText,
   HelpCircle,
@@ -14,7 +14,7 @@ import {
   MessageSquare,
   Award
 } from 'lucide-react';
-import { HrHelpdeskTicket, hrService } from '../hrService';
+import { CompanyLetter, HrHelpdeskTicket, hrService } from '../hrService';
 import { Employee, AttendanceRecord, LeaveRecord } from '../hrService';
 import { api } from '../../../services/api';
 
@@ -48,6 +48,69 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   const [letterRecipient, setLetterRecipient] = useState('To Whom It May Concern');
   const [letterReason, setLetterReason] = useState('Personal bank account and credit evaluation');
   const [previewLetter, setPreviewLetter] = useState(false);
+  const [issuedLetters, setIssuedLetters] = useState<CompanyLetter[]>([]);
+  const [activeLetter, setActiveLetter] = useState<CompanyLetter | null>(null);
+  const [generatingLetter, setGeneratingLetter] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    api<CompanyLetter[]>('/api/hr/letters')
+      .then(res => {
+        if (isMounted && Array.isArray(res)) setIssuedLetters(res);
+      })
+      .catch(() => {
+        if (isMounted) setIssuedLetters(hrService.getLetters());
+      });
+    return () => { isMounted = false; };
+  }, []);
+
+  const handleIssueLetter = async () => {
+    if (!letterRecipient.trim() || !letterReason.trim()) {
+      notify('Please enter the recipient and purpose before generating the letter.');
+      return;
+    }
+    setGeneratingLetter(true);
+    try {
+      const created = await api<CompanyLetter>('/api/hr/letters', {
+        method: 'POST',
+        body: JSON.stringify({
+          letter_type: letterType,
+          recipient: letterRecipient.trim(),
+          purpose: letterReason.trim(),
+          department: currentEmployee?.department,
+          employee_name: currentEmployee?.name || currentUserName,
+        }),
+      });
+      setActiveLetter(created);
+      setIssuedLetters(prev => [created, ...prev.filter(l => l.id !== created.id)]);
+      hrService.saveLetter(created);
+      setPreviewLetter(true);
+      notify(`Official letter ${created.letterRef} generated and saved to database.`);
+    } catch {
+      const ref = `ARG-HR-${new Date().getFullYear()}-${String(issuedLetters.length + 101).padStart(4, '0')}`;
+      const fallbackLetter: CompanyLetter = {
+        id: 'let-' + Date.now(),
+        letterRef: ref,
+        employeeId: currentUserId,
+        employeeName: currentEmployee?.name || currentUserName || 'Staff Member',
+        department: currentEmployee?.department || 'General',
+        letterType,
+        recipient: letterRecipient.trim(),
+        purpose: letterReason.trim(),
+        signatoryName: 'Syed Ali Shah',
+        signatoryTitle: 'Senior Administration & HR Officer',
+        status: 'Issued',
+        issuedAt: new Date().toISOString(),
+      };
+      setActiveLetter(fallbackLetter);
+      setIssuedLetters(prev => [fallbackLetter, ...prev]);
+      hrService.saveLetter(fallbackLetter);
+      setPreviewLetter(true);
+      notify(`Official letter ${ref} preview ready.`);
+    } finally {
+      setGeneratingLetter(false);
+    }
+  };
 
   // Helpdesk form
   const [showTicketModal, setShowTicketModal] = useState(false);
@@ -254,6 +317,8 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                   style={{ width: '100%', padding: '5px 10px', fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
                   onClick={() => {
                     setLetterType(letItem.title);
+                    setActiveLetter(null);
+                    setPreviewLetter(false);
                     setShowLetterModal(true);
                   }}
                 >
@@ -263,6 +328,73 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
             </div>
           ))}
         </div>
+
+        {/* ISSUED LETTERS REGISTER */}
+        {issuedLetters.length > 0 && (
+          <div style={{ marginTop: '20px', borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
+            <h4 style={{ margin: '0 0 10px 0', fontSize: '14px', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <FileText size={15} color="#123f91" /> My Issued Letters & Certificates ({issuedLetters.length})
+            </h4>
+            <div className="hrTableContainer">
+              <table className="hrTable">
+                <thead>
+                  <tr>
+                    <th>Ref No</th>
+                    <th>Document Type</th>
+                    <th>Addressed To</th>
+                    <th>Purpose</th>
+                    <th>Issued Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {issuedLetters.map(letRecord => (
+                    <tr key={letRecord.id}>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <strong style={{ color: '#123f91' }}>{letRecord.letterRef}</strong>
+                      </td>
+                      <td>
+                        <strong>{letRecord.letterType}</strong>
+                      </td>
+                      <td>
+                        <span style={{ fontSize: '12px' }}>{letRecord.recipient}</span>
+                      </td>
+                      <td style={{ maxWidth: '240px', fontSize: '12px', color: '#64748b' }}>
+                        {letRecord.purpose}
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', fontSize: '12px' }}>
+                        {new Date(letRecord.issuedAt).toLocaleDateString()}
+                      </td>
+                      <td>
+                        <span className="hrBadge success" style={{ fontSize: '10px' }}>
+                          {letRecord.status}
+                        </span>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <button
+                          type="button"
+                          className="button secondary"
+                          style={{ padding: '4px 8px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                          onClick={() => {
+                            setActiveLetter(letRecord);
+                            setLetterType(letRecord.letterType);
+                            setLetterRecipient(letRecord.recipient);
+                            setLetterReason(letRecord.purpose);
+                            setPreviewLetter(true);
+                            setShowLetterModal(true);
+                          }}
+                        >
+                          <Printer size={11} /> View / Print
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* CONFIDENTIAL HR HELPDESK & GRIEVANCES TABLE */}
@@ -419,25 +551,32 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                 </>
               ) : (
                 <div style={{ background: '#fff', border: '1px solid #cbd5e1', padding: '24px', borderRadius: '6px', fontSize: '13px', lineHeight: '1.6', color: '#0f172a' }}>
-                  <div style={{ borderBottom: '2px solid #123f91', paddingBottom: '12px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ borderBottom: '2px solid #123f91', paddingBottom: '12px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
-                      <strong style={{ fontSize: '15px', color: '#123f91' }}>ARG TEXTILES (PVT) LIMITED</strong>
-                      <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>Industrial Area, Kot Lakhpat, Lahore</p>
+                      <strong style={{ fontSize: '16px', color: '#123f91', letterSpacing: '0.5px' }}>ARG TEXTILES (PVT) LIMITED</strong>
+                      <p style={{ margin: '2px 0 0 0', fontSize: '11px', color: '#64748b' }}>Industrial Area, Kot Lakhpat, Lahore &bull; UAN: +92 42 111-ARG-ERP</p>
                     </div>
-                    <small>Date: {new Date().toLocaleDateString()}</small>
+                    <div style={{ textAlign: 'right' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#123f91', display: 'block' }}>
+                        Ref: {activeLetter?.letterRef || 'ARG-HR-2026-PENDING'}
+                      </span>
+                      <small style={{ color: '#64748b' }}>
+                        Date: {activeLetter ? new Date(activeLetter.issuedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </small>
+                    </div>
                   </div>
 
-                  <p><b>{letterRecipient}</b></p>
-                  <p><u><b>SUBJECT: {letterType.toUpperCase()}</b></u></p>
+                  <p style={{ margin: '0 0 10px 0' }}><b>{activeLetter?.recipient || letterRecipient}</b></p>
+                  <p style={{ margin: '0 0 16px 0' }}><u><b>SUBJECT: {(activeLetter?.letterType || letterType).toUpperCase()}</b></u></p>
 
                   <p>
-                    This is to formally certify that <b>{currentEmployee?.name ?? 'the employee'}</b>{currentEmployee?.cnic ? <> (CNIC: {currentEmployee.cnic})</> : null} is a bonafide {currentEmployee?.employmentType ?? 'current'} employee of ARG Textiles (Pvt) Limited, currently working as <b>{currentEmployee?.designation ?? '—'}</b> in our {currentEmployee?.department ?? '—'} Department since <b>{currentEmployee?.joiningDate ? new Date(`${currentEmployee.joiningDate}T00:00:00`).toLocaleDateString() : '—'}</b>.
+                    This is to formally certify that <b>{currentEmployee?.name ?? (activeLetter?.employeeName || currentUserName || 'the employee')}</b>{currentEmployee?.cnic ? <> (CNIC: {currentEmployee.cnic})</> : null} is a bonafide {currentEmployee?.employmentType ?? 'current'} employee of ARG Textiles (Pvt) Limited, currently working as <b>{currentEmployee?.designation ?? '—'}</b> in our {currentEmployee?.department ?? (activeLetter?.department || '—')} Department since <b>{currentEmployee?.joiningDate ? new Date(`${currentEmployee.joiningDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</b>.
                   </p>
                   <p>
-                    His current gross remuneration is <b>PKR {currentEmployee?.baseSalary?.toLocaleString() ?? '—'}/-</b> per month. His employment status with our organization is <b>{currentEmployee?.status ?? '—'}</b>.
+                    His current gross remuneration is <b>PKR {currentEmployee?.baseSalary?.toLocaleString() ?? '—'}/-</b> per month. His employment status with our organization is <b>{currentEmployee?.status ?? 'Active'}</b>.
                   </p>
                   <p>
-                    This certificate is being issued upon his specific request for <i>{letterReason}</i> without any financial liability on part of the company.
+                    This certificate is being issued upon his specific request for <i>{activeLetter?.purpose || letterReason}</i> without any financial liability or third-party guarantee on part of the company.
                   </p>
 
                   <div style={{ marginTop: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -450,6 +589,10 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                       <small style={{ display: 'block', fontSize: '9px', color: '#64748b', marginTop: '2px' }}>ARG Textiles Lahore</small>
                     </div>
                   </div>
+
+                  <div style={{ marginTop: '20px', borderTop: '1px solid #f1f5f9', paddingTop: '8px', fontSize: '10px', color: '#94a3b8', textAlign: 'center' }}>
+                    This document is digitally registered in ARG ERP. For verification, contact hr@argtextiles.com quoting Ref: {activeLetter?.letterRef || 'ARG-HR-2026-PENDING'}.
+                  </div>
                 </div>
               )}
             </div>
@@ -460,20 +603,19 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                   <button type="button" className="button secondary" onClick={() => setShowLetterModal(false)}>
                     Cancel
                   </button>
-                  <button type="button" className="button primary" onClick={() => {
-                    if (!letterRecipient.trim() || !letterReason.trim()) {
-                      notify('Please enter the recipient and purpose before previewing the letter.');
-                      return;
-                    }
-                    setPreviewLetter(true);
-                  }}>
-                    Preview Letter
+                  <button
+                    type="button"
+                    className="button primary"
+                    disabled={generatingLetter}
+                    onClick={handleIssueLetter}
+                  >
+                    {generatingLetter ? 'Generating…' : 'Generate & Issue Official Letter'}
                   </button>
                 </>
               ) : (
                 <>
-                  <button type="button" className="button secondary" onClick={() => setPreviewLetter(false)}>
-                    Edit Details
+                  <button type="button" className="button secondary" onClick={() => { setPreviewLetter(false); setActiveLetter(null); }}>
+                    New Request
                   </button>
                   <button
                     type="button"
@@ -485,11 +627,9 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                         return;
                       }
                       const content = document.querySelector('.hrModalBody');
-                      printable.document.write(`<!doctype html><html><head><title>${letterType}</title><style>body{font:14px Arial,sans-serif;line-height:1.6;padding:40px;color:#0f172a}button{display:none}</style></head><body>${content?.innerHTML ?? ''}<script>window.onload=()=>window.print()<\/script></body></html>`);
+                      printable.document.write(`<!doctype html><html><head><title>${activeLetter?.letterType || letterType} - ${activeLetter?.letterRef || ''}</title><style>body{font:14px Arial,sans-serif;line-height:1.6;padding:40px;color:#0f172a}button{display:none}@media print{@page{margin:20mm}}</style></head><body>${content?.innerHTML ?? ''}<script>window.onload=()=>window.print()<\/script></body></html>`);
                       printable.document.close();
                       notify('Print dialog opened. Choose Save as PDF to download the letter.');
-                      setShowLetterModal(false);
-                      setPreviewLetter(false);
                     }}
                     style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                   >

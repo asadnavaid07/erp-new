@@ -150,12 +150,13 @@ export const HRWorkspace: React.FC<Props> = ({
     setSlips(hrService.getSalarySlips());
     setJobs(hrService.getJobOpenings());
     setCandidates(hrService.getCandidates());
-    const [attendanceResult, leaveResult, ticketResult, expenseResult, travelResult] = await Promise.allSettled([
+    const [attendanceResult, leaveResult, ticketResult, expenseResult, travelResult, employeeListResult] = await Promise.allSettled([
       api<AttendanceRecord[]>('/api/hr/attendance'),
       api<LeaveRecord[]>('/api/hr/leave-requests'),
       api<HrHelpdeskTicket[]>('/api/hr/helpdesk/tickets'),
       api<ExpenseClaim[]>('/api/hr/expense-claims'),
       api<BusinessTravel[]>('/api/hr/travel-requests'),
+      api<Employee[]>('/api/hr/employees'),
     ]);
     const canLoadHrRecords = roles.some(role => ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'CEO', 'CFO', 'FINANCE_HEAD', 'SUPERADMIN', 'DEPT_HEAD'].includes(role));
     const portalRecordResults = canLoadHrRecords ? await Promise.allSettled([
@@ -177,6 +178,9 @@ export const HRWorkspace: React.FC<Props> = ({
     else { setExpenses([]); console.error('HR expense claims could not be loaded', expenseResult.reason); }
     if (travelResult.status === 'fulfilled') setTravels(travelResult.value);
     else { setTravels([]); console.error('HR travel requests could not be loaded', travelResult.reason); }
+    if (employeeListResult.status === 'fulfilled' && Array.isArray(employeeListResult.value) && employeeListResult.value.length > 0) {
+      setEmployees(employeeListResult.value);
+    }
     if (portalRecordResults.length === 4) {
       const [employeesResult, payrollResult, jobsResult, candidatesResult] = portalRecordResults;
       if (employeesResult.status === 'fulfilled' && employeesResult.value.payload) setEmployees(employeesResult.value.payload);
