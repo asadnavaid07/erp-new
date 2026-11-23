@@ -154,13 +154,14 @@ export const HRWorkspace: React.FC<Props> = ({
     setSlips(hrService.getSalarySlips());
     setJobs(hrService.getJobOpenings());
     setCandidates(hrService.getCandidates());
-    const [attendanceResult, leaveResult, ticketResult, expenseResult, travelResult, employeeListResult] = await Promise.allSettled([
+    const [attendanceResult, leaveResult, ticketResult, expenseResult, travelResult, employeeListResult, payrollSlipsResult] = await Promise.allSettled([
       api<AttendanceRecord[]>('/api/hr/attendance'),
       api<LeaveRecord[]>('/api/hr/leave-requests'),
       api<HrHelpdeskTicket[]>('/api/hr/helpdesk/tickets'),
       api<ExpenseClaim[]>('/api/hr/expense-claims'),
       api<BusinessTravel[]>('/api/hr/travel-requests'),
       api<Employee[]>('/api/hr/employees'),
+      api<SalarySlip[]>('/api/hr/payroll/slips'),
     ]);
     const canLoadHrRecords = roles.some(role => ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'CEO', 'CFO', 'FINANCE_HEAD', 'SUPERADMIN', 'DEPT_HEAD'].includes(role));
     const portalRecordResults = canLoadHrRecords ? await Promise.allSettled([
@@ -185,10 +186,15 @@ export const HRWorkspace: React.FC<Props> = ({
     if (employeeListResult.status === 'fulfilled' && Array.isArray(employeeListResult.value) && employeeListResult.value.length > 0) {
       setEmployees(employeeListResult.value);
     }
+    if (payrollSlipsResult.status === 'fulfilled' && Array.isArray(payrollSlipsResult.value) && payrollSlipsResult.value.length > 0) {
+      setSlips(payrollSlipsResult.value);
+    }
     if (portalRecordResults.length === 4) {
       const [employeesResult, payrollResult, jobsResult, candidatesResult] = portalRecordResults;
       if (employeesResult.status === 'fulfilled' && employeesResult.value.payload) setEmployees(employeesResult.value.payload);
-      if (payrollResult.status === 'fulfilled' && payrollResult.value.payload) setSlips(payrollResult.value.payload);
+      if (payrollResult.status === 'fulfilled' && payrollResult.value.payload && (!payrollSlipsResult || payrollSlipsResult.status !== 'fulfilled' || payrollSlipsResult.value.length === 0)) {
+        setSlips(payrollResult.value.payload);
+      }
       if (jobsResult.status === 'fulfilled' && jobsResult.value.payload) setJobs(jobsResult.value.payload);
       if (candidatesResult.status === 'fulfilled' && candidatesResult.value.payload) setCandidates(candidatesResult.value.payload);
     }

@@ -1183,3 +1183,52 @@
   background: #122419;
   border-color: #1f5434;
 }
+
+/* Dark Theme overrides for Payslip Modal */
+.theme-dark .hrPayslipPaper {
+  background: #1a1915;
+  border-color: #393428;
+  color: #e9e1ce;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.theme-dark .hrPayslipHeader {
+  border-bottom-color: #f0cd6d;
+}
+.theme-dark .hrPayslipHeader h2 {
+  color: #f0cd6d;
+}
+.theme-dark .hrPayslipHeader h3 {
+  color: #f3eddf;
+}
+.theme-dark .hrPayslipBox {
+  border-color: #393428;
+}
+.theme-dark .hrPayslipBoxHead {
+  background: #25231c;
+  border-bottom-color: #393428;
+  color: #f0cd6d;
+}
+.theme-dark .hrPayslipRow {
+  border-bottom-color: #201e18;
+  color: #b2a88f;
+}
+.theme-dark .hrPayslipRow strong {
+  color: #f3eddf;
+}
+.theme-dark .hrPayslipRow.total {
+  background: #201e18;
+  border-top-color: #393428;
+}
+.theme-dark .hrPayslipNet {
+  background: #162238;
+  border-color: #1e3a8a;
+}
+.theme-dark .hrPayslipNet strong {
+  color: #60a5fa;
+}
+.theme-dark .hrPayslipNet span {
+  color: #93c5fd !important;
+}
+.theme-dark .hrPayslipNet small {
+  color: #94a3b8 !important;
+}

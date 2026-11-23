@@ -14,11 +14,17 @@ from app.database import get_db
 from app.models.cash_management import AuditLog
 from app.models.hr import (
     HrAttendanceRecord, HrCompanyLetter, HrEmployee, HrExpenseClaim, HrHelpdeskTicket,
-    HrLeaveRequest, HrPortalSnapshot, HrTravelRequest, TaxDeclaration,
+    HrLeaveRequest, HrPayrollEntry, HrPayrollPeriod, HrPayrollRun, HrPortalSnapshot,
+    HrSalaryAdvance, HrSalaryComponent, HrTravelRequest, TaxDeclaration,
 )
 from app.models.security import User
 from app.security import EMPLOYEE_ROLE_NAMES, require_employee, require_roles
 from app.services import file_storage
+from app.services.payroll_engine import (
+    format_payroll_entry_to_slip,
+    generate_monthly_payroll_run,
+    get_month_number,
+)
 
 router = APIRouter(prefix="/api/hr", tags=["HR & Staff Portal"])
 TAX_CATEGORIES = {"Voluntary PF", "Charity / Donation", "Educational Proof", "Life Insurance Premium"}
@@ -141,6 +147,19 @@ class TaxDeclarationDecision(BaseModel):
     status: Literal["Verified", "Rejected"]
     verified_amount: Decimal = Field(default=Decimal("0"), ge=0, max_digits=18, decimal_places=2)
     note: str | None = Field(default=None, max_length=2000)
+
+
+class PayrollGenerateRequest(BaseModel):
+    month: str = "November"
+    year: int = 2026
+    department: str | None = None
+    company: str = "ARG Textiles Lahore"
+
+
+class SalaryAdvanceRequest(BaseModel):
+    amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    purpose: str = Field(min_length=1, max_length=500)
+    repayment_months: int = Field(default=5, ge=1, le=24)
 
 
 BASELINE_EMPLOYEES = [
@@ -679,6 +698,12 @@ def get_portal_data(
         _seed_employees_if_empty(db)
         items = db.query(HrEmployee).order_by(HrEmployee.id.asc()).all()
         return {"payload": [_employee_response(item) for item in items]}
+    if module == "payroll":
+        entries = db.query(HrPayrollEntry).order_by(HrPayrollEntry.year.desc(), HrPayrollEntry.id.desc()).all()
+        if entries:
+            return {"payload": [format_payroll_entry_to_slip(e) for e in entries]}
+        snapshot = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == module).first()
+        return {"payload": snapshot.payload if snapshot else None}
     snapshot = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == module).first()
     return {"payload": snapshot.payload if snapshot else None}
 
@@ -1223,4 +1248,255 @@ def update_company_policy(
     db.commit()
     db.refresh(snapshot)
     return {"ok": True, "policy": snapshot.payload}
+
+
+# ==============================================================================
+# PAYROLL ENGINE & SALARY MANAGEMENT ENDPOINTS
+# ==============================================================================
+
+@router.get("/payroll/dashboard")
+def get_payroll_dashboard(
+    month: str | None = Query(None),
+    year: int | None = Query(None),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    target_year = year or datetime.utcnow().year
+    target_month = month or datetime.utcnow().strftime("%B")
+
+    _seed_employees_if_empty(db)
+    count = db.query(HrPayrollEntry).filter(
+        HrPayrollEntry.month == target_month,
+        HrPayrollEntry.year == target_year,
+    ).count()
+
+    if count == 0:
+        generate_monthly_payroll_run(db, user, target_month, target_year)
+
+    entries = db.query(HrPayrollEntry).filter(
+        HrPayrollEntry.month == target_month,
+        HrPayrollEntry.year == target_year,
+    ).all()
+
+    total_net = sum([e.net_salary for e in entries]) if entries else Decimal("0")
+    total_tax = sum([e.income_tax for e in entries]) if entries else Decimal("0")
+    total_gross = sum([e.gross_salary for e in entries]) if entries else Decimal("0")
+    total_pf = sum([e.provident_fund for e in entries]) if entries else Decimal("0")
+
+    run = db.query(HrPayrollRun).filter(
+        HrPayrollRun.period_id.in_(
+            db.query(HrPayrollPeriod.id).filter(
+                HrPayrollPeriod.month == target_month,
+                HrPayrollPeriod.year == target_year,
+            )
+        )
+    ).first()
+
+    return {
+        "period": f"{target_month} {target_year}",
+        "totalEmployees": len(entries),
+        "totalGross": float(total_gross),
+        "totalNetOutflow": float(total_net),
+        "totalTaxWithheld": float(total_tax),
+        "totalProvidentFund": float(total_pf),
+        "runStatus": run.status if run else "Generated",
+        "runId": run.id if run else None,
+        "disbursementDate": "1st of Every Month",
+    }
+
+
+@router.get("/payroll/slips")
+def list_salary_slips(
+    month: str | None = Query(None),
+    year: int | None = Query(None),
+    department: str | None = Query(None),
+    status_filter: str | None = Query(None, alias="status"),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    _seed_employees_if_empty(db)
+    target_year = year or datetime.utcnow().year
+    target_month = month or datetime.utcnow().strftime("%B")
+
+    if db.query(HrPayrollEntry).count() == 0:
+        generate_monthly_payroll_run(db, user, target_month, target_year)
+
+    query = db.query(HrPayrollEntry)
+
+    is_hr = any(role.name in HR_PORTAL_ROLES for role in user.roles)
+    if not is_hr:
+        emp = db.query(HrEmployee).filter(
+            (HrEmployee.user_id == user.id) | (HrEmployee.name.ilike(user.username))
+        ).first()
+        if emp:
+            query = query.filter(HrPayrollEntry.employee_id == emp.id)
+        else:
+            query = query.filter(HrPayrollEntry.employee_name.ilike(user.username))
+
+    if month and month != "All":
+        query = query.filter(HrPayrollEntry.month.ilike(month.strip()))
+    if year:
+        query = query.filter(HrPayrollEntry.year == year)
+    if department and department != "All":
+        query = query.filter(HrPayrollEntry.department == department)
+    if status_filter and status_filter != "All":
+        query = query.filter(HrPayrollEntry.status == status_filter)
+
+    items = query.order_by(HrPayrollEntry.year.desc(), HrPayrollEntry.id.desc()).all()
+    return [format_payroll_entry_to_slip(item) for item in items]
+
+
+@router.post("/payroll/generate")
+def execute_payroll_generation(
+    payload: PayrollGenerateRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    _seed_employees_if_empty(db)
+    result = generate_monthly_payroll_run(
+        db=db,
+        user=user,
+        month_name=payload.month,
+        year=payload.year,
+        department=payload.department,
+        company=payload.company,
+    )
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("message", "Payroll calculation failed"))
+
+    db.add(AuditLog(
+        user_id=user.id,
+        action="GENERATE_PAYROLL",
+        entity_type="HrPayrollRun",
+        entity_id=str(result.get("run_id", "")),
+        new_values={
+            "period": result.get("period"),
+            "employees": result.get("total_employees"),
+            "total_net": result.get("total_net"),
+        },
+    ))
+    db.commit()
+    return result
+
+
+@router.post("/payroll/runs/{run_id}/approve")
+def approve_payroll_run(
+    run_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    run = db.get(HrPayrollRun, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Payroll run not found")
+    if run.status in ("Approved", "Paid"):
+        raise HTTPException(status_code=409, detail=f"Payroll run is already {run.status}")
+
+    run.status = "Approved"
+    run.approved_by = user.username
+    run.approved_at = datetime.utcnow()
+
+    db.query(HrPayrollEntry).filter(HrPayrollEntry.payroll_run_id == run.id).update({"status": "Approved"})
+    if run.period_id:
+        period = db.get(HrPayrollPeriod, run.period_id)
+        if period:
+            period.status = "Approved"
+
+    all_db_entries = db.query(HrPayrollEntry).order_by(HrPayrollEntry.year.desc(), HrPayrollEntry.id.desc()).all()
+    snap = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == "payroll").first()
+    if snap:
+        snap.payload = [format_payroll_entry_to_slip(e) for e in all_db_entries]
+        snap.updated_by = user.id
+
+    db.add(AuditLog(
+        user_id=user.id,
+        action="APPROVE_PAYROLL",
+        entity_type="HrPayrollRun",
+        entity_id=str(run.id),
+        new_values={"status": "Approved", "approved_by": user.username},
+    ))
+    db.commit()
+    db.refresh(run)
+    return {"ok": True, "message": f"Payroll run {run.run_number} approved successfully", "status": "Approved"}
+
+
+@router.post("/payroll/runs/{run_id}/disburse")
+def disburse_payroll_run(
+    run_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    run = db.get(HrPayrollRun, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Payroll run not found")
+    if run.status != "Approved":
+        raise HTTPException(status_code=409, detail="Payroll must be approved before disbursement")
+
+    run.status = "Paid"
+    run.paid_at = datetime.utcnow()
+
+    db.query(HrPayrollEntry).filter(HrPayrollEntry.payroll_run_id == run.id).update({"status": "Paid"})
+    if run.period_id:
+        period = db.get(HrPayrollPeriod, run.period_id)
+        if period:
+            period.status = "Paid"
+
+    all_db_entries = db.query(HrPayrollEntry).order_by(HrPayrollEntry.year.desc(), HrPayrollEntry.id.desc()).all()
+    snap = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == "payroll").first()
+    if snap:
+        snap.payload = [format_payroll_entry_to_slip(e) for e in all_db_entries]
+        snap.updated_by = user.id
+
+    db.add(AuditLog(
+        user_id=user.id,
+        action="DISBURSE_PAYROLL",
+        entity_type="HrPayrollRun",
+        entity_id=str(run.id),
+        new_values={"status": "Paid", "paid_at": datetime.utcnow().isoformat()},
+    ))
+    db.commit()
+    db.refresh(run)
+    return {"ok": True, "message": f"Salaries for run {run.run_number} disbursed successfully", "status": "Paid"}
+
+
+@router.post("/payroll/advance", status_code=status.HTTP_201_CREATED)
+def apply_salary_advance(
+    payload: SalaryAdvanceRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    emp = db.query(HrEmployee).filter(
+        (HrEmployee.user_id == user.id) | (HrEmployee.name.ilike(user.username))
+    ).first()
+    emp_name = emp.name if emp else user.username
+    emp_id = emp.id if emp else user.id
+
+    months = max(1, payload.repayment_months)
+    monthly_ded = round(payload.amount / Decimal(str(months)), 2)
+
+    adv = HrSalaryAdvance(
+        employee_id=emp_id,
+        employee_name=emp_name,
+        amount=payload.amount,
+        purpose=payload.purpose,
+        repayment_months=months,
+        monthly_deduction=monthly_ded,
+        remaining_balance=payload.amount,
+        status="Pending Approval",
+    )
+    db.add(adv)
+
+    tkt = HrHelpdeskTicket(
+        ticket_no=f"HD-{datetime.utcnow().year}-ADV-{int(datetime.utcnow().timestamp()) % 10000}",
+        employee_id=user.id,
+        employee_name=emp_name,
+        department=emp.department if emp else "Unassigned",
+        category="Payroll & Tax",
+        subject=f"Salary Advance Request: PKR {payload.amount:,.2f}",
+        description=f"{payload.purpose}\n\nAmount: PKR {payload.amount:,.2f}\nRepayment: {months} months (PKR {monthly_ded:,.2f}/mo).",
+        priority="Medium",
+    )
+    db.add(tkt)
+
+    db.commit()
+    return {"ok": True, "message": "Salary advance submitted for review", "advance_id": adv.id}
 

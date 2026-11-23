@@ -157,11 +157,17 @@ export interface SalarySlip {
     advanceLoan?: number;
     unpaidLeaveDeduction?: number;
   };
+  payableDays?: number;
+  presentDays?: number;
+  unpaidLeaveDays?: number;
+  overtimeHours?: number;
+  lateMinutes?: number;
+  runId?: number;
   grossPay: number;
   totalDeductions: number;
   netSalary: number;
   paymentMethod: string;
-  status: 'Generated' | 'Paid' | 'Hold';
+  status: 'Generated' | 'Paid' | 'Hold' | 'Pending Review' | 'Approved';
 }
 
 export interface EmployeeAdvance {
