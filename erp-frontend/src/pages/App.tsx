@@ -124,7 +124,8 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
       'Leave Requests & Balances', 'Leave Management',
       'Salary & Monthly Payslips', 'Payroll & Compensation',
       'Taxes & Medical Benefits', 'Taxation & Benefits',
-      'Expense Claims & Travel', 'Expense & Travel'
+      'Expense Claims & Travel', 'Expense & Travel',
+      'Company Policies'
     ];
   } else if (username === 'dept_head' || roles.some((r: string) => r.endsWith('_HEAD'))) {
     allowedLabels = [
@@ -134,7 +135,8 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
       'Daily Attendance & Shifts', 'Attendance & Rostering',
       'Leave Requests & Balances', 'Leave Management',
       'Expense Claims & Travel', 'Expense & Travel',
-      'Job Openings & Hiring', 'Recruitment & ATS'
+      'Job Openings & Hiring', 'Recruitment & ATS',
+      'Company Policies'
     ];
   } else {
     allowedLabels = [
@@ -145,7 +147,8 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
       'Salary & Monthly Payslips', 'Payroll & Compensation',
       'Taxes & Medical Benefits', 'Taxation & Benefits',
       'Expense Claims & Travel', 'Expense & Travel',
-      'Staff Directory & Team', 'Employee Directory'
+      'Staff Directory & Team', 'Employee Directory',
+      'Company Policies'
     ];
   }
 

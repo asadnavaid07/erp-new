@@ -10,7 +10,8 @@ import {
   FileText,
   BarChart3,
   RefreshCw,
-  UserCheck
+  UserCheck,
+  Shield
 } from 'lucide-react';
 import {
   hrService,
@@ -35,6 +36,7 @@ import { RecruitmentAtsTab } from './components/RecruitmentAtsTab';
 import { EmployeeSelfServiceTab } from './components/EmployeeSelfServiceTab';
 import { HrAnalyticsTab } from './components/HrAnalyticsTab';
 import { HrDashboardTab } from './components/HrDashboardTab';
+import { CompanyPoliciesTab } from './components/CompanyPoliciesTab';
 
 import type { AuthUser } from '../../services/AuthContext';
 import { api } from '../../services/api';
@@ -77,6 +79,7 @@ export const pathToHrTab = (pathname: string): string => {
   if (seg.includes('expense') || seg.includes('travel') || seg.includes('claim')) return 'expenses';
   if (seg.includes('job') || seg.includes('hiring') || seg.includes('recruitment') || seg.includes('ats')) return 'recruitment';
   if (seg.includes('report') || seg.includes('summary') || seg.includes('analytic') || seg.includes('governance')) return 'analytics';
+  if (seg.includes('polic') || seg === 'company-policies' || seg === 'policy') return 'policies';
   return 'dashboard';
 };
 
@@ -90,7 +93,8 @@ export const hrTabToSlug: Record<string, string> = {
   taxation: 'taxes-medical-benefits',
   expenses: 'expense-claims-travel',
   recruitment: 'job-openings-hiring',
-  analytics: 'staff-reports-summary'
+  analytics: 'staff-reports-summary',
+  policies: 'company-policies'
 };
 
 export const HRWorkspace: React.FC<Props> = ({
@@ -220,7 +224,8 @@ export const HRWorkspace: React.FC<Props> = ({
           { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
           { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
           { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard },
-          { key: 'directory', label: 'Staff Directory', icon: Users }
+          { key: 'directory', label: 'Staff Directory', icon: Users },
+          { key: 'policies', label: 'Company Policies', icon: Shield }
         ];
 
       case 'DEPT_HEAD':
@@ -231,7 +236,8 @@ export const HRWorkspace: React.FC<Props> = ({
           { key: 'attendance', label: 'Team Attendance', icon: Clock },
           { key: 'expenses', label: 'Team Expense Claims', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
           { key: 'recruitment', label: 'Job Openings & Hiring', icon: Briefcase },
-          { key: 'directory', label: 'Staff Directory', icon: Users }
+          { key: 'directory', label: 'Staff Directory', icon: Users },
+          { key: 'policies', label: 'Company Policies', icon: Shield }
         ];
 
       case 'HR_OFFICER':
@@ -245,7 +251,8 @@ export const HRWorkspace: React.FC<Props> = ({
           { key: 'ess', label: 'Staff Portal & Helpdesk', icon: FileText, badge: openTicketsCount > 0 ? String(openTicketsCount) : undefined },
           { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
           { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
-          { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined }
+          { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
+          { key: 'policies', label: 'Company Policies', icon: Shield }
         ];
 
       case 'ADMIN':
@@ -263,7 +270,8 @@ export const HRWorkspace: React.FC<Props> = ({
           { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
           { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
           { key: 'recruitment', label: 'Job Openings & Hiring', icon: Briefcase },
-          { key: 'analytics', label: 'Staff Reports & Summary', icon: BarChart3 }
+          { key: 'analytics', label: 'Staff Reports & Summary', icon: BarChart3 },
+          { key: 'policies', label: 'Company Policies', icon: Shield }
         ];
     }
   }, [persona, pendingLeavesCount, pendingExpensesCount, openTicketsCount]);
@@ -306,6 +314,7 @@ export const HRWorkspace: React.FC<Props> = ({
             {activeTab === 'expenses' && 'Expense Claims & Travel'}
             {activeTab === 'recruitment' && 'Job Openings & Hiring'}
             {activeTab === 'analytics' && 'Staff Reports & Summary'}
+            {activeTab === 'policies' && 'ARG Company Policies & Code of Conduct'}
           </h2>
           <p>
             {activeTab === 'dashboard' && (persona === 'EMPLOYEE' ? 'Your work activity and requests, together in one view.' : 'A focused view of staff activity and HR requests that need attention.')}
@@ -318,6 +327,7 @@ export const HRWorkspace: React.FC<Props> = ({
             {activeTab === 'expenses' && 'Claim work-related petrol, travel, or meal expenses with receipt bills.'}
             {activeTab === 'recruitment' && 'View open company vacancies and track applicant interview stages.'}
             {activeTab === 'analytics' && 'Overview of total staff, on-time attendance, and monthly salary budget.'}
+            {activeTab === 'policies' && 'Official office conduct, professional responsibilities, attendance guidelines, and zero-tolerance workplace policies.'}
           </p>
         </div>
 
@@ -366,6 +376,26 @@ export const HRWorkspace: React.FC<Props> = ({
             <UserCheck size={14} /> {employees.length} Staff Members
           </span>
         </div>
+      </div>
+
+      {/* Dynamic Tab Navigation Strip */}
+      <div className="hrTabStrip" style={{ marginBottom: '16px' }}>
+        {currentTabs.map(t => {
+          const Icon = t.icon;
+          const isActive = activeTab === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              className={`hrTabBtn ${isActive ? 'active' : ''}`}
+              onClick={() => switchTab(t.key)}
+            >
+              <Icon size={15} />
+              <span>{t.label}</span>
+              {t.badge && <span className="hrTabBadge">{t.badge}</span>}
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB CONTENTS */}
@@ -484,6 +514,16 @@ export const HRWorkspace: React.FC<Props> = ({
           employees={employees}
           slips={slips}
           notify={notify}
+        />
+      )}
+
+      {/* Company Policies & Code of Conduct */}
+      {activeTab === 'policies' && (
+        <CompanyPoliciesTab
+          currentRole={persona}
+          onRefresh={loadData}
+          notify={notify}
+          switchTab={switchTab}
         />
       )}
     </div>

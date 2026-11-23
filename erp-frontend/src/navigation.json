@@ -180,6 +180,11 @@
         "label": "Staff Reports & Summary",
         "target": "Analytics",
         "kind": "Workspace"
+      },
+      {
+        "label": "Company Policies",
+        "target": "Policies",
+        "kind": "Workspace"
       }
     ]
   },
