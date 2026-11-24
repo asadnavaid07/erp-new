@@ -383,7 +383,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
               <p>Standard corporate procurement flow across all plant departments, approval hierarchies, and vendor disbursements.</p>
             </div>
             <div className="procHeaderActions">
-              {persona === 'EMPLOYEE' && (
+              {(persona === 'EMPLOYEE' || persona === 'SUPERADMIN' || persona === 'DEPT_HEAD' || persona === 'ADMIN' || !['FINANCE', 'STOCK'].includes(persona)) && (
                 <button type="button" className="button primary" onClick={() => switchTab('requisitions')} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <FileText size={16} /> New Purchase Request
                 </button>

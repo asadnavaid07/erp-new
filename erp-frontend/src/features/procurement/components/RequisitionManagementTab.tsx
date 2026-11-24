@@ -392,7 +392,7 @@ export const RequisitionManagementTab: React.FC<Props> = ({
           </select>
         </div>
 
-        {persona === 'EMPLOYEE' && (
+        {(persona === 'EMPLOYEE' || persona === 'SUPERADMIN' || persona === 'DEPT_HEAD' || persona === 'ADMIN' || !['FINANCE', 'STOCK'].includes(persona)) && (
           <button
             type="button"
             className="button primary"
@@ -415,11 +415,7 @@ export const RequisitionManagementTab: React.FC<Props> = ({
 
         {filtered.length === 0 ? (
           <div style={{ padding: '48px', textAlign: 'center', color: '#64778d', fontSize: '13px' }}>
-            {persona === 'EMPLOYEE' ? (
-              <>No requisitions found. Click <b>"New Purchase Request"</b> to submit a requirement.</>
-            ) : (
-              <>No requisitions found matching current filters.</>
-            )}
+            No requisitions found matching current filters. Click <b>"New Purchase Request"</b> to submit a requirement.
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
