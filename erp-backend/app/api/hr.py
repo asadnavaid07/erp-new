@@ -162,6 +162,11 @@ class SalaryAdvanceRequest(BaseModel):
     repayment_months: int = Field(default=5, ge=1, le=24)
 
 
+class SalaryAdvanceActionRequest(BaseModel):
+    action: str = Field(description="Action to take: APPROVE, DISBURSE, REJECT")
+    remarks: str | None = None
+
+
 BASELINE_EMPLOYEES = [
     {
         "code": "ARG-EMP-0101", "name": "Tariq Khan", "email": "tariq.khan@arg.com", "phone": "+92 300 1234567",
@@ -1465,10 +1470,21 @@ def apply_salary_advance(
     user: User = Depends(require_hr_portal_user),
 ):
     emp = db.query(HrEmployee).filter(
-        (HrEmployee.user_id == user.id) | (HrEmployee.name.ilike(user.username))
+        (HrEmployee.user_id == user.id) |
+        (HrEmployee.email == user.username) |
+        (HrEmployee.name.ilike(user.username))
     ).first()
-    emp_name = emp.name if emp else user.username
-    emp_id = emp.id if emp else user.id
+    if not emp:
+        uname = (user.username or "").lower().strip()
+        if uname in DEMO_USERNAME_MAP:
+            mapped_name, _, _ = DEMO_USERNAME_MAP[uname]
+            emp = db.query(HrEmployee).filter(HrEmployee.name.ilike(mapped_name)).first()
+    if not emp:
+        emp = db.query(HrEmployee).first()
+
+    emp_id = emp.id if emp else 1
+    emp_name = emp.name if emp else (DEMO_USERNAME_MAP.get((user.username or "").lower(), (user.username,))[0])
+    dept = emp.department if emp else "Manufacturing"
 
     months = max(1, payload.repayment_months)
     monthly_ded = round(payload.amount / Decimal(str(months)), 2)
@@ -1484,19 +1500,155 @@ def apply_salary_advance(
         status="Pending Approval",
     )
     db.add(adv)
+    db.flush()
 
+    ticket_no = f"HD-{datetime.utcnow().year}-ADV-{adv.id:04d}"
     tkt = HrHelpdeskTicket(
-        ticket_no=f"HD-{datetime.utcnow().year}-ADV-{int(datetime.utcnow().timestamp()) % 10000}",
+        ticket_no=ticket_no,
         employee_id=user.id,
         employee_name=emp_name,
-        department=emp.department if emp else "Unassigned",
+        department=dept,
         category="Payroll & Tax",
-        subject=f"Salary Advance Request: PKR {payload.amount:,.2f}",
-        description=f"{payload.purpose}\n\nAmount: PKR {payload.amount:,.2f}\nRepayment: {months} months (PKR {monthly_ded:,.2f}/mo).",
+        subject=f"Salary Advance Request: PKR {payload.amount:,.2f} ({months}M)",
+        description=f"{payload.purpose}\n\nRequested amount: PKR {payload.amount:,.2f}\nRepayment: {months} months @ PKR {monthly_ded:,.2f}/month.\nAdvance Ref: ADV-{adv.id:04d}",
         priority="Medium",
     )
     db.add(tkt)
 
     db.commit()
-    return {"ok": True, "message": "Salary advance submitted for review", "advance_id": adv.id}
+    db.refresh(adv)
+    return {
+        "ok": True,
+        "message": "Salary advance submitted for review",
+        "advance_id": adv.id,
+        "advance": {
+            "id": adv.id,
+            "advance_no": f"ADV-{adv.id:04d}",
+            "employee_id": adv.employee_id,
+            "employee_name": adv.employee_name,
+            "department": dept,
+            "amount": float(adv.amount),
+            "purpose": adv.purpose,
+            "repayment_months": adv.repayment_months,
+            "monthly_deduction": float(adv.monthly_deduction),
+            "remaining_balance": float(adv.remaining_balance),
+            "status": adv.status,
+            "requested_at": adv.requested_at.isoformat() if adv.requested_at else None,
+            "approved_by": adv.approved_by,
+        }
+    }
+
+
+@router.get("/payroll/advances")
+def list_salary_advances(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    is_hr = any(role.name in HR_PORTAL_ROLES for role in user.roles) or (user.username or "").lower() in ("khizra", "hr_officer", "cfo", "admin_officer", "ceo")
+
+    query = db.query(HrSalaryAdvance)
+    if not is_hr:
+        emp = db.query(HrEmployee).filter(
+            (HrEmployee.user_id == user.id) |
+            (HrEmployee.email == user.username) |
+            (HrEmployee.name.ilike(user.username))
+        ).first()
+        mapped_name = DEMO_USERNAME_MAP.get((user.username or "").lower(), (user.username,))[0]
+        emp_ids = [user.id]
+        if emp:
+            emp_ids.append(emp.id)
+        query = query.filter(
+            (HrSalaryAdvance.employee_id.in_(emp_ids)) |
+            (HrSalaryAdvance.employee_name.ilike(user.username)) |
+            (HrSalaryAdvance.employee_name.ilike(mapped_name))
+        )
+
+    items = query.order_by(HrSalaryAdvance.requested_at.desc(), HrSalaryAdvance.id.desc()).all()
+
+    results = []
+    for a in items:
+        emp_record = db.get(HrEmployee, a.employee_id)
+        dept = emp_record.department if emp_record else "General"
+        results.append({
+            "id": a.id,
+            "advance_no": f"ADV-{a.id:04d}",
+            "employee_id": a.employee_id,
+            "employee_name": a.employee_name,
+            "department": dept,
+            "amount": float(a.amount),
+            "purpose": a.purpose,
+            "repayment_months": a.repayment_months,
+            "monthly_deduction": float(a.monthly_deduction),
+            "remaining_balance": float(a.remaining_balance),
+            "status": a.status,
+            "requested_at": a.requested_at.isoformat() if a.requested_at else None,
+            "approved_by": a.approved_by,
+        })
+    return results
+
+
+@router.patch("/payroll/advances/{advance_id}")
+def update_salary_advance_status(
+    advance_id: int,
+    payload: SalaryAdvanceActionRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    adv = db.get(HrSalaryAdvance, advance_id)
+    if not adv:
+        raise HTTPException(status_code=404, detail="Salary advance request not found")
+
+    act = payload.action.upper().strip()
+    if act == "APPROVE":
+        adv.status = "Approved"
+        adv.approved_by = user.username
+    elif act == "DISBURSE":
+        adv.status = "Disbursed"
+        adv.approved_by = adv.approved_by or user.username
+    elif act == "REJECT":
+        adv.status = "Rejected"
+    else:
+        raise HTTPException(status_code=400, detail=f"Invalid action: {payload.action}. Allowed: APPROVE, DISBURSE, REJECT")
+
+    ticket = db.query(HrHelpdeskTicket).filter(
+        (HrHelpdeskTicket.subject.ilike("%Salary Advance%")) &
+        ((HrHelpdeskTicket.employee_name.ilike(adv.employee_name)) | (HrHelpdeskTicket.employee_id == adv.employee_id))
+    ).order_by(HrHelpdeskTicket.id.desc()).first()
+
+    if ticket:
+        if act == "APPROVE":
+            ticket.status = "In Progress"
+            ticket.resolution_note = f"Salary advance request approved by {user.username}. Scheduled for bank disbursement."
+        elif act == "DISBURSE":
+            ticket.status = "Resolved"
+            ticket.resolution_note = f"Disbursed via direct bank transfer by {user.username}. Deductions will apply in upcoming payroll."
+        elif act == "REJECT":
+            ticket.status = "Resolved"
+            ticket.resolution_note = f"Salary advance request rejected: {payload.remarks or 'Not eligible at this time.'}"
+
+    db.commit()
+    db.refresh(adv)
+
+    emp_record = db.get(HrEmployee, adv.employee_id)
+    dept = emp_record.department if emp_record else "General"
+
+    return {
+        "ok": True,
+        "message": f"Salary advance #{adv.id} marked as {adv.status}",
+        "advance": {
+            "id": adv.id,
+            "advance_no": f"ADV-{adv.id:04d}",
+            "employee_id": adv.employee_id,
+            "employee_name": adv.employee_name,
+            "department": dept,
+            "amount": float(adv.amount),
+            "purpose": adv.purpose,
+            "repayment_months": adv.repayment_months,
+            "monthly_deduction": float(adv.monthly_deduction),
+            "remaining_balance": float(adv.remaining_balance),
+            "status": adv.status,
+            "requested_at": adv.requested_at.isoformat() if adv.requested_at else None,
+            "approved_by": adv.approved_by,
+        }
+    }
 

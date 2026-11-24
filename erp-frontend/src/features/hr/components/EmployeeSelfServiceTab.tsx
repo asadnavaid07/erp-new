@@ -12,11 +12,13 @@ import {
   Shield,
   X,
   MessageSquare,
-  Award
+  Award,
+  CreditCard
 } from 'lucide-react';
 import { CompanyLetter, HrHelpdeskTicket, hrService } from '../hrService';
 import { Employee, AttendanceRecord, LeaveRecord } from '../hrService';
 import { api } from '../../../services/api';
+import { SalaryAdvanceItem } from './PayrollCompensationTab';
 
 interface Props {
   tickets: HrHelpdeskTicket[];
@@ -51,6 +53,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   const [issuedLetters, setIssuedLetters] = useState<CompanyLetter[]>([]);
   const [activeLetter, setActiveLetter] = useState<CompanyLetter | null>(null);
   const [generatingLetter, setGeneratingLetter] = useState(false);
+  const [advances, setAdvances] = useState<SalaryAdvanceItem[]>([]);
 
   useEffect(() => {
     let isMounted = true;
@@ -61,6 +64,13 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
       .catch(() => {
         if (isMounted) setIssuedLetters(hrService.getLetters());
       });
+
+    api<SalaryAdvanceItem[]>('/api/hr/payroll/advances')
+      .then(res => {
+        if (isMounted && Array.isArray(res)) setAdvances(res);
+      })
+      .catch(() => {});
+
     return () => { isMounted = false; };
   }, []);
 
@@ -263,11 +273,19 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
           <div>
             <h3 style={{ margin: 0, fontSize: '16px' }}>Letters, Requests & Help Center</h3>
             <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#64748b' }}>
-              Download official company letters or message the HR team directly.
+              Download official company letters, apply for salary advance, or message the HR team directly.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="button secondary"
+              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+              onClick={() => switchTab('payroll')}
+            >
+              <CreditCard size={15} /> Apply for Salary Advance
+            </button>
             <button
               type="button"
               className="button secondary"
@@ -287,6 +305,73 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
           </div>
         </div>
       </div>
+
+      {/* MY SALARY ADVANCE & LOAN REQUESTS (ESS VIEW) */}
+      {advances.length > 0 && (
+        <div className="hrSectionCard">
+          <div className="hrSectionHead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CreditCard size={16} style={{ color: '#0284c7' }} />
+                <h3 style={{ margin: 0 }}>My Salary Advance & Loan Requests</h3>
+                <span className="hrBadge info" style={{ fontSize: '11px' }}>
+                  {advances.length} {advances.length === 1 ? 'Request' : 'Requests'}
+                </span>
+              </div>
+              <p style={{ margin: '3px 0 0', fontSize: '13px', color: '#64748b' }}>
+                Track your submitted salary advances, repayment schedules, and HR approval status.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => switchTab('payroll')}
+              style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '5px' }}
+            >
+              <CreditCard size={13} /> View Full Details in Payroll
+            </button>
+          </div>
+
+          <div className="hrTableContainer">
+            <table className="hrTable">
+              <thead>
+                <tr>
+                  <th style={{ minWidth: '95px' }}>Advance No</th>
+                  <th style={{ minWidth: '110px' }}>Amount (PKR)</th>
+                  <th style={{ minWidth: '200px' }}>Purpose / Reason</th>
+                  <th style={{ minWidth: '130px' }}>Repayment Plan</th>
+                  <th style={{ minWidth: '110px' }}>Remaining Balance</th>
+                  <th style={{ minWidth: '100px' }}>Status</th>
+                  <th style={{ minWidth: '120px' }}>Sign-off</th>
+                </tr>
+              </thead>
+              <tbody>
+                {advances.map(a => (
+                  <tr key={a.id}>
+                    <td><strong style={{ color: '#0284c7' }}>{a.advance_no || `ADV-${a.id}`}</strong></td>
+                    <td><strong>PKR {a.amount.toLocaleString()}</strong></td>
+                    <td style={{ fontSize: '12px' }}>{a.purpose}</td>
+                    <td style={{ fontSize: '12px' }}>
+                      <strong>{a.repayment_months} Months</strong>
+                      <br />
+                      <small style={{ color: '#64748b' }}>PKR {a.monthly_deduction.toLocaleString()}/mo</small>
+                    </td>
+                    <td style={{ color: '#b91c1c', fontWeight: 600 }}>PKR {a.remaining_balance.toLocaleString()}</td>
+                    <td>
+                      <span className={`hrBadge ${a.status === 'Disbursed' ? 'success' : a.status === 'Approved' ? 'info' : a.status === 'Rejected' ? 'danger' : 'warning'}`}>
+                        {a.status}
+                      </span>
+                    </td>
+                    <td style={{ fontSize: '12px', color: '#64748b' }}>
+                      {a.approved_by ? `Approved by ${a.approved_by}` : a.status === 'Rejected' ? 'Declined by HR' : 'Pending Review'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* OFFICIAL LETTERS & CERTIFICATES */}
       <div className="hrSectionCard">

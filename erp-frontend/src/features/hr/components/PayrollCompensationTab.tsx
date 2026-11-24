@@ -17,11 +17,28 @@ import {
   Check,
   Send,
   RefreshCw,
-  Users
+  Users,
+  XCircle
 } from 'lucide-react';
 import { SalarySlip, hrService } from '../hrService';
 import { api } from '../../../services/api';
 import { exportPayrollToExcel, exportPayrollToPdf, exportIndividualPayslipPdf } from '../exportUtils';
+
+export interface SalaryAdvanceItem {
+  id: number;
+  advance_no: string;
+  employee_id: number;
+  employee_name: string;
+  department: string;
+  amount: number;
+  purpose: string;
+  repayment_months: number;
+  monthly_deduction: number;
+  remaining_balance: number;
+  status: 'Pending Approval' | 'Approved' | 'Disbursed' | 'Rejected';
+  requested_at: string | null;
+  approved_by: string | null;
+}
 
 interface Props {
   slips: SalarySlip[];
@@ -95,6 +112,8 @@ export const PayrollCompensationTab: React.FC<Props> = ({
   const [advanceAmount, setAdvanceAmount] = useState('50000');
   const [advanceReason, setAdvanceReason] = useState('');
   const [repaymentMonths, setRepaymentMonths] = useState('5');
+  const [advances, setAdvances] = useState<SalaryAdvanceItem[]>([]);
+  const [loadingAdvances, setLoadingAdvances] = useState(false);
 
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
   const isFinanceOrHR =
@@ -106,6 +125,25 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     currentRole === 'FINANCE' ||
     currentRole === 'CFO' ||
     currentRole === 'CEO';
+
+  // Fetch advances from backend
+  const fetchAdvances = useCallback(async () => {
+    try {
+      setLoadingAdvances(true);
+      const res = await api<SalaryAdvanceItem[]>('/api/hr/payroll/advances');
+      if (Array.isArray(res)) {
+        setAdvances(res);
+      }
+    } catch (err) {
+      console.warn('Could not load salary advances', err);
+    } finally {
+      setLoadingAdvances(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchAdvances();
+  }, [fetchAdvances]);
 
   // Fetch dashboard summary for current selection from backend
   const fetchPayrollDashboard = useCallback(async () => {
@@ -261,6 +299,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
       notify('Salary advance request was sent directly to HR for review.');
       setShowAdvanceModal(false);
       setAdvanceReason('');
+      await fetchAdvances();
       await onRefresh();
     } catch {
       // Fallback ticket
@@ -277,10 +316,35 @@ export const PayrollCompensationTab: React.FC<Props> = ({
         notify('Salary advance request was sent directly to HR for review.');
         setShowAdvanceModal(false);
         setAdvanceReason('');
+        await fetchAdvances();
         await onRefresh();
       } catch (err) {
         notify(err instanceof Error ? `Salary advance request could not be submitted: ${err.message}` : 'Salary advance request could not be submitted');
       }
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Review / Action salary advance (HR & Finance)
+  const handleAdvanceAction = async (advId: number, action: 'APPROVE' | 'DISBURSE' | 'REJECT') => {
+    let remarks = '';
+    if (action === 'REJECT') {
+      const p = window.prompt('Enter reason for declining this salary advance:');
+      if (p === null) return;
+      remarks = p.trim();
+    }
+    setIsProcessing(true);
+    try {
+      await api(`/api/hr/payroll/advances/${advId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action, remarks })
+      });
+      notify(`Salary advance #${advId} updated: ${action === 'APPROVE' ? 'Approved' : action === 'DISBURSE' ? 'Disbursed' : 'Rejected'}.`);
+      await fetchAdvances();
+      await onRefresh();
+    } catch (err: any) {
+      notify(err.message || 'Failed to update salary advance');
     } finally {
       setIsProcessing(false);
     }
@@ -600,6 +664,200 @@ export const PayrollCompensationTab: React.FC<Props> = ({
                     </td>
                   </tr>
                 ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* SALARY ADVANCE & LOAN REQUESTS REGISTER */}
+      <div className="hrSectionCard" style={{ marginTop: '20px' }}>
+        <div className="hrSectionHead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <CreditCard size={18} style={{ color: '#0284c7' }} />
+              <h3 style={{ margin: 0 }}>
+                {isEmployeeOnly ? 'My Salary Advance & Loan Requests' : 'Salary Advance & Loan Requests (HR Approval Queue)'}
+              </h3>
+              {!isEmployeeOnly && (
+                <span className="hrBadge warning" style={{ fontSize: '11px' }}>
+                  {advances.filter(a => a.status === 'Pending Approval').length} Pending
+                </span>
+              )}
+            </div>
+            <p style={{ margin: '3px 0 0', fontSize: '13px', color: '#64748b' }}>
+              {isEmployeeOnly
+                ? 'Official record of your requested salary advances, approved tenures, monthly payroll deductions, and loan balances.'
+                : 'Review employee emergency advance applications, endorse repayment terms, and disburse approved funds.'}
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={fetchAdvances}
+              disabled={loadingAdvances}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
+              title="Refresh Advance Requests"
+            >
+              <RefreshCw size={13} className={loadingAdvances ? 'animate-spin' : ''} /> Refresh
+            </button>
+            <button
+              type="button"
+              className="button primary"
+              onClick={() => setShowAdvanceModal(true)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
+            >
+              <CreditCard size={13} /> Apply for Salary Advance
+            </button>
+          </div>
+        </div>
+
+        <div className="hrTableContainer">
+          <table className="hrTable">
+            <thead>
+              <tr>
+                <th style={{ minWidth: '95px' }}>Advance No</th>
+                {!isEmployeeOnly && <th style={{ minWidth: '150px' }}>Employee & Dept</th>}
+                <th style={{ minWidth: '110px' }}>Amount (PKR)</th>
+                <th style={{ minWidth: '180px' }}>Purpose / Reason</th>
+                <th style={{ minWidth: '130px' }}>Repayment Plan</th>
+                <th style={{ minWidth: '110px' }}>Remaining Balance</th>
+                <th style={{ minWidth: '100px' }}>Requested On</th>
+                <th style={{ minWidth: '110px' }}>Status</th>
+                <th style={{ minWidth: '130px' }}>{isEmployeeOnly ? 'Approved By' : 'Actions'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {advances.length === 0 ? (
+                <tr>
+                  <td colSpan={isEmployeeOnly ? 8 : 9} style={{ textAlign: 'center', padding: '36px 16px', color: '#64748b' }}>
+                    <div style={{ maxWidth: '420px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                      <AlertCircle size={24} style={{ color: '#94a3b8' }} />
+                      <div style={{ fontWeight: 600, color: '#334155' }}>
+                        {isEmployeeOnly ? 'No salary advance requests found' : 'No salary advance requests in queue'}
+                      </div>
+                      <p style={{ margin: 0, fontSize: '13px' }}>
+                        {isEmployeeOnly
+                          ? 'You have not submitted any salary advance or emergency loan requests. Click "Apply for Salary Advance" above if you require emergency funds.'
+                          : 'No staff members have submitted emergency advance requests matching the current filters.'}
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                advances.map(a => {
+                  const isPending = a.status === 'Pending Approval';
+                  const isApproved = a.status === 'Approved';
+                  const isDisbursed = a.status === 'Disbursed';
+                  const isRejected = a.status === 'Rejected';
+
+                  return (
+                    <tr key={a.id}>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <strong style={{ color: '#0284c7' }}>{a.advance_no || `ADV-${a.id}`}</strong>
+                      </td>
+                      {!isEmployeeOnly && (
+                        <td>
+                          <strong>{a.employee_name}</strong>
+                          <br />
+                          <small style={{ color: '#64748b' }}>{a.department}</small>
+                        </td>
+                      )}
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <strong style={{ color: '#0f172a' }}>PKR {a.amount.toLocaleString()}</strong>
+                      </td>
+                      <td style={{ maxWidth: '240px', fontSize: '12px' }}>
+                        <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', lineClamp: 2 }}>
+                          {a.purpose}
+                        </div>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', fontSize: '12px' }}>
+                        <div><strong>{a.repayment_months} Months</strong></div>
+                        <small style={{ color: '#64748b' }}>PKR {a.monthly_deduction.toLocaleString()}/mo</small>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', color: '#b91c1c', fontWeight: 600 }}>
+                        PKR {a.remaining_balance.toLocaleString()}
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', fontSize: '12px', color: '#64748b' }}>
+                        {a.requested_at ? new Date(a.requested_at).toLocaleDateString() : 'Recent'}
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <span
+                          className={`hrBadge ${
+                            isDisbursed
+                              ? 'success'
+                              : isApproved
+                              ? 'info'
+                              : isRejected
+                              ? 'danger'
+                              : 'warning'
+                          }`}
+                          style={{ fontSize: '11px' }}
+                        >
+                          {a.status}
+                        </span>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        {isEmployeeOnly ? (
+                          <span style={{ fontSize: '12px', color: '#64748b' }}>
+                            {a.approved_by ? `Approved by ${a.approved_by}` : isRejected ? 'Rejected by HR' : 'Pending Review'}
+                          </span>
+                        ) : (
+                          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                            {isPending && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="button primary"
+                                  disabled={isProcessing}
+                                  onClick={() => handleAdvanceAction(a.id, 'APPROVE')}
+                                  style={{ padding: '3px 8px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', background: '#16a34a', borderColor: '#15803d' }}
+                                  title="Approve Salary Advance"
+                                >
+                                  <CheckCircle2 size={12} /> Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  className="button secondary"
+                                  disabled={isProcessing}
+                                  onClick={() => handleAdvanceAction(a.id, 'REJECT')}
+                                  style={{ padding: '3px 8px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#dc2626', borderColor: '#fca5a5' }}
+                                  title="Reject Salary Advance"
+                                >
+                                  <XCircle size={12} /> Reject
+                                </button>
+                              </>
+                            )}
+                            {isApproved && (
+                              <button
+                                type="button"
+                                className="button primary"
+                                disabled={isProcessing}
+                                onClick={() => handleAdvanceAction(a.id, 'DISBURSE')}
+                                style={{ padding: '3px 8px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', background: '#0284c7', borderColor: '#0369a1' }}
+                                title="Disburse Funds via Bank Transfer"
+                              >
+                                <DollarSign size={12} /> Disburse
+                              </button>
+                            )}
+                            {isDisbursed && (
+                              <span style={{ fontSize: '11px', color: '#059669', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                <Check size={12} /> Active in Payroll
+                              </span>
+                            )}
+                            {isRejected && (
+                              <span style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
+                                Declined
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

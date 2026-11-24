@@ -319,6 +319,30 @@ def run_hr_complete_scenario():
         print(f"  ✓ Checked Out! CheckOut Time: {checkout_data.get('checkOut')}, Total Hours: {checkout_data.get('totalHours')}")
         assert checkout_data.get("checkOut") != "--:--"
 
+        # 1.7 Salary Advance Application (Employee Portal)
+        print("\n1.7 Employee applies for Salary Advance (PKR 50,000 for 5 Months)...")
+        res_adv = client.post(
+            "/api/hr/payroll/advance",
+            headers=auth(token_emp),
+            json={
+                "amount": "50000.00",
+                "purpose": "Emergency family medical expense and home renovation.",
+                "repayment_months": 5
+            }
+        )
+        assert res_adv.status_code == 201, f"Salary advance request failed: {res_adv.text}"
+        adv_data = res_adv.json()
+        adv_id = adv_data["advance_id"]
+        print(f"  ✓ Salary Advance Submitted! ID: {adv_id}, Ref: {adv_data['advance']['advance_no']}")
+        print(f"    Amount: PKR {adv_data['advance']['amount']:,.2f}, Status: {adv_data['advance']['status']}")
+
+        # Verify Employee can see their Salary Advance in portal
+        res_my_advs = client.get("/api/hr/payroll/advances", headers=auth(token_emp))
+        assert res_my_advs.status_code == 200
+        my_advs = res_my_advs.json()
+        assert len(my_advs) > 0, "Employee must be able to view their own salary advances"
+        print(f"  ✓ Employee portal verified: Found {len(my_advs)} advance request(s) in personal queue.")
+
         # =====================================================================
         # PHASE 2: HR OFFICER MANAGEMENT & APPROVAL WORKFLOWS
         # =====================================================================
@@ -409,6 +433,34 @@ def run_hr_complete_scenario():
         tariq_att = next((a for a in att_records if "employee" in a.get("employeeName", "").lower() or "tariq" in a.get("employeeName", "").lower()), None)
         assert tariq_att is not None, "Employee attendance must appear in HR attendance roster"
         print(f"    Employee: {tariq_att.get('employeeName')} | Date: {tariq_att.get('date')} | Hours: {tariq_att.get('totalHours')}")
+
+        # 2.5 HR Officer reviews, approves, and disburses Salary Advance
+        print("\n2.5 HR Officer reviews and processes Salary Advance Request in HR Portal...")
+        res_hr_advs = client.get("/api/hr/payroll/advances", headers=auth(token_hr))
+        assert res_hr_advs.status_code == 200
+        hr_advs = res_hr_advs.json()
+        assert len(hr_advs) > 0, "HR queue must contain employee salary advances"
+        print(f"  ✓ HR Portal verified: Found {len(hr_advs)} advance request(s) in company queue.")
+
+        # Approve advance
+        res_adv_app = client.patch(
+            f"/api/hr/payroll/advances/{adv_id}",
+            headers=auth(token_hr),
+            json={"action": "APPROVE"}
+        )
+        assert res_adv_app.status_code == 200, f"Approval failed: {res_adv_app.text}"
+        assert res_adv_app.json()["advance"]["status"] == "Approved"
+        print(f"  ✓ Salary Advance #{adv_id} APPROVED by HR! Status: Approved")
+
+        # Disburse advance
+        res_adv_disb = client.patch(
+            f"/api/hr/payroll/advances/{adv_id}",
+            headers=auth(token_hr),
+            json={"action": "DISBURSE"}
+        )
+        assert res_adv_disb.status_code == 200, f"Disbursement failed: {res_adv_disb.text}"
+        assert res_adv_disb.json()["advance"]["status"] == "Disbursed"
+        print(f"  ✓ Salary Advance #{adv_id} DISBURSED by HR! Status: Disbursed (Direct Bank Transfer)")
 
         # =====================================================================
         # PHASE 3: MONTHLY PAYROLL GENERATION & DISBURSEMENT
