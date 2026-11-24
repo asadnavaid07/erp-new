@@ -14,11 +14,17 @@ from app.database import get_db
 from app.models.cash_management import AuditLog
 from app.models.hr import (
     HrAttendanceRecord, HrCompanyLetter, HrEmployee, HrExpenseClaim, HrHelpdeskTicket,
-    HrLeaveRequest, HrPortalSnapshot, HrTravelRequest, TaxDeclaration,
+    HrLeaveRequest, HrPayrollEntry, HrPayrollPeriod, HrPayrollRun, HrPortalSnapshot,
+    HrSalaryAdvance, HrSalaryComponent, HrTravelRequest, TaxDeclaration,
 )
 from app.models.security import User
 from app.security import EMPLOYEE_ROLE_NAMES, require_employee, require_roles
 from app.services import file_storage
+from app.services.payroll_engine import (
+    format_payroll_entry_to_slip,
+    generate_monthly_payroll_run,
+    get_month_number,
+)
 
 router = APIRouter(prefix="/api/hr", tags=["HR & Staff Portal"])
 TAX_CATEGORIES = {"Voluntary PF", "Charity / Donation", "Educational Proof", "Life Insurance Premium"}
@@ -33,7 +39,7 @@ TICKET_CATEGORIES = {
     "Payroll & Tax", "Leaves & Attendance", "Workplace Conduct", "Company Letters",
     "Benefits & Insurance", "General Query",
 }
-PORTAL_SNAPSHOT_MODULES = {"employees", "payroll", "appraisals", "jobs", "candidates", "trainings"}
+PORTAL_SNAPSHOT_MODULES = {"employees", "payroll", "appraisals", "jobs", "candidates", "trainings", "policies"}
 
 
 class HelpdeskTicketCreate(BaseModel):
@@ -134,13 +140,26 @@ class TravelRequestCreate(BaseModel):
 
 
 class PortalSnapshotPayload(BaseModel):
-    payload: list[dict[str, Any]]
+    payload: Any
 
 
 class TaxDeclarationDecision(BaseModel):
     status: Literal["Verified", "Rejected"]
     verified_amount: Decimal = Field(default=Decimal("0"), ge=0, max_digits=18, decimal_places=2)
     note: str | None = Field(default=None, max_length=2000)
+
+
+class PayrollGenerateRequest(BaseModel):
+    month: str = "November"
+    year: int = 2026
+    department: str | None = None
+    company: str = "ARG Textiles Lahore"
+
+
+class SalaryAdvanceRequest(BaseModel):
+    amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    purpose: str = Field(min_length=1, max_length=500)
+    repayment_months: int = Field(default=5, ge=1, le=24)
 
 
 BASELINE_EMPLOYEES = [
@@ -679,6 +698,12 @@ def get_portal_data(
         _seed_employees_if_empty(db)
         items = db.query(HrEmployee).order_by(HrEmployee.id.asc()).all()
         return {"payload": [_employee_response(item) for item in items]}
+    if module == "payroll":
+        entries = db.query(HrPayrollEntry).order_by(HrPayrollEntry.year.desc(), HrPayrollEntry.id.desc()).all()
+        if entries:
+            return {"payload": [format_payroll_entry_to_slip(e) for e in entries]}
+        snapshot = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == module).first()
+        return {"payload": snapshot.payload if snapshot else None}
     snapshot = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == module).first()
     return {"payload": snapshot.payload if snapshot else None}
 
@@ -1072,3 +1097,406 @@ def download_tax_proof(
         raise HTTPException(status_code=404, detail="Tax proof file not found") from exc
     return FileResponse(path, media_type=item.file_type, filename=item.proof_document,
                         content_disposition_type="attachment")
+
+
+def _default_company_policy() -> dict[str, Any]:
+    return {
+        "docNumber": "002",
+        "docCode": "HR Policy Doc. No.: 002",
+        "title": "ARG INTERNS & MENTEES – OFFICE CONDUCT & PROFESSIONAL RESPONSIBILITY POLICY",
+        "company": "Al-Rahim Group of Companies (ARG)",
+        "issuedBy": "HR Department, Al-Rahim Group of Companies",
+        "applicableTo": "All interns, mentees, trainees, mentors, and relevant supervisors engaged in ARG's internship and mentorship programmes.",
+        "effectiveDate": "01 July 2026",
+        "reviewDate": "30 June 2027",
+        "version": "2.0",
+        "status": "Active & Approved",
+        "purpose": "ARG is committed to maintaining a disciplined, respectful, and productive working environment. This policy establishes the standards of conduct, behaviour, and accountability expected of all covered individuals within ARG office premises. Its purpose is to prevent misconduct and protect the productivity, professional relationships, workplace environment, and reputation of the Group.",
+        "coreRules": [
+            {
+                "id": 1,
+                "title": "Discipline and Conduct",
+                "description": "Maintain professional behaviour at all times. Conduct that causes unnecessary disturbance, reduces team productivity, or damages working relationships is prohibited."
+            },
+            {
+                "id": 2,
+                "title": "Gossip and Internal Conflict",
+                "description": "Spreading rumours, engaging in office politics, scheming, propaganda, forming negative discussion groups, provoking disagreements, or influencing others against colleagues, mentees, mentors, or supervisors is strictly prohibited."
+            },
+            {
+                "id": 3,
+                "title": "Respect and Hierarchy",
+                "description": "Treat colleagues, mentors, supervisors, and management with courtesy and respect. Observe the organisational hierarchy and follow the established reporting structure."
+            },
+            {
+                "id": 4,
+                "title": "Duties and Instructions",
+                "description": "Comply with authorised instructions, assigned duties, deadlines, and mentorship guidance. Complete responsibilities within the given timeframes and maintain accountability for assigned work."
+            },
+            {
+                "id": 5,
+                "title": "Attendance",
+                "description": "Observe punctuality and approved leave procedures. Manage breaks responsibly and avoid unnecessary gatherings during working hours."
+            },
+            {
+                "id": 6,
+                "title": "Working Hours",
+                "description": "Official working hours are from 10:00 AM to 07:00 PM. All covered individuals are expected to observe the prescribed working schedule."
+            },
+            {
+                "id": 7,
+                "title": "Dress Code",
+                "description": "Wear neat, clean, and professional attire appropriate to a corporate office environment at all times."
+            },
+            {
+                "id": 8,
+                "title": "Use of Resources",
+                "description": "Use smartphones, social media, computers, the internet, and company equipment responsibly and for authorised purposes only."
+            },
+            {
+                "id": 9,
+                "title": "Appearance and Workspace",
+                "description": "Maintain a professional appearance, personal hygiene, and a clean, orderly workstation. Keep noise to an appropriate level in shared spaces."
+            },
+            {
+                "id": 10,
+                "title": "Confidentiality and Company Property",
+                "description": "Do not disclose company information, client data, internal discussions, or intellectual property without authorisation. All company property, documents, equipment, and access credentials must be returned upon completion or termination of the engagement."
+            },
+            {
+                "id": 11,
+                "title": "Recording, Visitors, and Representation",
+                "description": "Photography, video or audio recording, visitors, and any external representation of ARG require prior approval."
+            },
+            {
+                "id": 12,
+                "title": "Complaints and Concerns",
+                "description": "Raise genuine concerns or disagreements only through official HR channels, not through informal groups or public forums."
+            },
+            {
+                "id": 13,
+                "title": "Anti-Harassment & Anti-Discrimination",
+                "description": "Harassment, bullying, and discrimination are strictly prohibited. Concerns may be reported confidentially to HR through the designated HR Complaint Portal, as outlined in Section 4 of this policy."
+            }
+        ],
+        "additionalResponsibilities": {
+            "mentors": "Shall maintain professional boundaries, provide appropriate supervision and guidance, monitor conduct, report concerns to HR, and refrain from favouritism, intimidation, or misuse of authority.",
+            "interns": "Shall focus on assigned work, follow authorised instructions, maintain professional relationships, and observe all office rules.",
+            "hrManagement": "Retain the authority to investigate reported breaches, document incidents, issue disciplinary warnings, review the continuation of any internship or mentorship, and take appropriate disciplinary action in accordance with organisational procedures."
+        },
+        "evaluation": "Interns will be evaluated based on their daily task completion, assigned responsibilities, overall performance, and achievement of predefined Key Performance Indicators (KPIs). Regular performance monitoring will be conducted by their respective mentors or supervisors to assess progress, productivity, professional conduct, and fulfilment of assigned responsibilities.",
+        "zeroTolerance": {
+            "statement": "ARG maintains a strict zero-tolerance policy towards discrimination, bullying, harassment, or any form of inappropriate conduct. All interns, mentees, mentors, employees, and other covered individuals must maintain a respectful and professional working environment.",
+            "prohibitions": [
+                "Unwelcome verbal, physical, or visual behaviour.",
+                "Bullying, intimidation, or threatening behaviour.",
+                "Discrimination based on personal characteristics or background.",
+                "Any conduct that creates a hostile, offensive, or uncomfortable working environment."
+            ],
+            "confidentialReporting": "Any individual experiencing or witnessing such behaviour must report the concern directly and confidentially to the HR Department through the designated HR Complaint Portal. All complaints will be handled discreetly and reviewed appropriately by the HR Department."
+        },
+        "disciplinaryMeasures": {
+            "statement": "Any individual who violates this policy, engages in misconduct, disregards organisational instructions, or compromises ARG's professional working environment shall be subject to disciplinary review and appropriate action.",
+            "actions": [
+                "Formal warnings.",
+                "Suspension.",
+                "Termination of internship or mentorship engagement.",
+                "Withholding of internship completion certification, where applicable."
+            ],
+            "approvalNote": "Such actions shall be subject to management approval and applicable organisational procedures. Serious misconduct, including harassment, breach of confidentiality, or deliberate harm to company interests, shall be addressed with corresponding severity, always following due process."
+        },
+        "programmeDuration": {
+            "mentorship": "Eight (08) weeks",
+            "internship": "Three (03) months",
+            "commencement": "Both programme durations shall commence from the respective participant's official date of joining."
+        },
+        "rightOfTermination": "ARG reserves the right to terminate or discontinue the engagement of any mentee or intern before the completion of the stated programme period if the individual fails to meet the Company's expectations or violates organisational policies. This includes, but is not limited to, disciplinary breaches, non-compliance with work requirements, or any conduct prejudicial to the interests of the Group.",
+        "cctvSurveillance": "For safety, security, and asset protection purposes, office premises are under continuous CCTV surveillance. Covered individuals are required to cooperate with all office security protocols and procedures.",
+        "contactInfo": {
+            "department": "HR Department, Al-Rahim Group of Companies (ARG)",
+            "email": "hr@alrahimgroup.com",
+            "complaintPortal": "Accessible via Employee Self-Service / HR Portal",
+            "headOffice": "Al-Rahim Tower, Lahore, Pakistan"
+        }
+    }
+
+
+@router.get("/policies")
+def get_company_policies(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    snapshot = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == "policies").first()
+    if snapshot and snapshot.payload:
+        return {"policy": snapshot.payload}
+    return {"policy": _default_company_policy()}
+
+
+@router.put("/policies")
+def update_company_policy(
+    payload: dict[str, Any],
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    snapshot = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == "policies").first()
+    if snapshot is None:
+        snapshot = HrPortalSnapshot(module="policies", payload=payload, updated_by=user.id)
+        db.add(snapshot)
+    else:
+        snapshot.payload = payload
+        snapshot.updated_by = user.id
+    db.commit()
+    db.refresh(snapshot)
+    return {"ok": True, "policy": snapshot.payload}
+
+
+# ==============================================================================
+# PAYROLL ENGINE & SALARY MANAGEMENT ENDPOINTS
+# ==============================================================================
+
+@router.get("/payroll/dashboard")
+def get_payroll_dashboard(
+    month: str | None = Query(None),
+    year: int | None = Query(None),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    target_year = year or datetime.utcnow().year
+    target_month = month or datetime.utcnow().strftime("%B")
+
+    _seed_employees_if_empty(db)
+    count = db.query(HrPayrollEntry).filter(
+        HrPayrollEntry.month == target_month,
+        HrPayrollEntry.year == target_year,
+    ).count()
+
+    if count == 0:
+        generate_monthly_payroll_run(db, user, target_month, target_year)
+
+    entries = db.query(HrPayrollEntry).filter(
+        HrPayrollEntry.month == target_month,
+        HrPayrollEntry.year == target_year,
+    ).all()
+
+    total_net = sum([e.net_salary for e in entries]) if entries else Decimal("0")
+    total_tax = sum([e.income_tax for e in entries]) if entries else Decimal("0")
+    total_gross = sum([e.gross_salary for e in entries]) if entries else Decimal("0")
+    total_pf = sum([e.provident_fund for e in entries]) if entries else Decimal("0")
+
+    run = db.query(HrPayrollRun).filter(
+        HrPayrollRun.period_id.in_(
+            db.query(HrPayrollPeriod.id).filter(
+                HrPayrollPeriod.month == target_month,
+                HrPayrollPeriod.year == target_year,
+            )
+        )
+    ).first()
+
+    return {
+        "period": f"{target_month} {target_year}",
+        "totalEmployees": len(entries),
+        "totalGross": float(total_gross),
+        "totalNetOutflow": float(total_net),
+        "totalTaxWithheld": float(total_tax),
+        "totalProvidentFund": float(total_pf),
+        "runStatus": run.status if run else "Generated",
+        "runId": run.id if run else None,
+        "disbursementDate": "1st of Every Month",
+    }
+
+
+@router.get("/payroll/slips")
+def list_salary_slips(
+    month: str | None = Query(None),
+    year: int | None = Query(None),
+    department: str | None = Query(None),
+    status_filter: str | None = Query(None, alias="status"),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    _seed_employees_if_empty(db)
+    target_year = year or datetime.utcnow().year
+    target_month = month or datetime.utcnow().strftime("%B")
+
+    if db.query(HrPayrollEntry).count() == 0:
+        generate_monthly_payroll_run(db, user, target_month, target_year)
+
+    query = db.query(HrPayrollEntry)
+
+    is_hr = any(role.name in HR_PORTAL_ROLES for role in user.roles)
+    if not is_hr:
+        emp = db.query(HrEmployee).filter(
+            (HrEmployee.user_id == user.id) | (HrEmployee.name.ilike(user.username))
+        ).first()
+        if emp:
+            query = query.filter(HrPayrollEntry.employee_id == emp.id)
+        else:
+            query = query.filter(HrPayrollEntry.employee_name.ilike(user.username))
+
+    if month and month != "All":
+        query = query.filter(HrPayrollEntry.month.ilike(month.strip()))
+    if year:
+        query = query.filter(HrPayrollEntry.year == year)
+    if department and department != "All":
+        query = query.filter(HrPayrollEntry.department == department)
+    if status_filter and status_filter != "All":
+        query = query.filter(HrPayrollEntry.status == status_filter)
+
+    items = query.order_by(HrPayrollEntry.year.desc(), HrPayrollEntry.id.desc()).all()
+    return [format_payroll_entry_to_slip(item) for item in items]
+
+
+@router.post("/payroll/generate")
+def execute_payroll_generation(
+    payload: PayrollGenerateRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    _seed_employees_if_empty(db)
+    result = generate_monthly_payroll_run(
+        db=db,
+        user=user,
+        month_name=payload.month,
+        year=payload.year,
+        department=payload.department,
+        company=payload.company,
+    )
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("message", "Payroll calculation failed"))
+
+    db.add(AuditLog(
+        user_id=user.id,
+        action="GENERATE_PAYROLL",
+        entity_type="HrPayrollRun",
+        entity_id=str(result.get("run_id", "")),
+        new_values={
+            "period": result.get("period"),
+            "employees": result.get("total_employees"),
+            "total_net": result.get("total_net"),
+        },
+    ))
+    db.commit()
+    return result
+
+
+@router.post("/payroll/runs/{run_id}/approve")
+def approve_payroll_run(
+    run_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    run = db.get(HrPayrollRun, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Payroll run not found")
+    if run.status in ("Approved", "Paid"):
+        raise HTTPException(status_code=409, detail=f"Payroll run is already {run.status}")
+
+    run.status = "Approved"
+    run.approved_by = user.username
+    run.approved_at = datetime.utcnow()
+
+    db.query(HrPayrollEntry).filter(HrPayrollEntry.payroll_run_id == run.id).update({"status": "Approved"})
+    if run.period_id:
+        period = db.get(HrPayrollPeriod, run.period_id)
+        if period:
+            period.status = "Approved"
+
+    all_db_entries = db.query(HrPayrollEntry).order_by(HrPayrollEntry.year.desc(), HrPayrollEntry.id.desc()).all()
+    snap = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == "payroll").first()
+    if snap:
+        snap.payload = [format_payroll_entry_to_slip(e) for e in all_db_entries]
+        snap.updated_by = user.id
+
+    db.add(AuditLog(
+        user_id=user.id,
+        action="APPROVE_PAYROLL",
+        entity_type="HrPayrollRun",
+        entity_id=str(run.id),
+        new_values={"status": "Approved", "approved_by": user.username},
+    ))
+    db.commit()
+    db.refresh(run)
+    return {"ok": True, "message": f"Payroll run {run.run_number} approved successfully", "status": "Approved"}
+
+
+@router.post("/payroll/runs/{run_id}/disburse")
+def disburse_payroll_run(
+    run_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_reviewer),
+):
+    run = db.get(HrPayrollRun, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Payroll run not found")
+    if run.status != "Approved":
+        raise HTTPException(status_code=409, detail="Payroll must be approved before disbursement")
+
+    run.status = "Paid"
+    run.paid_at = datetime.utcnow()
+
+    db.query(HrPayrollEntry).filter(HrPayrollEntry.payroll_run_id == run.id).update({"status": "Paid"})
+    if run.period_id:
+        period = db.get(HrPayrollPeriod, run.period_id)
+        if period:
+            period.status = "Paid"
+
+    all_db_entries = db.query(HrPayrollEntry).order_by(HrPayrollEntry.year.desc(), HrPayrollEntry.id.desc()).all()
+    snap = db.query(HrPortalSnapshot).filter(HrPortalSnapshot.module == "payroll").first()
+    if snap:
+        snap.payload = [format_payroll_entry_to_slip(e) for e in all_db_entries]
+        snap.updated_by = user.id
+
+    db.add(AuditLog(
+        user_id=user.id,
+        action="DISBURSE_PAYROLL",
+        entity_type="HrPayrollRun",
+        entity_id=str(run.id),
+        new_values={"status": "Paid", "paid_at": datetime.utcnow().isoformat()},
+    ))
+    db.commit()
+    db.refresh(run)
+    return {"ok": True, "message": f"Salaries for run {run.run_number} disbursed successfully", "status": "Paid"}
+
+
+@router.post("/payroll/advance", status_code=status.HTTP_201_CREATED)
+def apply_salary_advance(
+    payload: SalaryAdvanceRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    emp = db.query(HrEmployee).filter(
+        (HrEmployee.user_id == user.id) | (HrEmployee.name.ilike(user.username))
+    ).first()
+    emp_name = emp.name if emp else user.username
+    emp_id = emp.id if emp else user.id
+
+    months = max(1, payload.repayment_months)
+    monthly_ded = round(payload.amount / Decimal(str(months)), 2)
+
+    adv = HrSalaryAdvance(
+        employee_id=emp_id,
+        employee_name=emp_name,
+        amount=payload.amount,
+        purpose=payload.purpose,
+        repayment_months=months,
+        monthly_deduction=monthly_ded,
+        remaining_balance=payload.amount,
+        status="Pending Approval",
+    )
+    db.add(adv)
+
+    tkt = HrHelpdeskTicket(
+        ticket_no=f"HD-{datetime.utcnow().year}-ADV-{int(datetime.utcnow().timestamp()) % 10000}",
+        employee_id=user.id,
+        employee_name=emp_name,
+        department=emp.department if emp else "Unassigned",
+        category="Payroll & Tax",
+        subject=f"Salary Advance Request: PKR {payload.amount:,.2f}",
+        description=f"{payload.purpose}\n\nAmount: PKR {payload.amount:,.2f}\nRepayment: {months} months (PKR {monthly_ded:,.2f}/mo).",
+        priority="Medium",
+    )
+    db.add(tkt)
+
+    db.commit()
+    return {"ok": True, "message": "Salary advance submitted for review", "advance_id": adv.id}
+

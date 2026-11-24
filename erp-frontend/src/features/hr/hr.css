@@ -294,9 +294,6 @@
   white-space: nowrap !important;
   flex-shrink: 0;
 }
-  font-size: 11px;
-  font-weight: 600;
-}
 .hrBadge.success {
   background: #dcfce7;
   color: #15803d;
@@ -815,22 +812,423 @@
   gap: 14px;
 }
 
-/* Dark Theme overrides for HR Table */
+/* Dark Theme overrides for HR */
+.theme-dark .hrWorkspace {
+  color: #e9e1ce;
+}
+.theme-dark .hrWelcomeBanner {
+  background: #1a1915;
+  border-color: #393428;
+  border-left: 4px solid #e4bd5c;
+}
+.theme-dark .hrWelcomeBanner h3 {
+  color: #f3eddf;
+}
+.theme-dark .hrWelcomeBanner p {
+  color: #b2a88f;
+}
+.theme-dark .hrWelcomeBanner .hrRoleTag {
+  background: #2a2416;
+  border: 1px solid #574720;
+  color: #f0cd6d;
+}
+
+.theme-dark .hrPageHeader {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .hrPageHeader h2 {
+  color: #f3eddf;
+}
+.theme-dark .hrPageHeader p,
+.theme-dark .hrPageHeader .hrHeaderMeta {
+  color: #b2a88f;
+}
+.theme-dark .hrPageHeader .hrPortalBadge {
+  background: #2a2416;
+  border: 1px solid #574720;
+  color: #f0cd6d;
+}
+
+.theme-dark .hrTabStrip {
+  border-bottom-color: #393428;
+}
+.theme-dark .hrTabBtn {
+  color: #b2a88f;
+}
+.theme-dark .hrTabBtn:hover {
+  color: #f3eddf;
+  background: #25231c;
+}
+.theme-dark .hrTabBtn.active {
+  color: #f0cd6d;
+  border-bottom-color: #f0cd6d;
+}
+.theme-dark .hrTabBtn:not(.active) .hrTabBadge {
+  background: #201e18;
+  color: #b2a88f;
+  border-color: #393428;
+}
+
+/* KPI Cards */
+.theme-dark .hrKpiCard {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .hrKpiCard .hrKpiLabel {
+  color: #b2a88f;
+}
+.theme-dark .hrKpiCard .hrKpiValue {
+  color: #f3eddf;
+}
+.theme-dark .hrKpiCard .hrKpiSub {
+  color: #8e8673;
+}
+.theme-dark .hrKpiCard.kpiBlue {
+  border-top-color: #e4bd5c;
+}
+.theme-dark .hrKpiCard.kpiBlue .hrKpiValue {
+  color: #f0cd6d;
+}
+.theme-dark .hrKpiCard.kpiGreen {
+  border-top-color: #10b981;
+}
+.theme-dark .hrKpiCard.kpiGreen .hrKpiValue {
+  color: #34d399;
+}
+.theme-dark .hrKpiCard.kpiAmber {
+  border-top-color: #f59e0b;
+}
+.theme-dark .hrKpiCard.kpiAmber .hrKpiValue {
+  color: #fbbf24;
+}
+.theme-dark .hrKpiCard.kpiPurple {
+  border-top-color: #a855f7;
+}
+.theme-dark .hrKpiCard.kpiPurple .hrKpiValue {
+  color: #c084fc;
+}
+.theme-dark .hrKpiCard.kpiRose {
+  border-top-color: #f43f5e;
+}
+.theme-dark .hrKpiCard.kpiRose .hrKpiValue {
+  color: #fb7185;
+}
+
+/* Section Cards & Toolbars */
+.theme-dark .hrSectionCard {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .hrSectionHead {
+  border-bottom-color: #393428;
+}
+.theme-dark .hrSectionHead h3 {
+  color: #f3eddf;
+}
+.theme-dark .hrSectionHead p {
+  color: #b2a88f;
+}
+.theme-dark .hrToolbar {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .hrSearchInputWrap svg {
+  color: #b2a88f;
+}
+.theme-dark .hrSearchInput {
+  background: #201e18;
+  border-color: #494131;
+  color: #f3eddf;
+}
+.theme-dark .hrSearchInput::placeholder {
+  color: #78716c;
+}
+.theme-dark .hrSelectFilter {
+  background: #201e18;
+  border-color: #494131;
+  color: #e5dcc7;
+}
+
+/* Tables */
 .theme-dark .hrTableContainer {
-  background: #1e1e1e;
-  border-color: #333333;
+  background: #1a1915;
+  border-color: #393428;
 }
 .theme-dark .hrTable thead th {
-  background: #252525;
-  color: #cbd5e1;
-  border-color: #333333;
+  background: #23211a;
+  color: #d0c6ae;
+  border-color: #3a362c;
 }
 .theme-dark .hrTable tbody tr {
-  border-color: #2e2e2e;
+  border-color: #2e2b23;
 }
 .theme-dark .hrTable tbody tr:hover {
-  background: #2a2a2a;
+  background: #25231c;
 }
 .theme-dark .hrTable tbody td {
-  color: #e2e8f0;
+  color: #d4cbb7;
+}
+
+/* Modals */
+.theme-dark .hrModal {
+  background: #1a1915;
+  border: 1px solid #393428;
+  color: #f3eddf;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.7);
+}
+.theme-dark .hrModalHead h3 {
+  color: #f3eddf;
+}
+.theme-dark .hrModalClose {
+  border-color: #393428;
+  color: #b2a88f;
+}
+.theme-dark .hrModalClose:hover {
+  background: #25231c;
+  color: #f3eddf;
+}
+.theme-dark .hrFormRow label {
+  color: #b2a88f;
+}
+.theme-dark .hrFormRow input,
+.theme-dark .hrFormRow select,
+.theme-dark .hrFormRow textarea {
+  background: #201e18;
+  border-color: #494131;
+  color: #f3eddf;
+}
+.theme-dark .hrModalFooter {
+  border-top-color: #393428;
+}
+
+/* Company Policy Component Styles */
+.policyHeroCard {
+  background: linear-gradient(135deg, #0b1a30 0%, #173868 60%, #1e457f 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 30px 32px;
+  box-shadow: 0 8px 30px rgba(11, 26, 48, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+.theme-dark .policyHeroCard {
+  background: linear-gradient(135deg, #18150f 0%, #252015 60%, #2f2717 100%);
+  border: 1px solid #473a21;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+.policyDocBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(228, 189, 92, 0.18);
+  border: 1px solid rgba(228, 189, 92, 0.4);
+  color: #f4d078;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.policyMetaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+.theme-dark .policyMetaGrid {
+  border-top-color: #473a21;
+}
+.policyMetaItem small {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 3px;
+}
+.theme-dark .policyMetaItem small {
+  color: #a89f88;
+}
+.policyMetaItem span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.theme-dark .policyMetaItem span {
+  color: #f3eddf;
+}
+
+.policySectionCard {
+  background: #ffffff;
+  border: 1px solid #dbe5f0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(21, 43, 67, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.theme-dark .policySectionCard {
+  background: #1a1915;
+  border-color: #393428;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.policySectionHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eef3f8;
+}
+.theme-dark .policySectionHead {
+  border-bottom-color: #393428;
+}
+.policySectionNum {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #123f91;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.theme-dark .policySectionNum {
+  background: #2a2416;
+  border: 1px solid #574720;
+  color: #f0cd6d;
+}
+.policyRuleItem {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.theme-dark .policyRuleItem {
+  background: #201e18;
+  border-color: #393428;
+}
+.policyRuleNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #123f91;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.theme-dark .policyRuleNum {
+  background: #473a21;
+  color: #f0cd6d;
+}
+.policyRuleText b {
+  color: #0f172a;
+  font-size: 13px;
+}
+.theme-dark .policyRuleText b {
+  color: #f3eddf;
+}
+.policyRuleText p {
+  margin: 3px 0 0 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.theme-dark .policyRuleText p {
+  color: #b2a88f;
+}
+
+.policyZeroToleranceBox {
+  background: linear-gradient(135deg, #fff1f2 0%, #fee2e2 100%);
+  border: 1px solid #fecdd3;
+  border-left: 5px solid #e11d48;
+  border-radius: 10px;
+  padding: 20px 22px;
+  margin-top: 14px;
+}
+.theme-dark .policyZeroToleranceBox {
+  background: linear-gradient(135deg, #2b1419 0%, #201114 100%);
+  border-color: #5c202b;
+  border-left-color: #f43f5e;
+}
+.policyComplaintCallout {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.theme-dark .policyComplaintCallout {
+  background: #122419;
+  border-color: #1f5434;
+}
+
+/* Dark Theme overrides for Payslip Modal */
+.theme-dark .hrPayslipPaper {
+  background: #1a1915;
+  border-color: #393428;
+  color: #e9e1ce;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.theme-dark .hrPayslipHeader {
+  border-bottom-color: #f0cd6d;
+}
+.theme-dark .hrPayslipHeader h2 {
+  color: #f0cd6d;
+}
+.theme-dark .hrPayslipHeader h3 {
+  color: #f3eddf;
+}
+.theme-dark .hrPayslipBox {
+  border-color: #393428;
+}
+.theme-dark .hrPayslipBoxHead {
+  background: #25231c;
+  border-bottom-color: #393428;
+  color: #f0cd6d;
+}
+.theme-dark .hrPayslipRow {
+  border-bottom-color: #201e18;
+  color: #b2a88f;
+}
+.theme-dark .hrPayslipRow strong {
+  color: #f3eddf;
+}
+.theme-dark .hrPayslipRow.total {
+  background: #201e18;
+  border-top-color: #393428;
+}
+.theme-dark .hrPayslipNet {
+  background: #162238;
+  border-color: #1e3a8a;
+}
+.theme-dark .hrPayslipNet strong {
+  color: #60a5fa;
+}
+.theme-dark .hrPayslipNet span {
+  color: #93c5fd !important;
+}
+.theme-dark .hrPayslipNet small {
+  color: #94a3b8 !important;
 }

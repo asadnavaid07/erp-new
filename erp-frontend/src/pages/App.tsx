@@ -26,7 +26,7 @@ import PaymentModule from '../features/payments/PaymentModule';
 import EmployeeAccounts from '../features/admin/EmployeeAccounts';
 import AccountPasswordSettings from '../features/admin/AccountPasswordSettings';
 import { useAuth, type AuthUser } from '../services/AuthContext';
-import { canAccessModule, canAccessMyCash, canPerformAction, getRoleDisplayBadge, isSuperAdmin } from '../services/rbac';
+import { canAccessDashboard, canAccessModule, canAccessMyCash, canPerformAction, getDefaultRouteForUser, getRoleDisplayBadge, isSuperAdmin } from '../services/rbac';
 
 type NavItem = {label:string;target:string;kind:string}; type Module = {key:string;title:string;items:NavItem[]};
 const modules = navigation as Module[];
@@ -59,40 +59,51 @@ function getProcurementItemsForUser(user: AuthUser | null, allItems: NavItem[]):
   }
 
   let allowedLabels: string[] = [];
-  if (username === 'employee') {
+  if (roles.includes('FINANCE_EMPLOYEE')) {
     allowedLabels = [
-      'Purchase Requests', 'Goods Receiving & Inspection', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Goods Receiving', 'User Guide'
+      'Purchase Requests', 'Goods Receiving & Inspection', 'Invoice & Payment Clearance', 'User Guide & Role Accounts',
+      'Purchase Requisitions', 'Goods Receiving', 'Invoice Clearance', 'User Guide'
     ];
-  } else if (username === 'dept_head' || (roles.some((r: string) => r.endsWith('_HEAD')) && !roles.includes('BUYING_HEAD') && !roles.includes('CFO') && !roles.includes('FINANCE_HEAD'))) {
+  } else if (roles.includes('BUYING_EMPLOYEE')) {
     allowedLabels = [
-      'Purchase Requests', 'Goods Receiving & Inspection', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Goods Receiving', 'User Guide'
+      'Purchase Requests', 'Quotes & Price Comparison', 'User Guide & Role Accounts',
+      'Purchase Requisitions', 'Comparative Statements', 'User Guide'
     ];
-  } else if (username === 'admin_officer' || roles.includes('ADMIN')) {
+  } else if (username === 'procurement' || roles.includes('BUYING_HEAD')) {
     allowedLabels = [
-      'Approvals & Sign-offs', 'Admin Gatekeeping', 'Admin Completeness Audit', 'Purchase Requests', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Audit & Compliance', 'User Guide'
-    ];
-  } else if (username === 'procurement' || roles.includes('BUYING_HEAD') || roles.includes('BUYING_EMPLOYEE')) {
-    allowedLabels = [
-      'Procurement Sourcing', 'Ready for Purchase Order', 'Quotes & Price Comparison', 'Purchase Orders (PO)', 'Registered Suppliers', 'Central Stores & Inventory', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
-      'Comparative Statements', 'Purchase Orders', 'Stores & Inventory', 'Audit & Compliance', 'User Guide'
+      'Executive Dashboard', 'Purchase Requests', 'Approvals & Sign-offs', 'Procurement Sourcing', 'Ready for Purchase Order', 'Quotes & Price Comparison',
+      'Purchase Orders (PO)', 'Registered Suppliers', 'Central Stores & Inventory', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
+      'Overview', 'Purchase Requisitions', 'Approval Engine', 'Comparative Statements', 'Purchase Orders', 'Vendor Due Diligence', 'Stores & Inventory', 'Audit & Compliance', 'User Guide'
     ];
   } else if (username === 'cfo' || roles.includes('CFO') || roles.includes('FINANCE_HEAD')) {
     allowedLabels = [
-      'Approvals & Sign-offs', 'CFO Financial Review', 'Finance Funds Lock', 'Invoice & Payment Clearance', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
-      'Invoice Clearance', 'Audit & Compliance', 'User Guide'
+      'Executive Dashboard', 'Approvals & Sign-offs', 'CFO Financial Review', 'Finance Funds Lock', 'Invoice & Payment Clearance', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
+      'Overview', 'Approval Engine', 'Invoice Clearance', 'Audit & Compliance', 'User Guide'
+    ];
+  } else if (username === 'stock_keeper' || roles.includes('STOCK_EMPLOYEE')) {
+    allowedLabels = [
+      'Purchase Requests', 'Goods Receiving & Inspection', 'Central Stores & Inventory', 'Completed Files', 'User Guide & Role Accounts',
+      'Purchase Requisitions', 'Goods Receiving', 'Inventory', 'Stores & Inventory', 'User Guide'
+    ];
+  } else if (roles.includes('STOCK_HEAD')) {
+    allowedLabels = [
+      'Purchase Requests', 'Approvals & Sign-offs', 'Goods Receiving & Inspection', 'Central Stores & Inventory', 'Completed Files', 'User Guide & Role Accounts',
+      'Purchase Requisitions', 'Approval Engine', 'Goods Receiving', 'Inventory', 'Stores & Inventory', 'User Guide'
+    ];
+  } else if (username === 'admin_officer' || roles.includes('ADMIN')) {
+    allowedLabels = [
+      'Executive Dashboard', 'Approvals & Sign-offs', 'Admin Gatekeeping', 'Admin Completeness Audit', 'Purchase Requests', 'Audit Trail & Activity Log', 'Policies & Configuration', 'User Guide & Role Accounts',
+      'Overview', 'Approval Engine', 'Purchase Requisitions', 'Audit & Compliance', 'Settings', 'User Guide'
     ];
   } else if (username === 'ceo' || roles.includes('CEO')) {
     allowedLabels = [
-      'Approvals & Sign-offs', 'Purchase Requests', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Audit & Compliance', 'User Guide'
+      'Executive Dashboard', 'Approvals & Sign-offs', 'Executive Board Approval', 'Purchase Requests', 'Audit Trail & Activity Log', 'Policies & Configuration', 'User Guide & Role Accounts',
+      'Overview', 'Approval Engine', 'Purchase Requisitions', 'Audit & Compliance', 'Settings', 'User Guide'
     ];
-  } else if (username === 'stock_keeper' || roles.includes('STOCK_HEAD') || roles.includes('STOCK_EMPLOYEE')) {
+  } else if (roles.some((r: string) => r.endsWith('_HEAD'))) {
     allowedLabels = [
-      'Goods Receiving & Inspection', 'Central Stores & Inventory', 'Completed Files', 'User Guide & Role Accounts',
-      'Goods Receiving', 'Stores & Inventory', 'User Guide'
+      'Purchase Requests', 'Approvals & Sign-offs', 'Goods Receiving & Inspection', 'User Guide & Role Accounts',
+      'Purchase Requisitions', 'Approval Engine', 'Goods Receiving', 'User Guide'
     ];
   } else {
     allowedLabels = [
@@ -110,44 +121,28 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
   const username = user.username?.toLowerCase() || '';
   const roles = user.roles || [];
 
-  if (username === 'khizra' || isSuperAdmin(roles) || roles.includes('HR_OFFICER') || username === 'hr_officer' || username === 'admin_officer' || username === 'cfo' || username === 'ceo') {
+  if (username === 'khizra' || isSuperAdmin(roles) || roles.includes('HR_OFFICER') || username === 'hr_officer') {
     return allItems;
   }
 
-  let allowedLabels: string[] = [];
-  if (username === 'employee') {
-    allowedLabels = [
-      'Dashboard',
-      'My Staff Portal', 'Employee Self-Service',
-      'Staff Directory & Team', 'Employee Directory',
-      'Daily Attendance & Shifts', 'Attendance & Rostering',
-      'Leave Requests & Balances', 'Leave Management',
-      'Salary & Monthly Payslips', 'Payroll & Compensation',
-      'Taxes & Medical Benefits', 'Taxation & Benefits',
-      'Expense Claims & Travel', 'Expense & Travel'
-    ];
-  } else if (username === 'dept_head' || roles.some((r: string) => r.endsWith('_HEAD'))) {
-    allowedLabels = [
-      'Dashboard',
-      'My Staff Portal', 'Employee Self-Service',
-      'Staff Directory & Team', 'Employee Directory',
-      'Daily Attendance & Shifts', 'Attendance & Rostering',
-      'Leave Requests & Balances', 'Leave Management',
-      'Expense Claims & Travel', 'Expense & Travel',
-      'Job Openings & Hiring', 'Recruitment & ATS'
-    ];
-  } else {
-    allowedLabels = [
-      'Dashboard',
-      'My Staff Portal', 'Employee Self-Service',
-      'Daily Attendance & Shifts', 'Attendance & Rostering',
-      'Leave Requests & Balances', 'Leave Management',
-      'Salary & Monthly Payslips', 'Payroll & Compensation',
-      'Taxes & Medical Benefits', 'Taxation & Benefits',
-      'Expense Claims & Travel', 'Expense & Travel',
-      'Staff Directory & Team', 'Employee Directory'
-    ];
+  if (username === 'cfo' || roles.includes('CFO') || roles.includes('FINANCE_HEAD')) {
+    return (allItems || []).filter(item => item?.label && [
+      'Dashboard', 'Staff Directory & Team', 'Salary & Monthly Payslips', 'Taxes & Medical Benefits', 'Company Policies',
+      'Employee Directory', 'Payroll & Compensation', 'Taxation & Benefits'
+    ].includes(item.label));
   }
+
+  // All standard departmental employees see personal self-service
+  const allowedLabels = [
+    'My Staff Portal', 'Employee Self-Service',
+    'Staff Directory & Team', 'Employee Directory',
+    'Daily Attendance & Shifts', 'Attendance & Rostering',
+    'Leave Requests & Balances', 'Leave Management',
+    'Salary & Monthly Payslips', 'Payroll & Compensation',
+    'Taxes & Medical Benefits', 'Taxation & Benefits',
+    'Expense Claims & Travel', 'Expense & Travel',
+    'Company Policies'
+  ];
 
   return (allItems || []).filter(item => item?.label && allowedLabels.includes(item.label));
 }
@@ -177,30 +172,38 @@ function App(){
     if (user) {
       setSignedOut(false);
       const userRoles = user.roles || [];
+      const defaultRoute = getDefaultRouteForUser(userRoles);
+
+      // Block standard employees from accessing Executive Dashboard
+      if ((path === '/dashboard' || path === '/overview') && !canAccessDashboard(userRoles)) {
+        history.replaceState({}, '', defaultRoute);
+        setPath(defaultRoute);
+        return;
+      }
       if (isEmployeeAccountsRoute && !isSuperAdmin(userRoles)) {
-        history.replaceState({}, '', '/dashboard');
-        setPath('/dashboard');
+        history.replaceState({}, '', defaultRoute);
+        setPath(defaultRoute);
         notify('Employee account management is restricted to CEO and Admin.');
         return;
       }
       const hasCFOAccess = isSuperAdmin(userRoles) || userRoles.includes('CFO') || userRoles.includes('FINANCE_HEAD');
       const hasEmployeeAccess = canAccessMyCash(userRoles);
       if (isCashRoute && !hasCFOAccess) {
-        history.replaceState({}, '', '/dashboard');
-        setPath('/dashboard');
+        history.replaceState({}, '', defaultRoute);
+        setPath(defaultRoute);
         notify('Cash Management is restricted to CFO and Finance Head.');
         return;
       }
       if (isEmployeeCashRoute && !hasEmployeeAccess) {
-        history.replaceState({}, '', '/dashboard');
-        setPath('/dashboard');
+        history.replaceState({}, '', defaultRoute);
+        setPath(defaultRoute);
         notify('My Cash is available to employee accounts only.');
         return;
       }
       const targetMod = modules.find(m => path.startsWith('/' + routeKey(m)));
-      if (targetMod && !canAccessModule(userRoles, targetMod.key) && path !== '/dashboard' && path !== '/overview') {
-        history.replaceState({}, '', '/dashboard');
-        setPath('/dashboard');
+      if (targetMod && !canAccessModule(userRoles, targetMod.key)) {
+        history.replaceState({}, '', defaultRoute);
+        setPath(defaultRoute);
         notify(`Access restricted: You do not have permission to view ${targetMod.title}.`);
       }
     } else {
@@ -260,7 +263,7 @@ function App(){
     notify('Draft record created');
   }
   const toggleTheme=()=>setTheme(current=>{const next=current==='dark'?'light':'dark';localStorage.setItem('arg-erp-theme',next);return next});
-  const sidebar=<><div className="brand"><img className="brandLogo" src={theme==='dark'?argLogoReversed:argLogo} alt="ARG · Vision Beyond Horizon"/><img className="collapsedBrandMark" src={theme==='dark'?argMarkDark:argMarkLight} alt="ARG"/><button className="iconButton brandSwitch" title="Change workspace" onClick={()=>notify('ARG Textiles · Lahore') }><ChevronDown size={16}/></button></div><button className={'navStandalone '+(isLandingDashboard?'active':'')} title={collapsed?'Home':undefined} onClick={()=>go('/dashboard')}><Home size={18}/>{!collapsed&&<span>Home</span>}</button><button className={'navStandalone '+(isOverviewDashboard?'active':'')} title={collapsed?'Dashboard':undefined} onClick={()=>go('/overview')}><LayoutDashboard size={18}/>{!collapsed&&<span>Dashboard</span>}</button>{isSuperAdmin(user?.roles)&&<button className={'navStandalone '+(isEmployeeAccountsRoute?'active':'')} onClick={()=>go('/admin/users')}><Users size={18}/>{!collapsed&&<span>Employee Accounts</span>}</button>}<div className="sideScroll">{allowedModules.map((m,i)=>{const Icon=m.key==='assets'?Package:m.key==='banking'?Landmark:m.key==='hr'?UserCheck:icons[i%icons.length],open=expanded===m.key;return <section className="navGroup" key={m.key}><button className={'navModule '+(open?'selected':'')} title={collapsed?m.title:undefined} onClick={()=>{
+  const sidebar=<><div className="brand"><img className="brandLogo" src={theme==='dark'?argLogoReversed:argLogo} alt="ARG · Vision Beyond Horizon"/><img className="collapsedBrandMark" src={theme==='dark'?argMarkDark:argMarkLight} alt="ARG"/><button className="iconButton brandSwitch" title="Change workspace" onClick={()=>notify('ARG Textiles · Lahore') }><ChevronDown size={16}/></button></div>{canAccessDashboard(user?.roles)&&(<><button className={'navStandalone '+(isLandingDashboard?'active':'')} title={collapsed?'Home':undefined} onClick={()=>go('/dashboard')}><Home size={18}/>{!collapsed&&<span>Home</span>}</button><button className={'navStandalone '+(isOverviewDashboard?'active':'')} title={collapsed?'Dashboard':undefined} onClick={()=>go('/overview')}><LayoutDashboard size={18}/>{!collapsed&&<span>Dashboard</span>}</button></>)}{isSuperAdmin(user?.roles)&&<button className={'navStandalone '+(isEmployeeAccountsRoute?'active':'')} onClick={()=>go('/admin/users')}><Users size={18}/>{!collapsed&&<span>Employee Accounts</span>}</button>}<div className="sideScroll">{allowedModules.map((m,i)=>{const Icon=m.key==='assets'?Package:m.key==='banking'?Landmark:m.key==='hr'?UserCheck:icons[i%icons.length],open=expanded===m.key;return <section className="navGroup" key={m.key}><button className={'navModule '+(open?'selected':'')} title={collapsed?m.title:undefined} onClick={()=>{
   if(open&&!collapsed){
     setExpanded('');
   } else {

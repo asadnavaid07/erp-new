@@ -157,11 +157,17 @@ export interface SalarySlip {
     advanceLoan?: number;
     unpaidLeaveDeduction?: number;
   };
+  payableDays?: number;
+  presentDays?: number;
+  unpaidLeaveDays?: number;
+  overtimeHours?: number;
+  lateMinutes?: number;
+  runId?: number;
   grossPay: number;
   totalDeductions: number;
   netSalary: number;
   paymentMethod: string;
-  status: 'Generated' | 'Paid' | 'Hold';
+  status: 'Generated' | 'Paid' | 'Hold' | 'Pending Review' | 'Approved';
 }
 
 export interface EmployeeAdvance {
@@ -213,6 +219,56 @@ export interface CompanyLetter {
   signatoryTitle: string;
   status: string;
   issuedAt: string;
+}
+
+export interface CompanyPolicyRule {
+  id: number;
+  title: string;
+  description: string;
+}
+
+export interface CompanyPolicyDoc {
+  docNumber: string;
+  docCode: string;
+  title: string;
+  company: string;
+  issuedBy: string;
+  applicableTo: string;
+  effectiveDate: string;
+  reviewDate: string;
+  version: string;
+  status: string;
+  purpose: string;
+  coreRules: CompanyPolicyRule[];
+  additionalResponsibilities: {
+    mentors: string;
+    interns: string;
+    hrManagement: string;
+  };
+  evaluation: string;
+  zeroTolerance: {
+    statement: string;
+    prohibitions: string[];
+    confidentialReporting: string;
+  };
+  disciplinaryMeasures: {
+    statement: string;
+    actions: string[];
+    approvalNote: string;
+  };
+  programmeDuration: {
+    mentorship: string;
+    internship: string;
+    commencement: string;
+  };
+  rightOfTermination: string;
+  cctvSurveillance: string;
+  contactInfo: {
+    department: string;
+    email: string;
+    complaintPortal: string;
+    headOffice: string;
+  };
 }
 
 export interface BenefitPolicy {
@@ -1107,6 +1163,127 @@ const KEY_CANDIDATES = 'arg_erp_hr_candidates';
 const KEY_TRAININGS = 'arg_erp_hr_trainings';
 const KEY_TICKETS = 'arg_erp_hr_tickets';
 const KEY_LETTERS = 'arg_erp_hr_letters';
+const KEY_POLICY = 'arg_erp_hr_policy';
+
+export const INITIAL_COMPANY_POLICY: CompanyPolicyDoc = {
+  docNumber: '002',
+  docCode: 'HR Policy Doc. No.: 002',
+  title: 'ARG INTERNS & MENTEES – OFFICE CONDUCT & PROFESSIONAL RESPONSIBILITY POLICY',
+  company: 'Al-Rahim Group of Companies (ARG)',
+  issuedBy: 'HR Department, Al-Rahim Group of Companies',
+  applicableTo: "All interns, mentees, trainees, mentors, and relevant supervisors engaged in ARG's internship and mentorship programmes.",
+  effectiveDate: '01 July 2026',
+  reviewDate: '30 June 2027',
+  version: '2.0',
+  status: 'Active & Approved',
+  purpose: 'ARG is committed to maintaining a disciplined, respectful, and productive working environment. This policy establishes the standards of conduct, behaviour, and accountability expected of all covered individuals within ARG office premises. Its purpose is to prevent misconduct and protect the productivity, professional relationships, workplace environment, and reputation of the Group.',
+  coreRules: [
+    {
+      id: 1,
+      title: 'Discipline and Conduct',
+      description: 'Maintain professional behaviour at all times. Conduct that causes unnecessary disturbance, reduces team productivity, or damages working relationships is prohibited.'
+    },
+    {
+      id: 2,
+      title: 'Gossip and Internal Conflict',
+      description: 'Spreading rumours, engaging in office politics, scheming, propaganda, forming negative discussion groups, provoking disagreements, or influencing others against colleagues, mentees, mentors, or supervisors is strictly prohibited.'
+    },
+    {
+      id: 3,
+      title: 'Respect and Hierarchy',
+      description: 'Treat colleagues, mentors, supervisors, and management with courtesy and respect. Observe the organisational hierarchy and follow the established reporting structure.'
+    },
+    {
+      id: 4,
+      title: 'Duties and Instructions',
+      description: 'Comply with authorised instructions, assigned duties, deadlines, and mentorship guidance. Complete responsibilities within the given timeframes and maintain accountability for assigned work.'
+    },
+    {
+      id: 5,
+      title: 'Attendance',
+      description: 'Observe punctuality and approved leave procedures. Manage breaks responsibly and avoid unnecessary gatherings during working hours.'
+    },
+    {
+      id: 6,
+      title: 'Working Hours',
+      description: 'Official working hours are from 10:00 AM to 07:00 PM. All covered individuals are expected to observe the prescribed working schedule.'
+    },
+    {
+      id: 7,
+      title: 'Dress Code',
+      description: 'Wear neat, clean, and professional attire appropriate to a corporate office environment at all times.'
+    },
+    {
+      id: 8,
+      title: 'Use of Resources',
+      description: 'Use smartphones, social media, computers, the internet, and company equipment responsibly and for authorised purposes only.'
+    },
+    {
+      id: 9,
+      title: 'Appearance and Workspace',
+      description: 'Maintain a professional appearance, personal hygiene, and a clean, orderly workstation. Keep noise to an appropriate level in shared spaces.'
+    },
+    {
+      id: 10,
+      title: 'Confidentiality and Company Property',
+      description: 'Do not disclose company information, client data, internal discussions, or intellectual property without authorisation. All company property, documents, equipment, and access credentials must be returned upon completion or termination of the engagement.'
+    },
+    {
+      id: 11,
+      title: 'Recording, Visitors, and Representation',
+      description: 'Photography, video or audio recording, visitors, and any external representation of ARG require prior approval.'
+    },
+    {
+      id: 12,
+      title: 'Complaints and Concerns',
+      description: 'Raise genuine concerns or disagreements only through official HR channels, not through informal groups or public forums.'
+    },
+    {
+      id: 13,
+      title: 'Anti-Harassment & Anti-Discrimination',
+      description: 'Harassment, bullying, and discrimination are strictly prohibited. Concerns may be reported confidentially to HR through the designated HR Complaint Portal, as outlined in Section 4 of this policy.'
+    }
+  ],
+  additionalResponsibilities: {
+    mentors: 'Shall maintain professional boundaries, provide appropriate supervision and guidance, monitor conduct, report concerns to HR, and refrain from favouritism, intimidation, or misuse of authority.',
+    interns: 'Shall focus on assigned work, follow authorised instructions, maintain professional relationships, and observe all office rules.',
+    hrManagement: 'Retain the authority to investigate reported breaches, document incidents, issue disciplinary warnings, review the continuation of any internship or mentorship, and take appropriate disciplinary action in accordance with organisational procedures.'
+  },
+  evaluation: 'Interns will be evaluated based on their daily task completion, assigned responsibilities, overall performance, and achievement of predefined Key Performance Indicators (KPIs). Regular performance monitoring will be conducted by their respective mentors or supervisors to assess progress, productivity, professional conduct, and fulfilment of assigned responsibilities.',
+  zeroTolerance: {
+    statement: 'ARG maintains a strict zero-tolerance policy towards discrimination, bullying, harassment, or any form of inappropriate conduct. All interns, mentees, mentors, employees, and other covered individuals must maintain a respectful and professional working environment.',
+    prohibitions: [
+      'Unwelcome verbal, physical, or visual behaviour.',
+      'Bullying, intimidation, or threatening behaviour.',
+      'Discrimination based on personal characteristics or background.',
+      'Any conduct that creates a hostile, offensive, or uncomfortable working environment.'
+    ],
+    confidentialReporting: 'Any individual experiencing or witnessing such behaviour must report the concern directly and confidentially to the HR Department through the designated HR Complaint Portal. All complaints will be handled discreetly and reviewed appropriately by the HR Department.'
+  },
+  disciplinaryMeasures: {
+    statement: "Any individual who violates this policy, engages in misconduct, disregards organisational instructions, or compromises ARG's professional working environment shall be subject to disciplinary review and appropriate action.",
+    actions: [
+      'Formal warnings.',
+      'Suspension.',
+      'Termination of internship or mentorship engagement.',
+      'Withholding of internship completion certification, where applicable.'
+    ],
+    approvalNote: 'Such actions shall be subject to management approval and applicable organisational procedures. Serious misconduct, including harassment, breach of confidentiality, or deliberate harm to company interests, shall be addressed with corresponding severity, always following due process.'
+  },
+  programmeDuration: {
+    mentorship: 'Eight (08) weeks',
+    internship: 'Three (03) months',
+    commencement: "Both programme durations shall commence from the respective participant's official date of joining."
+  },
+  rightOfTermination: "ARG reserves the right to terminate or discontinue the engagement of any mentee or intern before the completion of the stated programme period if the individual fails to meet the Company's expectations or violates organisational policies. This includes, but is not limited to, disciplinary breaches, non-compliance with work requirements, or any conduct prejudicial to the interests of the Group.",
+  cctvSurveillance: 'For safety, security, and asset protection purposes, office premises are under continuous CCTV surveillance. Covered individuals are required to cooperate with all office security protocols and procedures.',
+  contactInfo: {
+    department: 'HR Department, Al-Rahim Group of Companies (ARG)',
+    email: 'hr@alrahimgroup.com',
+    complaintPortal: 'Accessible via Employee Self-Service / HR Portal',
+    headOffice: 'Al-Rahim Tower, Lahore, Pakistan'
+  }
+};
 
 function loadOrSeed<T>(key: string, seed: T): T {
   try {
@@ -1386,5 +1563,11 @@ export const hrService = {
     const updated = [letter, ...list.filter(l => l.id !== letter.id && l.letterRef !== letter.letterRef)];
     save(KEY_LETTERS, updated);
     return updated;
+  },
+
+  getCompanyPolicy: (): CompanyPolicyDoc => loadOrSeed(KEY_POLICY, INITIAL_COMPANY_POLICY),
+  saveCompanyPolicy: (policy: CompanyPolicyDoc): CompanyPolicyDoc => {
+    save(KEY_POLICY, policy);
+    return policy;
   }
 };

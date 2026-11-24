@@ -69,7 +69,7 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
         body: proofFile,
       });
       setDeclarations(current => [saved, ...current]);
-      notify(`Tax investment proof of PKR ${Number(amount).toLocaleString()} submitted for Finance verification.`);
+      notify(`Tax investment proof of PKR ${Number(amount).toLocaleString()} submitted for HR verification.`);
       setShowDeclareModal(false);
       setProofFile(null);
     } catch (error) {
@@ -353,7 +353,7 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
                   Cancel
                 </button>
                 <button type="submit" className="button primary" disabled={uploading}>
-                  {uploading ? 'Uploading proof…' : 'Submit to Finance'}
+                  {uploading ? 'Uploading proof…' : 'Submit to HR'}
                 </button>
               </div>
             </form>

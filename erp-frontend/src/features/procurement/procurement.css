@@ -583,3 +583,264 @@
   color: #475569;
   border: 1px solid #e2e8f0;
 }
+
+/* ============================================================
+   ARG ERP — Procurement Dark Theme Overrides
+   ============================================================ */
+
+.theme-dark .procWorkspace {
+  color: #e9e1ce;
+}
+
+/* Banner & Headers */
+.theme-dark .procWelcomeBanner {
+  background: #1a1915;
+  border-color: #393428;
+  border-left: 4px solid #e4bd5c;
+}
+.theme-dark .procWelcomeBanner h3 {
+  color: #f3eddf;
+}
+.theme-dark .procWelcomeBanner p {
+  color: #b2a88f;
+}
+.theme-dark .procWelcomeBanner .procRoleTag {
+  background: #2a2416;
+  border: 1px solid #574720;
+  color: #f0cd6d;
+}
+
+.theme-dark .procPageHeader {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .procPageHeader h2 {
+  color: #f3eddf;
+}
+.theme-dark .procPageHeader p,
+.theme-dark .procPageHeader .procHeaderMeta {
+  color: #b2a88f;
+}
+.theme-dark .procPageHeader .procPortalBadge {
+  background: #2a2416;
+  border: 1px solid #574720;
+  color: #f0cd6d;
+}
+
+/* KPI Cards */
+.theme-dark .procKpiCard {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .procKpiCard .procKpiLabel {
+  color: #b2a88f;
+}
+.theme-dark .procKpiCard .procKpiValue {
+  color: #f3eddf;
+}
+.theme-dark .procKpiCard .procKpiSub {
+  color: #8e8673;
+}
+.theme-dark .procKpiCard.kpiBlue {
+  border-top-color: #e4bd5c;
+}
+.theme-dark .procKpiCard.kpiBlue .procKpiValue {
+  color: #f0cd6d;
+}
+.theme-dark .procKpiCard.kpiAmber {
+  border-top-color: #f59e0b;
+}
+.theme-dark .procKpiCard.kpiAmber .procKpiValue {
+  color: #fbbf24;
+}
+.theme-dark .procKpiCard.kpiGreen {
+  border-top-color: #10b981;
+}
+.theme-dark .procKpiCard.kpiGreen .procKpiValue {
+  color: #34d399;
+}
+.theme-dark .procKpiCard.kpiPurple {
+  border-top-color: #a855f7;
+}
+.theme-dark .procKpiCard.kpiPurple .procKpiValue {
+  color: #c084fc;
+}
+
+/* Toolbar & Filters */
+.theme-dark .procToolbar {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .procSearchInputWrap svg {
+  color: #b2a88f;
+}
+.theme-dark .procSearchInput {
+  background: #201e18;
+  border-color: #494131;
+  color: #f3eddf;
+}
+.theme-dark .procSearchInput::placeholder {
+  color: #78716c;
+}
+.theme-dark .procSearchInput:focus {
+  border-color: #e4bd5c;
+  box-shadow: 0 0 0 3px rgba(228, 189, 92, 0.15);
+}
+.theme-dark .procSelectFilter {
+  background: #201e18;
+  border-color: #494131;
+  color: #e5dcc7;
+}
+.theme-dark .procSelectFilter:focus {
+  border-color: #e4bd5c;
+}
+
+/* Card Containers & Tables */
+.theme-dark .procCard {
+  background: #1a1915;
+  border-color: #393428;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.theme-dark .procCardHead {
+  border-bottom-color: #393428;
+}
+.theme-dark .procCardHead h3 {
+  color: #f3eddf;
+}
+.theme-dark .procCardHead p {
+  color: #b2a88f;
+}
+
+.theme-dark .procTable thead th {
+  background: #23211a;
+  border-bottom-color: #3a362c;
+  color: #d0c6ae;
+}
+.theme-dark .procTable tbody tr {
+  border-bottom-color: #2e2b23;
+}
+.theme-dark .procTable tbody tr:hover {
+  background: #25231c;
+}
+.theme-dark .procTable tbody td {
+  color: #d4cbb7;
+}
+.theme-dark .procDocRef {
+  color: #f0cd6d;
+}
+.theme-dark .procItemDesc {
+  color: #f3eddf;
+}
+.theme-dark .procSubtext {
+  color: #8e8673;
+}
+
+/* Stage & Status Pills */
+.theme-dark .procStagePill.stageBlue {
+  background: #1d2538;
+  color: #93c5fd;
+  border-color: #2e3e63;
+}
+.theme-dark .procStagePill.stageAmber {
+  background: #2e2112;
+  color: #fbbf24;
+  border-color: #5c431d;
+}
+.theme-dark .procStagePill.stageGreen {
+  background: #132b1e;
+  color: #4ade80;
+  border-color: #1f5939;
+}
+.theme-dark .procStagePill.stageGray {
+  background: #201e18;
+  color: #b2a88f;
+  border-color: #393428;
+}
+
+/* Tabs */
+.theme-dark .procTabs {
+  border-color: #393428;
+}
+.theme-dark .procTab {
+  color: #b2a88f;
+}
+.theme-dark .procTab:hover {
+  color: #f3eddf;
+}
+.theme-dark .procTab.active {
+  color: #f0cd6d;
+  border-bottom-color: #f0cd6d;
+}
+
+/* Modals & Forms */
+.theme-dark .procModalCard {
+  background: #1a1915;
+  border: 1px solid #393428;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.7);
+}
+.theme-dark .procModalHead h3 {
+  color: #f3eddf;
+}
+.theme-dark .procModalClose {
+  border-color: #393428;
+  color: #b2a88f;
+}
+.theme-dark .procModalClose:hover {
+  background: #25231c;
+  color: #f3eddf;
+}
+.theme-dark .procFormRow label {
+  color: #b2a88f;
+}
+.theme-dark .procFormRow input,
+.theme-dark .procFormRow select,
+.theme-dark .procFormRow textarea {
+  background: #201e18;
+  border-color: #494131;
+  color: #f3eddf;
+}
+.theme-dark .procFormRow input:focus,
+.theme-dark .procFormRow select:focus,
+.theme-dark .procFormRow textarea:focus {
+  border-color: #e4bd5c;
+  box-shadow: 0 0 0 3px rgba(228, 189, 92, 0.15);
+}
+.theme-dark .procModalFooter {
+  border-top-color: #393428;
+}
+
+/* Journey & Steps */
+.theme-dark .procJourneyCard {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .procJourneyCard h3 {
+  color: #f3eddf;
+}
+.theme-dark .procJourneyCard > p {
+  color: #b2a88f;
+}
+.theme-dark .procStep {
+  background: #201e18;
+  border-color: #393428;
+}
+.theme-dark .procStepTitle {
+  color: #f3eddf;
+}
+.theme-dark .procStepDesc {
+  color: #b2a88f;
+}
+.theme-dark .procShortcut {
+  background: #1a1915;
+  border-color: #393428;
+}
+.theme-dark .procShortcut:hover {
+  background: #25231c;
+  border-color: #574720;
+}
+.theme-dark .procShortcut h4 {
+  color: #f3eddf;
+}
+.theme-dark .procShortcut p {
+  color: #b2a88f;
+}

@@ -184,3 +184,132 @@ class HrCompanyLetter(Base):
     signatory_title: Mapped[str] = mapped_column(String(120), nullable=False, default="Senior Administration & HR Officer")
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="Issued")
     issued_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class HrSalaryComponent(Base):
+    """Database-driven configurable salary earnings and deduction components."""
+
+    __tablename__ = "hr_salary_components"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    component_type: Mapped[str] = mapped_column(String(20), nullable=False)  # EARNING or DEDUCTION
+    calculation_type: Mapped[str] = mapped_column(String(30), nullable=False, default="PERCENTAGE")  # PERCENTAGE, FIXED, ATTENDANCE, FORMULA
+    default_value: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False, default=Decimal("0"))
+    is_taxable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class HrPayrollPeriod(Base):
+    """Monthly payroll cycle periods."""
+
+    __tablename__ = "hr_payroll_periods"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    period_name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
+    month: Mapped[str] = mapped_column(String(20), nullable=False)
+    year: Mapped[int] = mapped_column(Integer, nullable=False)
+    start_date: Mapped[date] = mapped_column(Date, nullable=False)
+    end_date: Mapped[date] = mapped_column(Date, nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="Draft")  # Draft, Calculated, Approved, Paid
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class HrPayrollRun(Base):
+    """Execution batch for an organization or department monthly payroll run."""
+
+    __tablename__ = "hr_payroll_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_number: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
+    period_id: Mapped[int] = mapped_column(ForeignKey("hr_payroll_periods.id", ondelete="RESTRICT"), nullable=False, index=True)
+    company: Mapped[str] = mapped_column(String(120), nullable=False, default="ARG Textiles Lahore")
+    department: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="Draft")  # Draft, Pending Review, Approved, Paid
+    total_employees: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_gross: Mapped[Decimal] = mapped_column(Numeric(15, 2), nullable=False, default=Decimal("0"))
+    total_deductions: Mapped[Decimal] = mapped_column(Numeric(15, 2), nullable=False, default=Decimal("0"))
+    total_net: Mapped[Decimal] = mapped_column(Numeric(15, 2), nullable=False, default=Decimal("0"))
+    generated_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
+    generated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    approved_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class HrPayrollEntry(Base):
+    """Individual employee salary slip calculated and snapshot in PostgreSQL."""
+
+    __tablename__ = "hr_payroll_entries"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    payroll_run_id: Mapped[int] = mapped_column(ForeignKey("hr_payroll_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    slip_no: Mapped[str] = mapped_column(String(60), unique=True, nullable=False, index=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("hr_employees.id", ondelete="RESTRICT"), nullable=False, index=True)
+    employee_code: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    employee_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    department: Mapped[str] = mapped_column(String(120), nullable=False)
+    designation: Mapped[str] = mapped_column(String(120), nullable=False)
+    joining_date: Mapped[str] = mapped_column(String(30), nullable=False, default="")
+    bank_name: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    account_no: Mapped[str] = mapped_column(String(60), nullable=False, default="")
+    month: Mapped[str] = mapped_column(String(20), nullable=False)
+    year: Mapped[int] = mapped_column(Integer, nullable=False)
+    base_salary: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+
+    # Attendance & Leave Snapshot
+    working_days: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=Decimal("30.00"))
+    present_days: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=Decimal("30.00"))
+    paid_leave_days: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=Decimal("0.00"))
+    unpaid_leave_days: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=Decimal("0.00"))
+    payable_days: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=Decimal("30.00"))
+    overtime_hours: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False, default=Decimal("0.00"))
+    late_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    # Earnings Breakdown
+    basic_salary: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    hra: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    conveyance: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    medical: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    bonus: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    overtime_amount: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    gross_salary: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+
+    # Deductions Breakdown
+    income_tax: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    provident_fund: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    eobi: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("350.00"))
+    advance_deduction: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    unpaid_leave_deduction: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    total_deductions: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+
+    # Net Salary
+    net_salary: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+
+    payment_method: Mapped[str] = mapped_column(String(60), nullable=False, default="Bank Direct Deposit")
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="Generated")  # Generated, Approved, Paid, Hold
+    calculation_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class HrSalaryAdvance(Base):
+    """Salary advances and loan repayments tracked against payroll."""
+
+    __tablename__ = "hr_salary_advances"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("hr_employees.id", ondelete="RESTRICT"), nullable=False, index=True)
+    employee_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    purpose: Mapped[str] = mapped_column(Text, nullable=False)
+    repayment_months: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    monthly_deduction: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    remaining_balance: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="Pending Approval")  # Pending Approval, Approved, Disbursed, Completed, Rejected
+    requested_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    approved_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
