@@ -392,16 +392,14 @@ export const RequisitionManagementTab: React.FC<Props> = ({
           </select>
         </div>
 
-        {(persona === 'EMPLOYEE' || persona === 'SUPERADMIN' || persona === 'DEPT_HEAD' || persona === 'ADMIN' || !['FINANCE', 'STOCK'].includes(persona)) && (
-          <button
-            type="button"
-            className="button primary"
-            onClick={() => setCreateModal(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            <Plus size={16} /> New Purchase Request
-          </button>
-        )}
+        <button
+          type="button"
+          className="button primary"
+          onClick={() => setCreateModal(true)}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+        >
+          <Plus size={16} /> New Purchase Request
+        </button>
       </div>
 
       {/* Requisitions Table */}
