@@ -662,6 +662,17 @@ def _seed_employees_if_empty(db: Session) -> None:
     count = db.query(HrEmployee).count()
     if count == 0:
         for b in BASELINE_EMPLOYEES:
+            u = db.query(User).filter(
+                (User.email.ilike(b["email"])) |
+                (User.username.ilike(b["name"]))
+            ).first()
+            if not u and b["name"] == "Tariq Khan":
+                u = db.query(User).filter(User.username == "employee").first()
+            elif not u and b["name"] == "Muhammad Usman":
+                u = db.query(User).filter(User.username == "dept_head").first()
+            elif not u and b["name"] == "Amina Sheikh":
+                u = db.query(User).filter(User.username == "hr_officer").first()
+
             emp = HrEmployee(
                 employee_code=b["code"],
                 name=b["name"],
@@ -686,9 +697,18 @@ def _seed_employees_if_empty(db: Session) -> None:
                 emergency_contact=b["emergency_contact"],
                 assets=b["assets"],
                 onboarding_checklist=b["onboarding_checklist"],
+                user_id=u.id if u else None,
             )
             db.add(emp)
         db.commit()
+    else:
+        # Backfill user_id if missing for demo employee
+        emp_tariq = db.query(HrEmployee).filter(HrEmployee.name.ilike("Tariq Khan")).first()
+        if emp_tariq and emp_tariq.user_id is None:
+            u = db.query(User).filter(User.username == "employee").first()
+            if u:
+                emp_tariq.user_id = u.id
+                db.commit()
 
 
 @router.get("/portal-data/{module}")
@@ -1469,6 +1489,7 @@ def apply_salary_advance(
     db: Session = Depends(get_db),
     user: User = Depends(require_hr_portal_user),
 ):
+    _seed_employees_if_empty(db)
     emp = db.query(HrEmployee).filter(
         (HrEmployee.user_id == user.id) |
         (HrEmployee.email == user.username) |
@@ -1544,6 +1565,7 @@ def list_salary_advances(
     db: Session = Depends(get_db),
     user: User = Depends(require_hr_portal_user),
 ):
+    _seed_employees_if_empty(db)
     is_hr = any(role.name in HR_PORTAL_ROLES for role in user.roles) or (user.username or "").lower() in ("khizra", "hr_officer", "cfo", "admin_officer", "ceo")
 
     query = db.query(HrSalaryAdvance)

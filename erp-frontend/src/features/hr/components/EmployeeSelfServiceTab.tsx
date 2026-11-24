@@ -67,9 +67,20 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
 
     api<SalaryAdvanceItem[]>('/api/hr/payroll/advances')
       .then(res => {
-        if (isMounted && Array.isArray(res)) setAdvances(res);
+        if (isMounted && Array.isArray(res) && res.length > 0) {
+          setAdvances(res);
+          res.forEach(item => hrService.saveSalaryAdvance(item));
+          return;
+        }
+        const local = (hrService.getSalaryAdvances() || []) as SalaryAdvanceItem[];
+        if (isMounted && local && local.length > 0) {
+          setAdvances(local);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        const local = (hrService.getSalaryAdvances() || []) as SalaryAdvanceItem[];
+        if (isMounted) setAdvances(local);
+      });
 
     return () => { isMounted = false; };
   }, []);

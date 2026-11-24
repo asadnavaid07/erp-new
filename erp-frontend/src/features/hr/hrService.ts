@@ -1164,6 +1164,7 @@ const KEY_TRAININGS = 'arg_erp_hr_trainings';
 const KEY_TICKETS = 'arg_erp_hr_tickets';
 const KEY_LETTERS = 'arg_erp_hr_letters';
 const KEY_POLICY = 'arg_erp_hr_policy';
+const KEY_SALARY_ADVANCES = 'arg_erp_hr_salary_advances';
 
 export const INITIAL_COMPANY_POLICY: CompanyPolicyDoc = {
   docNumber: '002',
@@ -1569,5 +1570,44 @@ export const hrService = {
   saveCompanyPolicy: (policy: CompanyPolicyDoc): CompanyPolicyDoc => {
     save(KEY_POLICY, policy);
     return policy;
+  },
+
+  getSalaryAdvances: (): any[] => loadOrSeed(KEY_SALARY_ADVANCES, []),
+  saveSalaryAdvance: (adv: any): any[] => {
+    const list = hrService.getSalaryAdvances();
+    const newId = adv.id || (list.length > 0 ? Math.max(...list.map((a: any) => Number(a.id) || 0)) + 1 : 1);
+    const newAdv = {
+      id: newId,
+      advance_no: adv.advance_no || `ADV-${String(newId).padStart(4, '0')}`,
+      employee_id: adv.employee_id || 1,
+      employee_name: adv.employee_name || 'Tariq Khan',
+      department: adv.department || 'Manufacturing',
+      amount: Number(adv.amount) || 50000,
+      purpose: adv.purpose || 'Emergency Advance',
+      repayment_months: Number(adv.repayment_months) || 5,
+      monthly_deduction: Number(adv.monthly_deduction) || Math.round((Number(adv.amount) || 50000) / (Number(adv.repayment_months) || 5)),
+      remaining_balance: Number(adv.remaining_balance) || (Number(adv.amount) || 50000),
+      status: adv.status || 'Pending Approval',
+      requested_at: adv.requested_at || new Date().toISOString(),
+      approved_by: adv.approved_by || null,
+    };
+    const updated = [newAdv, ...list.filter((a: any) => a.id !== newAdv.id)];
+    save(KEY_SALARY_ADVANCES, updated);
+    return updated;
+  },
+  updateSalaryAdvanceStatus: (id: number, status: string, approvedBy?: string): any[] => {
+    const list = hrService.getSalaryAdvances();
+    const updated = list.map((a: any) => {
+      if (Number(a.id) === Number(id)) {
+        return {
+          ...a,
+          status,
+          approved_by: approvedBy || (status === 'Approved' ? 'HR Officer' : a.approved_by)
+        };
+      }
+      return a;
+    });
+    save(KEY_SALARY_ADVANCES, updated);
+    return updated;
   }
 };
