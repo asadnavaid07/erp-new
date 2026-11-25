@@ -21,22 +21,45 @@ export type Summary = {
 };
 
 // Backend API base URL for CRM
-import { API_BASE as BACKEND_BASE } from '../../services/api';
-const rawCrmBase = (import.meta as ImportMeta & { env: Record<string, string> }).env.VITE_CRM_API_BASE || `${BACKEND_BASE}/api/crm`;
-const base = rawCrmBase.replace(/\/$/, '');
+import { API_BASE as BACKEND_BASE, backendHeaders, getToken } from '../../services/api';
+
+const getCrmBase = () => {
+  const custom = (import.meta as ImportMeta & { env: Record<string, string> }).env.VITE_CRM_API_BASE;
+  if (custom) return custom.replace(/\/$/, '');
+  return `${BACKEND_BASE}/api/crm`;
+};
+
 export function apiUrl(path: string, company: string, params: Record<string, string> = {}) {
-  return `${base}${path}?${new URLSearchParams({ company, ...params })}`;
+  const base = getCrmBase();
+  const searchParams = new URLSearchParams({ company, ...params });
+  return `${base}${path}?${searchParams.toString()}`;
 }
+
 export async function request<T>(path: string, company: string, options: RequestInit = {}, params: Record<string, string> = {}): Promise<T> {
   let response: Response;
+  const headers = backendHeaders(options.headers);
+  const token = getToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  } else if (!headers.has('Content-Type') && options.method && !['GET', 'HEAD'].includes(options.method.toUpperCase())) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const url = apiUrl(path, company, params);
   try {
-    response = await fetch(apiUrl(path, company, params), {
-      ...options, headers: { 'Content-Type': 'application/json', ...options.headers },
+    response = await fetch(url, {
+      ...options,
+      headers,
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    console.error('CRM request network failure:', error, url);
     throw new Error('Cannot connect to CRM. Check that the backend is running, then retry.');
   }
+
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     const detail = body.detail;
@@ -44,8 +67,14 @@ export async function request<T>(path: string, company: string, options: Request
   }
   return response.json();
 }
+
 export async function downloadCsv(kind: string, company: string, params: Record<string, string>) {
-  const response = await fetch(apiUrl(`/export/${kind}`, company, params));
+  const headers = backendHeaders();
+  const token = getToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  const response = await fetch(apiUrl(`/export/${kind}`, company, params), { headers });
   if (!response.ok) throw new Error('Export failed. Check the backend and retry.');
   const url = URL.createObjectURL(await response.blob());
   const anchor = document.createElement('a');

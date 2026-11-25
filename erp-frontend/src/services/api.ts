@@ -7,11 +7,32 @@ const rawBase = isLocalBrowser ? 'http://localhost:8000' : (configuredBase || DE
 export const API_BASE = rawBase.replace(/\/$/, '');
 const TOKEN_KEY = 'arg-erp-session-token';
 
-function backendHeaders(headers?: HeadersInit): Headers {
+export function backendHeaders(headers?: HeadersInit): Headers {
   const result = new Headers(headers);
   // Free ngrok tunnels show a browser warning page unless this header is present.
-  if (API_BASE.endsWith('.ngrok-free.dev')) result.set('ngrok-skip-browser-warning', 'true');
+  result.set('ngrok-skip-browser-warning', 'true');
   return result;
+}
+
+// Global fetch interceptor to guarantee ngrok bypass and auth headers on all backend requests across the app
+if (typeof window !== 'undefined' && window.fetch) {
+  const originalFetch = window.fetch;
+  window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const isBackend = url.includes('ngrok') || url.includes('/api/') || (Boolean(API_BASE) && url.startsWith(API_BASE));
+    if (isBackend) {
+      const headers = new Headers(init?.headers || (typeof input === 'object' && 'headers' in input ? (input as Request).headers : undefined));
+      if (!headers.has('ngrok-skip-browser-warning')) {
+        headers.set('ngrok-skip-browser-warning', 'true');
+      }
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      if (token && !headers.has('Authorization')) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+      return originalFetch(input, { ...init, headers });
+    }
+    return originalFetch(input, init);
+  };
 }
 
 export class ApiError extends Error {
