@@ -300,109 +300,91 @@ export const HRWorkspace: React.FC<Props> = ({
 
   return (
     <div className="hrWorkspace">
-      {/* CLEAN USER-FRIENDLY HEADER */}
-      <div className="hrPageHeader">
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span className="hrPortalBadge">
-              {persona === 'EMPLOYEE' ? 'Staff Portal' : persona === 'DEPT_HEAD' ? 'Manager Desk' : persona === 'HR_OFFICER' ? 'HR Officer Desk' : 'HR & Staff Portal'}
-            </span>
-            <span className="hrHeaderMeta">{company || 'ARG Textiles Lahore'}</span>
-          </div>
-          <h2>
-            {activeTab === 'dashboard' && (persona === 'EMPLOYEE' ? 'My Dashboard' : 'HR Operations Dashboard')}
-            {activeTab === 'ess' && (persona === 'EMPLOYEE' ? `Welcome Back, ${currentUser?.username || 'Staff Member'}` : 'Staff Self-Service')}
-            {activeTab === 'directory' && 'Staff Directory & Team Tree'}
-            {activeTab === 'attendance' && 'Daily Attendance & Shifts'}
-            {activeTab === 'leaves' && 'Leave Requests & Balances'}
-            {activeTab === 'payroll' && 'Salary & Monthly Payslips'}
-            {activeTab === 'taxation' && 'Taxes & Health Insurance'}
-            {activeTab === 'expenses' && 'Expense Claims & Travel'}
-            {activeTab === 'recruitment' && 'Job Openings & Hiring'}
-            {activeTab === 'analytics' && 'Staff Reports & Summary'}
-            {activeTab === 'policies' && 'ARG Company Policies & Code of Conduct'}
-          </h2>
-          <p>
-            {activeTab === 'dashboard' && (persona === 'EMPLOYEE' ? 'Your work activity and requests, together in one view.' : 'A focused view of staff activity and HR requests that need attention.')}
-            {activeTab === 'ess' && 'View your leave days, download salary letters, and request HR support.'}
-            {activeTab === 'directory' && 'List of all staff members, department contacts, and reporting lines.'}
-            {activeTab === 'attendance' && 'Record your daily check-in, review work hours, and see public holidays.'}
-            {activeTab === 'leaves' && 'Check remaining leave days, apply for time off, and view approvals.'}
-            {activeTab === 'payroll' && 'Download monthly salary slips and check earnings or provident fund.'}
-            {activeTab === 'taxation' && 'Tax brackets, tax relief receipts, and family medical insurance coverage.'}
-            {activeTab === 'expenses' && 'Claim work-related petrol, travel, or meal expenses with receipt bills.'}
-            {activeTab === 'recruitment' && 'View open company vacancies and track applicant interview stages.'}
-            {activeTab === 'analytics' && 'Overview of total staff, on-time attendance, and monthly salary budget.'}
-            {activeTab === 'policies' && 'Official office conduct, professional responsibilities, attendance guidelines, and zero-tolerance workplace policies.'}
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          {/* Persona Switcher Preview for Admin/Khizra */}
-          {(isSuperAdmin(roles) || currentUser?.username === 'khizra') && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Preview view as:</span>
-              <select
-                value={persona}
-                onChange={e => {
-                  setPersona(e.target.value as HrPersona);
-                  notify(`Switched view to ${e.target.value}`);
-                }}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: '6px',
-                  border: '1px solid #cbd5e1',
-                  fontSize: '12px',
-                  background: '#fff',
-                  fontWeight: 600,
-                  color: '#123f91'
-                }}
-              >
-                <option value="SUPERADMIN">Admin (Full Company View)</option>
-                <option value="HR_OFFICER">HR Officer (People & Staff Operations)</option>
-                <option value="EMPLOYEE">Staff Member (Tariq Khan)</option>
-                <option value="DEPT_HEAD">Line Manager (Muhammad Usman)</option>
-                <option value="ADMIN">System Admin (Full System Access)</option>
-                <option value="FINANCE">Finance / CFO (Farhan Zaidi)</option>
-                <option value="CEO">Group CEO (Mian Muhammad)</option>
-              </select>
+      {/* SECTION HEADER (Shown on sub-screens; on dashboard, the hero banner acts as header) */}
+      {activeTab !== 'dashboard' && (
+        <div className="hrPageHeader">
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+              <span className="hrPortalBadge">
+                {persona === 'EMPLOYEE' ? 'Staff Portal' : persona === 'DEPT_HEAD' ? 'Manager Desk' : persona === 'HR_OFFICER' ? 'HR Officer Desk' : 'HR & Staff Portal'}
+              </span>
+              <span className="hrHeaderMeta">{company || 'ARG Textiles Lahore'}</span>
             </div>
-          )}
+            <h2>
+              {activeTab === 'ess' && (persona === 'EMPLOYEE' ? `Welcome Back, ${currentUser?.username || 'Staff Member'}` : 'Staff Self-Service')}
+              {activeTab === 'directory' && 'Staff Directory & Team Tree'}
+              {activeTab === 'attendance' && 'Daily Attendance & Shifts'}
+              {activeTab === 'leaves' && 'Leave Requests & Balances'}
+              {activeTab === 'payroll' && 'Salary & Monthly Payslips'}
+              {activeTab === 'taxation' && 'Taxes & Health Insurance'}
+              {activeTab === 'expenses' && 'Expense Claims & Travel'}
+              {activeTab === 'recruitment' && 'Job Openings & Hiring'}
+              {activeTab === 'analytics' && 'Staff Reports & Summary'}
+              {activeTab === 'policies' && 'ARG Company Policies & Code of Conduct'}
+            </h2>
+            <p>
+              {activeTab === 'ess' && 'View your leave days, download salary letters, and request HR support.'}
+              {activeTab === 'directory' && 'List of all staff members, department contacts, and reporting lines.'}
+              {activeTab === 'attendance' && 'Record your daily check-in, review work hours, and see public holidays.'}
+              {activeTab === 'leaves' && 'Check remaining leave days, apply for time off, and view approvals.'}
+              {activeTab === 'payroll' && 'Download monthly salary slips and check earnings or provident fund.'}
+              {activeTab === 'taxation' && 'Tax brackets, tax relief receipts, and family medical insurance coverage.'}
+              {activeTab === 'expenses' && 'Claim work-related petrol, travel, or meal expenses with receipt bills.'}
+              {activeTab === 'recruitment' && 'View open company vacancies and track applicant interview stages.'}
+              {activeTab === 'analytics' && 'Overview of total staff, on-time attendance, and monthly salary budget.'}
+              {activeTab === 'policies' && 'Official office conduct, professional responsibilities, attendance guidelines, and zero-tolerance workplace policies.'}
+            </p>
+          </div>
 
-          <button
-            type="button"
-            className="button secondary"
-            onClick={loadData}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px' }}
-          >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
-          </button>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {/* Persona Switcher Preview for Admin/Khizra */}
+            {(isSuperAdmin(roles) || currentUser?.username === 'khizra') && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Preview view as:</span>
+                <select
+                  value={persona}
+                  onChange={e => {
+                    setPersona(e.target.value as HrPersona);
+                    notify(`Switched view to ${e.target.value}`);
+                  }}
+                  style={{
+                    padding: '6px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '12px',
+                    background: '#fff',
+                    fontWeight: 600,
+                    color: '#123f91'
+                  }}
+                >
+                  <option value="SUPERADMIN">Admin (Full Company View)</option>
+                  <option value="HR_OFFICER">HR Officer (People & Staff Operations)</option>
+                  <option value="EMPLOYEE">Staff Member (Tariq Khan)</option>
+                  <option value="DEPT_HEAD">Line Manager (Muhammad Usman)</option>
+                  <option value="ADMIN">System Admin (Full System Access)</option>
+                  <option value="FINANCE">Finance / CFO (Farhan Zaidi)</option>
+                  <option value="CEO">Group CEO (Mian Muhammad)</option>
+                </select>
+              </div>
+            )}
 
-          <span className="hrBadge success" style={{ padding: '6px 12px', fontSize: '12px' }}>
-            <UserCheck size={14} /> {employees.length} Staff Members
-          </span>
-        </div>
-      </div>
-
-      {/* Dynamic Tab Navigation Strip */}
-      <div className="hrTabStrip" style={{ marginBottom: '16px' }}>
-        {currentTabs.map(t => {
-          const Icon = t.icon;
-          const isActive = activeTab === t.key;
-          return (
             <button
-              key={t.key}
               type="button"
-              className={`hrTabBtn ${isActive ? 'active' : ''}`}
-              onClick={() => switchTab(t.key)}
+              className="button secondary"
+              onClick={loadData}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px' }}
             >
-              <Icon size={15} />
-              <span>{t.label}</span>
-              {t.badge && <span className="hrTabBadge">{t.badge}</span>}
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
             </button>
-          );
-        })}
-      </div>
+
+            <span className="hrBadge success" style={{ padding: '6px 12px', fontSize: '12px' }}>
+              <UserCheck size={14} /> {employees.length} Staff Members
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Tabs are now cleanly accessed exclusively through the sidebar */}
 
       {/* TAB CONTENTS */}
 
@@ -419,6 +401,11 @@ export const HRWorkspace: React.FC<Props> = ({
           travels={travels}
           tickets={tickets}
           switchTab={switchTab}
+          onRefresh={loadData}
+          notify={notify}
+          setPersona={setPersona}
+          isSuperAdminUser={isSuperAdmin(roles) || currentUser?.username === 'khizra'}
+          companyName={company || 'ARG Textiles Lahore'}
         />
       )}
 
