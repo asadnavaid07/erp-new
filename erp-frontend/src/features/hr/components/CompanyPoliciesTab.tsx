@@ -28,24 +28,30 @@ import {
 import { CompanyPolicyDoc, hrService } from '../hrService';
 import { api } from '../../../services/api';
 
+import type { HrPersona } from '../HRWorkspace';
+
 interface Props {
   currentRole?: string;
   onRefresh?: () => void;
   notify: (msg: string) => void;
   switchTab?: (tabKey: string) => void;
+  setPersona?: (persona: HrPersona) => void;
+  isSuperAdminUser?: boolean;
 }
 
 export const CompanyPoliciesTab: React.FC<Props> = ({
   currentRole,
   notify,
-  switchTab
+  switchTab,
+  setPersona,
+  isSuperAdminUser
 }) => {
   const isHR = ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'CEO', 'CFO', 'FINANCE_HEAD', 'SUPERADMIN'].includes(currentRole || '');
 
   const [policy, setPolicy] = useState<CompanyPolicyDoc>(() => hrService.getCompanyPolicy());
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSection, setSelectedSection] = useState<'all' | 'rules' | 'evaluation' | 'zeroTolerance' | 'duration' | 'security'>('all');
+  const [showDetailedRules, setShowDetailedRules] = useState(false);
 
   // Edit Mode (HR Only)
   const [editModal, setEditModal] = useState(false);
@@ -190,408 +196,341 @@ Head Office:      ${policy.contactInfo.headOffice}
     );
   }, [policy.coreRules, searchQuery]);
 
+  // 6 Core Brief Cards (matching Screenshot 3 "One Page Company Policy Brief: Key Workplace Policies")
+  const briefCards = useMemo(() => [
+    {
+      id: 'attendance-leave',
+      title: 'Attendance and Leave Policy',
+      icon: Calendar,
+      bullets: [
+        'Official working hours are 10:00 AM – 07:00 PM with mandatory daily biometric check-in and check-out.',
+        'Employees receive annual, casual, and medical paid leave days; leave requests must be submitted through the HR portal.'
+      ]
+    },
+    {
+      id: 'diversity-inclusion',
+      title: 'Diversity & Inclusion Policy',
+      icon: Users,
+      bullets: [
+        'Equal opportunities and objective KPI evaluation for all qualified employees, interns, and mentees.',
+        'Foster mutual respect, inclusion, and workplace dignity with zero tolerance for discrimination or harassment.'
+      ]
+    },
+    {
+      id: 'workplace-conduct',
+      title: 'Workplace Conduct Policy',
+      icon: Shield,
+      bullets: [
+        'Maintain professionalism, formal dress code, and respect across all company premises at all times.',
+        'Follow ethics, confidentiality, and company guidelines; refrain from office gossip or unauthorized mobile phone use.'
+      ]
+    },
+    {
+      id: 'insurance-benefits',
+      title: 'Insurance & Benefits Policy',
+      icon: CheckCircle2,
+      bullets: [
+        'Comprehensive medical, accidental coverage, and statutory social security benefits for eligible employees.',
+        'Interest-free salary advance facility and optional dependent healthcare plans available company-wide.'
+      ]
+    },
+    {
+      id: 'grievance-policy',
+      title: 'Grievance Policy',
+      icon: FileText,
+      bullets: [
+        `Report workplace concerns, bullying, or misconduct confidentially through official HR channels (${policy.contactInfo.email}).`,
+        'Fair, impartial investigations ensure timely issue resolution with strict non-retaliation protection.'
+      ]
+    },
+    {
+      id: 'roles-responsibility',
+      title: 'Roles and Responsibility',
+      icon: Award,
+      bullets: [
+        'Support recruitment, structured mentorship, performance evaluation, and active employee engagement.',
+        'Ensure full compliance with organizational HR policies, IT cybersecurity, and 24/7 CCTV premises security.'
+      ]
+    }
+  ], [policy.contactInfo.email]);
+
+  const filteredBriefCards = useMemo(() => {
+    if (!searchQuery.trim()) return briefCards;
+    const q = searchQuery.toLowerCase();
+    return briefCards.filter(
+      c => c.title.toLowerCase().includes(q) || c.bullets.some(b => b.toLowerCase().includes(q))
+    );
+  }, [briefCards, searchQuery]);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* 1. OFFICIAL HERO HEADER CARD */}
-      <div className="policyHeroCard">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-              <span className="policyDocBadge">
-                <Shield size={13} /> {policy.docCode}
-              </span>
-              <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.18)', padding: '3px 10px', borderRadius: '12px', fontWeight: 600 }}>
-                {policy.status} · v{policy.version}
-              </span>
-            </div>
-            <h1 style={{ margin: '0 0 6px 0', fontSize: '24px', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.25, color: '#ffffff' }}>
-              {policy.title}
-            </h1>
-            <p style={{ margin: 0, fontSize: '13px', color: '#cbd5e1', maxWidth: '820px', lineHeight: 1.5 }}>
-              {policy.company} — {policy.issuedBy}
-            </p>
+    <div className="policyBriefCanvas">
+      {/* 1. UNIFIED ONE-PAGE BRIEF HEADER (Matching Screenshot 3 — No stacked dark/white bars!) */}
+      <div className="policyBriefHeader">
+        <div className="policyBriefHeaderLeft">
+          {/* Company Logo & Doc Badge Row */}
+          <div className="policyBriefBrandRow">
+            <span className="policyBriefLogoCircle">
+              <span className="policyBriefLogoInner" />
+            </span>
+            <span className="policyBriefCompanyName">Al-Rahim Group (ARG)</span>
+            <span className="policyBriefDocPill">
+              {policy.docCode} &middot; v{policy.version}
+            </span>
           </div>
 
-          {/* Quick Action Tools */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <h1 className="policyBriefTitle">
+            One Page Company Policy Brief:
+            <br />
+            Key Workplace Policies
+          </h1>
+
+          <p className="policyBriefSubtitle">
+            Essential company guidelines covering attendance, conduct, benefits, compliance, and employee responsibilities.
+          </p>
+
+          {/* Compact Utility Actions */}
+          <div className="policyBriefActions">
             {isHR && (
               <button
                 type="button"
-                className="button primary"
+                className="policyBriefBtn primary"
                 onClick={() => {
                   setEditForm(policy);
                   setEditModal(true);
                 }}
-                style={{ background: '#e4bd5c', color: '#11100d', borderColor: '#d4aa4b', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <Edit3 size={15} /> Edit Policy (HR Desk)
+                <Edit3 size={14} /> Edit Policy
               </button>
             )}
-
-            <button
-              type="button"
-              className="button secondary"
-              onClick={handlePrint}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.15)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.3)' }}
-            >
-              <Printer size={15} /> Print Official Copy
+            <button type="button" className="policyBriefBtn" onClick={handlePrint}>
+              <Printer size={14} /> Print Brief
             </button>
-
-            <button
-              type="button"
-              className="button secondary"
-              onClick={handleDownload}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.15)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.3)' }}
-            >
-              <Download size={15} /> Download Document
+            <button type="button" className="policyBriefBtn" onClick={handleDownload}>
+              <Download size={14} /> Download Policy
             </button>
-          </div>
-        </div>
-
-        {/* Official Metadata Grid */}
-        <div className="policyMetaGrid">
-          <div className="policyMetaItem">
-            <small>Applicable To</small>
-            <span>All Interns, Mentees & Supervisors</span>
-          </div>
-          <div className="policyMetaItem">
-            <small>Official Working Hours</small>
-            <span>10:00 AM – 07:00 PM</span>
-          </div>
-          <div className="policyMetaItem">
-            <small>Effective Date</small>
-            <span>{policy.effectiveDate}</span>
-          </div>
-          <div className="policyMetaItem">
-            <small>Scheduled Review Date</small>
-            <span>{policy.reviewDate}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. SEARCH & SECTION FILTER TOOLBAR */}
-      <div className="policyToolbar">
-        <div className="policySearchWrap">
-          <Search size={16} style={{ position: 'absolute', left: '12px', top: '11px', color: '#64748b' }} />
-          <input
-            type="text"
-            placeholder="Search policy rules, keywords (e.g. gossip, dress code, harassment, CCTV)..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className="policySearchInput"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              style={{ position: 'absolute', right: '10px', top: '8px', background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: '12px' }}
-            >
-              Clear
-            </button>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', padding: '2px' }}>
-          {[
-            { id: 'all', label: 'Complete Policy' },
-            { id: 'rules', label: '13 Core Rules' },
-            { id: 'evaluation', label: 'Evaluation & KPIs' },
-            { id: 'zeroTolerance', label: 'Zero-Tolerance Policy' },
-            { id: 'duration', label: 'Duration & Termination' },
-            { id: 'security', label: 'Security & CCTV' }
-          ].map(tab => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSelectedSection(tab.id as any)}
-              className={`button ${selectedSection === tab.id ? 'primary' : 'secondary'}`}
-              style={{
-                fontSize: '12px',
-                padding: '7px 14px',
-                borderRadius: '10px',
-                whiteSpace: 'nowrap',
-                fontWeight: selectedSection === tab.id ? 700 : 500,
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 3. SECTION 1: PURPOSE / POLICY STATEMENT */}
-      {(selectedSection === 'all' || selectedSection === 'rules') && (
-        <div className="policySectionCard">
-          <div className="policySectionHead">
-            <div className="policySectionNum">1</div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>1. Purpose / Policy Statement</h3>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-                Standard of professional conduct, workplace environment, and institutional integrity
-              </p>
-            </div>
-          </div>
-          <div style={{ fontSize: '14px', lineHeight: 1.7, padding: '14px 18px', background: '#f8fafc', borderRadius: '10px', borderLeft: '4px solid #2563eb', color: '#1e293b' }}>
-            {policy.purpose}
-          </div>
-        </div>
-      )}
-
-      {/* 4. SECTION 2: 13 CORE RULES & RESPONSIBILITIES */}
-      {(selectedSection === 'all' || selectedSection === 'rules') && (
-        <div className="policySectionCard">
-          <div className="policySectionHead">
-            <div className="policySectionNum">2</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>2. Core Rules & Responsibilities</h3>
-                <span className="hrBadge info" style={{ fontSize: '11px' }}>
-                  Showing {filteredRules.length} of {policy.coreRules.length} Rules
-                </span>
-              </div>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-                Mandatory rules applicable to all interns, mentees, trainees, mentors, and supervisors
-              </p>
-            </div>
-          </div>
-
-          <div className="policyRulesGrid">
-            {filteredRules.map(rule => (
-              <div key={rule.id} className="policyRuleCard">
-                <span className="policyRuleBadge">{rule.id}</span>
-                <div className="policyRuleContent">
-                  <b>{rule.title}</b>
-                  <p>{rule.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Additional Responsibilities Sub-Section */}
-          <div style={{ marginTop: '20px', paddingTop: '18px', borderTop: '1px solid #e2e8f0' }}>
-            <h4 style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: 750, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#64748b' }}>
-              Additional Responsibilities by Role
-            </h4>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-              <div style={{ padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13px', color: '#1e3a8a' }}>
-                  <Users size={16} /> Mentors & Supervisors
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.6, color: '#475569' }}>
-                  {policy.additionalResponsibilities.mentors}
-                </p>
-              </div>
-
-              <div style={{ padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13px', color: '#059669' }}>
-                  <Award size={16} /> Interns (Mentees)
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.6, color: '#475569' }}>
-                  {policy.additionalResponsibilities.interns}
-                </p>
-              </div>
-
-              <div style={{ padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13px', color: '#7c3aed' }}>
-                  <Scale size={16} /> HR and Management
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.6, color: '#475569' }}>
-                  {policy.additionalResponsibilities.hrManagement}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 5. SECTION 3: INTERNSHIP PERFORMANCE EVALUATION */}
-      {(selectedSection === 'all' || selectedSection === 'evaluation') && (
-        <div className="policySectionCard">
-          <div className="policySectionHead">
-            <div className="policySectionNum">3</div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>3. Internship Performance Evaluation</h3>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-                Key Performance Indicators (KPIs) and continuous supervisor monitoring
-              </p>
-            </div>
-          </div>
-          <p style={{ fontSize: '14px', lineHeight: 1.6, margin: 0 }}>
-            {policy.evaluation}
-          </p>
-        </div>
-      )}
-
-      {/* 6. SECTION 4: ZERO-TOLERANCE POLICY & CONFIDENTIAL REPORTING */}
-      {(selectedSection === 'all' || selectedSection === 'zeroTolerance') && (
-        <div className="policySectionCard" style={{ borderColor: '#fca5a5' }}>
-          <div className="policySectionHead" style={{ borderBottomColor: '#fee2e2' }}>
-            <div className="policySectionNum" style={{ background: '#e11d48' }}>4</div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#e11d48' }}>
-                4. Zero-Tolerance Policy – Anti-Discrimination, Anti-Bullying & Anti-Harassment
-              </h3>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-                Strict non-negotiable policy protecting dignity, safety, and respect for every individual
-              </p>
-            </div>
-          </div>
-
-          <div className="policyZeroToleranceCard">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', color: '#be123c', fontWeight: 700, fontSize: '14px' }}>
-              <AlertOctagon size={18} /> Zero-Tolerance Statement
-            </div>
-            <p style={{ margin: '0 0 12px 0', fontSize: '13px', lineHeight: 1.6, color: '#881337' }}>
-              {policy.zeroTolerance.statement}
-            </p>
-            <div style={{ fontWeight: 700, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#9f1239', marginBottom: '6px' }}>
-              Strictly Prohibited Conduct:
-            </div>
-            <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '13px', color: '#9f1239', lineHeight: 1.6 }}>
-              {policy.zeroTolerance.prohibitions.map((p, idx) => (
-                <li key={idx} style={{ marginBottom: '4px' }}>{p}</li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Confidential Reporting Mechanism Callout */}
-          <div className="policyComplaintCallout">
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', maxWidth: '780px' }}>
-              <Shield size={22} style={{ color: '#059669', flexShrink: 0, marginTop: '2px' }} />
-              <div>
-                <b style={{ display: 'block', fontSize: '14px', color: '#065f46', marginBottom: '4px' }}>
-                  Confidential Reporting Mechanism
-                </b>
-                <p style={{ margin: 0, fontSize: '13px', color: '#047857', lineHeight: 1.5 }}>
-                  {policy.zeroTolerance.confidentialReporting}
-                </p>
-              </div>
-            </div>
-
             {switchTab && (
               <button
                 type="button"
-                className="button primary"
+                className="policyBriefBtn"
                 onClick={() => switchTab('ess')}
-                style={{ background: '#059669', borderColor: '#047857', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', whiteSpace: 'nowrap' }}
               >
-                <Send size={14} /> Open HR Complaint Portal
+                <Send size={14} /> HR Helpdesk
               </button>
+            )}
+            {isSuperAdminUser && setPersona && (
+              <select
+                value={currentRole}
+                onChange={e => {
+                  setPersona(e.target.value as HrPersona);
+                  notify(`Switched preview view to ${e.target.value}`);
+                }}
+                className="policyBriefPersonaSelect"
+                aria-label="Preview view as role"
+              >
+                <option value="SUPERADMIN">View as: Admin</option>
+                <option value="EMPLOYEE">View as: Employee</option>
+                <option value="HR_OFFICER">View as: HR Officer</option>
+                <option value="DEPT_HEAD">View as: Dept Head</option>
+                <option value="FINANCE">View as: CFO</option>
+                <option value="CEO">View as: CEO</option>
+              </select>
             )}
           </div>
         </div>
-      )}
 
-      {/* 7. SECTION 5: VIOLATION & DISCIPLINARY MEASURES */}
-      {(selectedSection === 'all' || selectedSection === 'duration') && (
-        <div className="policySectionCard">
-          <div className="policySectionHead">
-            <div className="policySectionNum">5</div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>5. Violation & Disciplinary Measures</h3>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-                Enforcement procedure, corrective actions, and disciplinary escalation
-              </p>
-            </div>
+        {/* Right Angled Overlapping Photo Collage (Matching Screenshot 3) */}
+        <div className="policyBriefCollage" aria-hidden="true">
+          {/* Top tilted photo card: Team Collaboration Meeting */}
+          <div className="policyBriefPhotoCard photoTop">
+            <svg viewBox="0 0 240 140" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="officeRoom" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#e2e8f0" />
+                  <stop offset="100%" stopColor="#cbd5e1" />
+                </linearGradient>
+              </defs>
+              <rect width="240" height="140" fill="url(#officeRoom)" />
+              {/* Window panels */}
+              <rect x="14" y="12" width="65" height="65" rx="4" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
+              <rect x="88" y="12" width="65" height="65" rx="4" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
+              <rect x="165" y="14" width="60" height="58" rx="4" fill="#1e293b" />
+              <rect x="172" y="22" width="46" height="6" rx="2" fill="#38bdf8" />
+              <rect x="172" y="34" width="34" height="4" rx="2" fill="#94a3b8" />
+              <rect x="172" y="43" width="40" height="4" rx="2" fill="#94a3b8" />
+              {/* Team members around meeting table */}
+              <circle cx="52" cy="66" r="11" fill="#334155" />
+              <path d="M34 106 C34 84 70 84 70 106 Z" fill="#475569" />
+              <circle cx="96" cy="60" r="12" fill="#1e3a8a" />
+              <path d="M76 106 C76 82 116 82 116 106 Z" fill="#2563eb" />
+              <circle cx="140" cy="64" r="11" fill="#0f172a" />
+              <path d="M122 106 C122 84 158 84 158 106 Z" fill="#334155" />
+              <circle cx="184" cy="70" r="11" fill="#475569" />
+              <path d="M166 108 C166 86 202 86 202 108 Z" fill="#64748b" />
+              {/* Conference table */}
+              <rect x="20" y="102" width="200" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
+              <rect x="75" y="92" width="26" height="16" rx="2" fill="#1e293b" />
+              <rect x="135" y="94" width="22" height="14" rx="2" fill="#2563eb" />
+            </svg>
           </div>
 
-          <p style={{ fontSize: '14px', lineHeight: 1.6, margin: '0 0 14px 0', color: '#1e293b' }}>
-            {policy.disciplinaryMeasures.statement}
-          </p>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '14px' }}>
-            {policy.disciplinaryMeasures.actions.map((act, idx) => (
-              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 14px', borderRadius: '10px', border: '1px solid #fed7aa', background: '#fffbeb' }}>
-                <AlertTriangle size={16} style={{ color: '#d97706', flexShrink: 0 }} />
-                <span style={{ fontSize: '13px', fontWeight: 600, color: '#92400e' }}>{act}</span>
-              </div>
-            ))}
-          </div>
-
-          <p style={{ fontSize: '12px', color: '#64748b', margin: 0, fontStyle: 'italic' }}>
-            {policy.disciplinaryMeasures.approvalNote}
-          </p>
-        </div>
-      )}
-
-      {/* 8. SECTIONS 6 & 7: PROGRAMME DURATION & RIGHT OF TERMINATION */}
-      {(selectedSection === 'all' || selectedSection === 'duration') && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
-          <div className="policySectionCard">
-            <div className="policySectionHead">
-              <div className="policySectionNum">6</div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>6. Programme Duration</h3>
-                <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Standard formal engagement period</p>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: '14px', marginBottom: '12px' }}>
-              <div style={{ flex: 1, padding: '14px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-                <span style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', display: 'block', fontWeight: 600 }}>Mentorship</span>
-                <b style={{ fontSize: '16px', color: '#1e3a8a' }}>{policy.programmeDuration.mentorship}</b>
-              </div>
-              <div style={{ flex: 1, padding: '14px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-                <span style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', display: 'block', fontWeight: 600 }}>Internship</span>
-                <b style={{ fontSize: '16px', color: '#059669' }}>{policy.programmeDuration.internship}</b>
-              </div>
-            </div>
-            <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
-              {policy.programmeDuration.commencement}
-            </p>
-          </div>
-
-          <div className="policySectionCard">
-            <div className="policySectionHead">
-              <div className="policySectionNum">7</div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>7. Right of Termination</h3>
-                <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Institutional prerogative</p>
-              </div>
-            </div>
-            <p style={{ fontSize: '13px', lineHeight: 1.6, color: '#334155', margin: 0 }}>
-              {policy.rightOfTermination}
-            </p>
+          {/* Bottom tilted photo card: Modern Blue Corporate Glass Building */}
+          <div className="policyBriefPhotoCard photoBottom">
+            <svg viewBox="0 0 240 140" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="skyBlue" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="50%" stopColor="#0284c7" />
+                  <stop offset="100%" stopColor="#1e3a8a" />
+                </linearGradient>
+                <linearGradient id="glassTower" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#0f172a" />
+                  <stop offset="100%" stopColor="#1d4ed8" />
+                </linearGradient>
+              </defs>
+              <rect width="240" height="140" fill="url(#skyBlue)" />
+              {/* Perspective corporate building */}
+              <polygon points="35,140 95,14 155,34 175,140" fill="url(#glassTower)" />
+              <polygon points="155,34 215,65 225,140 175,140" fill="#0f172a" opacity="0.88" />
+              {/* Glass grid lines */}
+              <line x1="95" y1="14" x2="75" y2="140" stroke="#7dd3fc" strokeWidth="1.5" opacity="0.55" />
+              <line x1="115" y1="21" x2="110" y2="140" stroke="#7dd3fc" strokeWidth="1.5" opacity="0.55" />
+              <line x1="135" y1="28" x2="142" y2="140" stroke="#7dd3fc" strokeWidth="1.5" opacity="0.55" />
+              <line x1="155" y1="34" x2="175" y2="140" stroke="#bae6fd" strokeWidth="2" opacity="0.8" />
+              <line x1="72" y1="45" x2="195" y2="68" stroke="#7dd3fc" strokeWidth="1.2" opacity="0.45" />
+              <line x1="60" y1="75" x2="205" y2="95" stroke="#7dd3fc" strokeWidth="1.2" opacity="0.45" />
+              <line x1="48" y1="105" x2="215" y2="120" stroke="#7dd3fc" strokeWidth="1.2" opacity="0.45" />
+            </svg>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* 9. SECTION 8 & OFFICIAL CONTACT */}
-      {(selectedSection === 'all' || selectedSection === 'security') && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
-          <div className="policySectionCard">
-            <div className="policySectionHead">
-              <div className="policySectionNum">8</div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>8. CCTV Surveillance & Office Security</h3>
-                <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Premises protection & safety protocol</p>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-              <Camera size={24} style={{ color: '#1e3a8a', flexShrink: 0, marginTop: '2px' }} />
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: '#334155' }}>
-                {policy.cctvSurveillance}
-              </p>
-            </div>
-          </div>
+      {/* 2. METADATA FIELD STRIP (Matching Screenshot 3's exact split-pill boxes) */}
+      <div className="policyBriefMetaBar">
+        <div className="policyBriefFieldGroup">
+          <span className="policyBriefFieldLabel">Human Resource Manager :</span>
+          <span className="policyBriefFieldValue">{policy.issuedBy || 'HR Department, Al-Rahim Group'}</span>
+        </div>
 
-          <div className="policySectionCard" style={{ background: '#f8fafc' }}>
-            <div className="policySectionHead">
-              <Building2 size={20} style={{ color: '#1e3a8a' }} />
-              <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>Official Contact Information</h3>
-                <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Al-Rahim Group HR Directorate</p>
+        <div className="policyBriefFieldGroup">
+          <span className="policyBriefFieldLabel">Date :</span>
+          <span className="policyBriefFieldValue">{policy.effectiveDate || '01-07-26'}</span>
+        </div>
+
+        <div className="policyBriefSearchBox">
+          <Search size={14} className="policyBriefSearchIcon" />
+          <input
+            type="text"
+            placeholder="Filter policies or rules..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+          />
+          {searchQuery && (
+            <button type="button" onClick={() => setSearchQuery('')} className="policyBriefClearBtn">
+              <X size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 3. 2-COLUMN GRID OF SOFT PERIWINKLE POLICY BRIEF CARDS (Matching Screenshot 3) */}
+      <div className="policyBriefGrid">
+        {filteredBriefCards.map(card => {
+          const IconComponent = card.icon;
+          return (
+            <article key={card.id} className="policyBriefCard">
+              <div className="policyBriefCardIconCol">
+                <span className="policyBriefCardIcon">
+                  <IconComponent size={22} />
+                </span>
+              </div>
+
+              <div className="policyBriefCardMain">
+                <h3 className="policyBriefCardTitle">{card.title}</h3>
+                <div className="policyBriefInnerBox">
+                  <ul className="policyBriefBulletList">
+                    {card.bullets.map((b, i) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* 4. EXPANDABLE / FILTERED DETAILED 13 CORE RULES & ZERO-TOLERANCE CLAUSES */}
+      <div className="policyBriefExpandWrap">
+        <button
+          type="button"
+          className="policyBriefExpandBtn"
+          onClick={() => setShowDetailedRules(v => !v)}
+        >
+          <Shield size={15} />
+          <span>
+            {showDetailedRules || searchQuery.trim()
+              ? 'Hide Full 13 Detailed Clauses & Zero-Tolerance Annex'
+              : `View All ${policy.coreRules.length} Detailed Policy Clauses & Zero-Tolerance Annex`}
+          </span>
+        </button>
+      </div>
+
+      {(showDetailedRules || Boolean(searchQuery.trim())) && (
+        <div className="policyBriefGrid" style={{ marginTop: '4px' }}>
+          {filteredRules.map(rule => (
+            <article key={rule.id} className="policyBriefCard">
+              <div className="policyBriefCardIconCol">
+                <span className="policyBriefCardIcon numBadge">{rule.id}</span>
+              </div>
+              <div className="policyBriefCardMain">
+                <h3 className="policyBriefCardTitle">{rule.title}</h3>
+                <div className="policyBriefInnerBox">
+                  <ul className="policyBriefBulletList">
+                    <li>{rule.description}</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+          ))}
+
+          {/* Zero Tolerance & Disciplinary Summary Card in the same soft-blue card style */}
+          <article className="policyBriefCard">
+            <div className="policyBriefCardIconCol">
+              <span className="policyBriefCardIcon" style={{ color: '#e11d48' }}>
+                <AlertOctagon size={22} />
+              </span>
+            </div>
+            <div className="policyBriefCardMain">
+              <h3 className="policyBriefCardTitle">Zero-Tolerance & Prohibited Conduct</h3>
+              <div className="policyBriefInnerBox">
+                <ul className="policyBriefBulletList">
+                  {policy.zeroTolerance.prohibitions.slice(0, 3).map((p, idx) => (
+                    <li key={idx}>{p}</li>
+                  ))}
+                </ul>
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
-              <div><b>Issuing Body:</b> {policy.contactInfo.department}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Mail size={14} style={{ color: '#64748b' }} />
-                <span><b>Email:</b> <a href={`mailto:${policy.contactInfo.email}`} style={{ color: '#2563eb' }}>{policy.contactInfo.email}</a></span>
-              </div>
-              <div><b>Head Office:</b> {policy.contactInfo.headOffice}</div>
-              <div><b>Reporting Channel:</b> {policy.contactInfo.complaintPortal}</div>
+          </article>
+
+          {/* CCTV & Official Contact Card in the same soft-blue card style */}
+          <article className="policyBriefCard">
+            <div className="policyBriefCardIconCol">
+              <span className="policyBriefCardIcon">
+                <Camera size={22} />
+              </span>
             </div>
-          </div>
+            <div className="policyBriefCardMain">
+              <h3 className="policyBriefCardTitle">CCTV Security & HR Reporting Desk</h3>
+              <div className="policyBriefInnerBox">
+                <ul className="policyBriefBulletList">
+                  <li>{policy.cctvSurveillance}</li>
+                  <li>
+                    Official HR Contact: <strong>{policy.contactInfo.email}</strong> &middot; {policy.contactInfo.headOffice}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
         </div>
       )}
 

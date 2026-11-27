@@ -132,10 +132,27 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
     ].includes(item.label));
   }
 
-  // All standard departmental employees see personal self-service
+  // Department Heads see team-level HR screens including Staff Directory
+  if (roles.some((r: string) => r.endsWith('_HEAD'))) {
+    const headAllowedLabels = [
+      'Dashboard',
+      'My Staff Portal', 'Employee Self-Service',
+      'Staff Directory & Team', 'Employee Directory',
+      'Daily Attendance & Shifts', 'Attendance & Rostering',
+      'Leave Requests & Balances', 'Leave Management',
+      'Salary & Monthly Payslips', 'Payroll & Compensation',
+      'Taxes & Medical Benefits', 'Taxation & Benefits',
+      'Expense Claims & Travel', 'Expense & Travel',
+      'Job Openings & Hiring', 'Recruitment & ATS',
+      'Company Policies'
+    ];
+    return (allItems || []).filter(item => item?.label && headAllowedLabels.includes(item.label));
+  }
+
+  // All standard departmental employees see personal self-service (NO Employee Directory)
   const allowedLabels = [
+    'Dashboard',
     'My Staff Portal', 'Employee Self-Service',
-    'Staff Directory & Team', 'Employee Directory',
     'Daily Attendance & Shifts', 'Attendance & Rostering',
     'Leave Requests & Balances', 'Leave Management',
     'Salary & Monthly Payslips', 'Payroll & Compensation',

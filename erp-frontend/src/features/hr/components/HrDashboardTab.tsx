@@ -338,623 +338,697 @@ export const HrDashboardTab: React.FC<Props> = ({
     );
   }, [currentUserName, currentUserId]);
 
-  // RENDER: EMPLOYEE PROFILE OVERVIEW DASHBOARD
+  const [profileSubTab, setProfileSubTab] = useState<'profile' | 'contact'>('profile');
+  const [activeAnnouncementIdx, setActiveAnnouncementIdx] = useState<number>(2);
+  const [calMonthOffset, setCalMonthOffset] = useState<number>(0);
+  const [galleryPage, setGalleryPage] = useState<number>(0);
+
+  // Calendar grid calculation for interactive month view
+  const calendarView = useMemo(() => {
+    const base = new Date(2026, 10 + calMonthOffset, 1); // Nov 2026 default
+    const year = base.getFullYear();
+    const month = base.getMonth();
+    const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(base);
+    const firstDayOfWeek = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells: (number | null)[] = [];
+    for (let i = 0; i < firstDayOfWeek; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    const eventDays = new Set([13, 17, 19, 23, 24, 27, 30]);
+    const todayNum = calMonthOffset === 0 ? 27 : -1;
+    return { monthName, cells, eventDays, todayNum };
+  }, [calMonthOffset]);
+
+  // RENDER: EMPLOYEE CONSOLIDATED 3-COLUMN DASHBOARD (Screenshot 1 Reference, Blue/Slate ERP Theme)
   if (isEmployee) {
+    const annualLeft = leaveBalance.pending.annual ?? 10;
+    const casualLeft = leaveBalance.pending.casual ?? 8;
+    const sickLeft = leaveBalance.pending.sick ?? 4;
+    const totalAvailableLeaves = annualLeft + casualLeft + sickLeft;
+    const shortWeekday = (clockDate || 'Friday').split(',')[0]?.slice(0, 3) || 'Fri';
+
+    const announcementsList = [
+      {
+        title: 'Quarterly reviews begin next week.',
+        desc: 'Please check your calendar for your scheduled evaluation time slot.',
+        dept: 'Management',
+        date: '25 Nov',
+        action: () => switchTab('ess')
+      },
+      {
+        title: 'Scheduled system maintenance',
+        desc: 'Saturday, 7–9 PM. Access may be limited during this window.',
+        dept: 'IT Admin',
+        date: '22 Nov',
+        action: () => notify && notify('System maintenance window: Saturday 7:00 PM – 9:00 PM PKT')
+      },
+      {
+        title: 'New company policies are now live.',
+        desc: 'Please check our latest policy brief to review the updates. Thank you.',
+        dept: 'HR',
+        date: '18 Nov',
+        action: () => switchTab('policies')
+      },
+      {
+        title: 'Reminder: Submit your timesheets',
+        desc: 'Please send by 5 PM Thursday. Late entries may cause payroll delays.',
+        dept: 'Payroll',
+        date: '14 Nov',
+        action: () => switchTab('attendance')
+      },
+      {
+        title: 'Team outing & safety briefing next Wednesday!',
+        desc: 'RSVP by the end of the day to reserve your spot.',
+        dept: (myEmployee.reportsTo || 'Muhammad Usman').replace(' (Line Manager)', ''),
+        date: '10 Nov',
+        action: () => switchTab('ess')
+      }
+    ];
+
+    const gallerySets = [
+      [
+        {
+          id: 'g1',
+          label: 'Executive Workspace',
+          tag: 'Lahore HQ',
+          bg: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+          svg: 'lamp',
+          onClick: () => switchTab('ess')
+        },
+        {
+          id: 'g2',
+          label: 'Digital ERP Desk',
+          tag: 'IT & Systems',
+          bg: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)',
+          svg: 'desk',
+          onClick: () => switchTab('attendance')
+        },
+        {
+          id: 'g3',
+          label: 'Staff Lounge & Cafe',
+          tag: 'Break Room',
+          bg: 'linear-gradient(135deg, #475569 0%, #64748b 100%)',
+          svg: 'cup',
+          onClick: () => switchTab('leaves')
+        },
+        {
+          id: 'g4',
+          label: 'ARG Corporate Tower',
+          tag: 'Head Office',
+          bg: 'linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%)',
+          svg: 'tower',
+          onClick: () => switchTab('policies')
+        },
+        {
+          id: 'g5',
+          label: 'People & Culture',
+          tag: 'Team Life',
+          bg: 'linear-gradient(135deg, #0369a1 0%, #0284c7 100%)',
+          svg: 'team',
+          onClick: () => switchTab('ess')
+        },
+        {
+          id: 'g6',
+          label: 'Plant 3 Weaving Unit',
+          tag: 'Operations',
+          bg: 'linear-gradient(135deg, #334155 0%, #1e293b 100%)',
+          svg: 'warehouse',
+          onClick: () => switchTab('payroll')
+        }
+      ],
+      [
+        {
+          id: 'g7',
+          label: 'Salary & Payslips',
+          tag: 'Payroll Desk',
+          bg: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
+          svg: 'desk',
+          onClick: () => switchTab('payroll')
+        },
+        {
+          id: 'g8',
+          label: 'Salary Advance Facility',
+          tag: myAdvances.length > 0 ? `${myAdvances.length} Active` : 'Apply Now',
+          bg: 'linear-gradient(135deg, #0f766e 0%, #0d9488 100%)',
+          svg: 'tower',
+          onClick: () => switchTab('payroll')
+        },
+        {
+          id: 'g9',
+          label: 'Tax & Health Insurance',
+          tag: 'Medical Cover',
+          bg: 'linear-gradient(135deg, #4338ca 0%, #6366f1 100%)',
+          svg: 'team',
+          onClick: () => switchTab('taxation')
+        },
+        {
+          id: 'g10',
+          label: 'Expense & Travel Claims',
+          tag: 'Reimbursements',
+          bg: 'linear-gradient(135deg, #1e293b 0%, #475569 100%)',
+          svg: 'cup',
+          onClick: () => switchTab('expenses')
+        },
+        {
+          id: 'g11',
+          label: 'Company Policy Brief',
+          tag: 'Code of Conduct',
+          bg: 'linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%)',
+          svg: 'warehouse',
+          onClick: () => switchTab('policies')
+        },
+        {
+          id: 'g12',
+          label: 'HR Letters & Helpdesk',
+          tag: `${myOpenTickets.length} Open`,
+          bg: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
+          svg: 'lamp',
+          onClick: () => switchTab('ess')
+        }
+      ]
+    ];
+
+    const currentGallery = gallerySets[galleryPage % gallerySets.length];
+
+    const upcomingEventsList = [
+      { category: 'Meeting', color: '#16a34a', title: 'Monthly Team Report', date: '27 Nov', active: true },
+      { category: 'Holiday', color: '#dc2626', title: 'National Holiday (Quaid Day)', date: '25 Dec', active: false },
+      { category: 'Meeting', color: '#16a34a', title: 'Project Update Meeting', date: '19 Nov', active: false },
+      { category: 'Meeting', color: '#16a34a', title: 'Department Meeting', date: '23 Nov', active: false },
+      { category: 'Meeting', color: '#16a34a', title: 'Project Team Updates', date: '24 Nov', active: false },
+      { category: 'Event', color: '#2563eb', title: 'Company Town Hall', date: '27 Nov', active: false },
+      { category: 'Meeting', color: '#16a34a', title: 'New Project Orientation', date: '30 Nov', active: false }
+    ];
+
     return (
-      <div className="hrmDashboard">
-        {/* 1. EMPLOYEE PROFILE HERO BANNER */}
-        <section className="hrmHeroBanner">
-          <div className="hrmHeroLeft">
-            <div className="hrmHeroAvatar" style={{ background: '#2563eb', position: 'relative' }}>
-              {getInitials(myEmployee.name)}
-              <span className="hrmEmpOnlineDot" />
+      <div className="empBentoWrapper">
+        {/* Optional Admin Preview Switcher Strip */}
+        {isSuperAdminUser && setPersona && (
+          <div className="empBentoAdminStrip">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span className="hrPortalBadge">Employee Consolidated Dashboard</span>
+              <span style={{ fontSize: '12px', color: '#64748b' }}>
+                Viewing personal overview for <strong>{myEmployee.name}</strong> ({myEmployee.code})
+              </span>
             </div>
-            <div className="hrmHeroText">
-              <h2>
-                Welcome back, {myEmployee.name} <span style={{ fontSize: '20px' }}>👋</span>
-              </h2>
-              <p style={{ fontWeight: 600, color: '#e0e7ff', marginTop: '2px' }}>
-                {myEmployee.designation} &bull; {myEmployee.department}
-              </p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
-                <span className="hrmHeroMetaPill">
-                  <b>{myEmployee.code}</b>
-                </span>
-                <span className="hrmHeroMetaPill">
-                  <MapPin size={12} /> {myEmployee.location}
-                </span>
-                <span className="hrmHeroMetaPill">
-                  <Users size={12} /> {myEmployee.reportsTo}
-                </span>
-                <span className="hrmHeroMetaPill">
-                  <Calendar size={12} /> Joined: {myEmployee.joiningDate}
-                </span>
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>Preview view as:</span>
+              <select
+                value={currentRole}
+                onChange={e => {
+                  setPersona(e.target.value as HrPersona);
+                  if (notify) notify(`Switched preview view to ${e.target.value}`);
+                }}
+                className="empBentoPersonaSelect"
+              >
+                <option value="SUPERADMIN">Admin / HR Desk</option>
+                <option value="EMPLOYEE">Staff Member (Tariq Khan)</option>
+                <option value="HR_OFFICER">HR Officer (Amina Sheikh)</option>
+                <option value="DEPT_HEAD">Dept Head (Muhammad Usman)</option>
+                <option value="FINANCE">Finance / CFO (Farhan Zaidi)</option>
+                <option value="CEO">CEO (Mian Muhammad)</option>
+              </select>
             </div>
           </div>
+        )}
 
-          <div className="hrmHeroRight">
-            {/* Live Clock Card */}
-            <div className="hrmClockCard">
-              <div className="hrmClockTime">
-                <span className="hrmPulseDot" />
-                <span>{clockTime || '11:45:00 AM'}</span>
+        {/* 3-COLUMN CONSOLIDATED DASHBOARD GRID (Matching Reference Screenshot 1) */}
+        <div className="empBentoGrid">
+          {/* ==================== LEFT COLUMN ==================== */}
+          <div className="empBentoCol">
+            {/* 1. EMPLOYEE PROFILE CARD */}
+            <section className="empBentoCard empBentoProfileCard">
+              <div className="empBentoAvatarWrap">
+                <div className="empBentoAvatarCircle">
+                  <svg viewBox="0 0 120 120" width="100%" height="100%">
+                    <defs>
+                      <linearGradient id="empAvBg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#dbeafe" />
+                        <stop offset="100%" stopColor="#bfdbfe" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="120" height="120" fill="url(#empAvBg)" />
+                    <circle cx="60" cy="44" r="21" fill="#1e3a8a" opacity="0.88" />
+                    <path d="M22 114 C22 83 98 83 98 114 Z" fill="#2563eb" />
+                    <text
+                      x="60"
+                      y="51"
+                      textAnchor="middle"
+                      fill="#ffffff"
+                      fontSize="16"
+                      fontWeight="800"
+                      fontFamily="Inter, system-ui, sans-serif"
+                    >
+                      {getInitials(myEmployee.name)}
+                    </text>
+                  </svg>
+                </div>
+                <button
+                  type="button"
+                  className="empBentoAvatarEditBtn"
+                  onClick={() => switchTab('ess')}
+                  title="Edit / View Staff Profile"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  </svg>
+                </button>
               </div>
-              <div className="hrmClockDate">{clockDate || 'Friday, Nov 27, 2026'}</div>
-            </div>
 
-            {/* Quick Shortcuts */}
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <h3 className="empBentoProfileName">{myEmployee.name}</h3>
+              <p className="empBentoProfileRole">{myEmployee.designation}</p>
+
+              {/* Profile Sub-Tabs */}
+              <div className="empBentoProfileTabs">
+                <button
+                  type="button"
+                  className={`empBentoProfileTab ${profileSubTab === 'profile' ? 'active' : ''}`}
+                  onClick={() => setProfileSubTab('profile')}
+                >
+                  Employee Profile
+                </button>
+                <button
+                  type="button"
+                  className={`empBentoProfileTab ${profileSubTab === 'contact' ? 'active' : ''}`}
+                  onClick={() => setProfileSubTab('contact')}
+                >
+                  Contact Info
+                </button>
+              </div>
+
+              {/* Profile Metadata List */}
+              {profileSubTab === 'profile' ? (
+                <div className="empBentoProfileList">
+                  <div className="empBentoProfileRow">
+                    <span className="empBentoProfileIcon">
+                      <Users size={15} />
+                    </span>
+                    <div className="empBentoProfileMeta">
+                      <small>Department</small>
+                      <strong>{myEmployee.department}</strong>
+                    </div>
+                  </div>
+
+                  <div className="empBentoProfileRow">
+                    <span className="empBentoProfileIcon">
+                      <Briefcase size={15} />
+                    </span>
+                    <div className="empBentoProfileMeta">
+                      <small>Manager</small>
+                      <strong>{(myEmployee.reportsTo || 'Muhammad Usman').replace(' (Line Manager)', '')}</strong>
+                    </div>
+                  </div>
+
+                  <div className="empBentoProfileRow">
+                    <span className="empBentoProfileIcon">
+                      <MapPin size={15} />
+                    </span>
+                    <div className="empBentoProfileMeta">
+                      <small>Location</small>
+                      <strong>{myEmployee.location || 'Lahore, PK'}</strong>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="empBentoProfileList">
+                  <div className="empBentoProfileRow">
+                    <span className="empBentoProfileIcon">
+                      <ShieldCheck size={15} />
+                    </span>
+                    <div className="empBentoProfileMeta">
+                      <small>Employee ID</small>
+                      <strong>{myEmployee.code || 'ARG-EMP-001'}</strong>
+                    </div>
+                  </div>
+
+                  <div className="empBentoProfileRow">
+                    <span className="empBentoProfileIcon">
+                      <CreditCard size={15} />
+                    </span>
+                    <div className="empBentoProfileMeta">
+                      <small>Payroll Bank</small>
+                      <strong>{myEmployee.bankName || 'Meezan Bank Ltd'}</strong>
+                    </div>
+                  </div>
+
+                  <div className="empBentoProfileRow">
+                    <span className="empBentoProfileIcon">
+                      <Calendar size={15} />
+                    </span>
+                    <div className="empBentoProfileMeta">
+                      <small>Joining Date</small>
+                      <strong>{myEmployee.joiningDate || '15 Mar 2022'}</strong>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <button
                 type="button"
-                className="hrmHeroActionBtn"
-                onClick={handlePunch}
-                style={{ background: isClockedIn ? '#dc2626' : '#ffffff', color: isClockedIn ? '#ffffff' : '#1e3a8a' }}
-              >
-                {isClockedIn ? <X size={15} /> : <Check size={15} />}
-                <span>{isClockedIn ? 'Punch Out' : 'Punch In'}</span>
-              </button>
-              <button
-                type="button"
-                className="hrmHeroActionBtn secondary"
-                onClick={() => switchTab('leaves')}
-              >
-                <Calendar size={15} />
-                <span>Apply Leave</span>
-              </button>
-              <button
-                type="button"
-                className="hrmHeroActionBtn secondary"
-                onClick={() => switchTab('payroll')}
-              >
-                <CreditCard size={15} />
-                <span>Salary Advance</span>
-              </button>
-              <button
-                type="button"
-                className="hrmHeroActionBtn secondary"
+                className="empBentoOutlineBtn"
                 onClick={() => switchTab('ess')}
               >
-                <FileText size={15} />
-                <span>Ask HR</span>
+                View Profile
               </button>
-            </div>
+            </section>
 
-            {/* Persona Switcher Preview for Superadmin */}
-            {isSuperAdminUser && setPersona && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.18)', padding: '5px 10px', borderRadius: '10px' }}>
-                <span style={{ fontSize: '11px', fontWeight: 600, color: '#fff' }}>View as:</span>
-                <select
-                  value={currentRole}
-                  onChange={e => {
-                    setPersona(e.target.value as HrPersona);
-                    if (notify) notify(`Switched preview view to ${e.target.value}`);
-                  }}
-                  style={{
-                    background: '#ffffff',
-                    color: '#1e3a8a',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '4px 8px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    cursor: 'pointer'
-                  }}
-                >
-                  <option value="SUPERADMIN">Admin / HR Desk</option>
-                  <option value="EMPLOYEE">Staff Member (Tariq Khan)</option>
-                  <option value="HR_OFFICER">HR Officer (Amina Sheikh)</option>
-                  <option value="DEPT_HEAD">Dept Head (Muhammad Usman)</option>
-                  <option value="FINANCE">Finance / CFO (Farhan Zaidi)</option>
-                  <option value="CEO">CEO (Mian Muhammad)</option>
-                </select>
+            {/* 2. LEAVE MANAGEMENT CARD */}
+            <section className="empBentoCard empBentoLeaveCard">
+              <div className="empBentoSectionHeader">
+                <CalendarDays size={17} className="empBentoHeaderIcon" />
+                <h4>Leave Management</h4>
               </div>
-            )}
-          </div>
-        </section>
 
-        {/* 2. EMPLOYEE PERSONAL 4 KPI METRIC CARDS */}
-        <section className="hrmStatsGrid" aria-label="Employee personal metrics">
-          {/* Card 1: Monthly Attendance Rate */}
-          <article className="hrmStatCard">
-            <div className="hrmStatHead">
-              <div className="hrmStatIconBox emerald">
-                <Clock size={22} />
-              </div>
-              <span className="hrmStatTag trendUp">
-                <CheckCircle2 size={12} /> 91% Compliance
-              </span>
-            </div>
-            <div className="hrmStatBody">
-              <h3>19 Days</h3>
-              <span className="hrmStatLabel">Present on Time this Month</span>
-            </div>
-            <div className="hrmStatFoot">
-              <span style={{ color: '#059669', fontWeight: 700 }}>● 19 On Time</span>
-              <span style={{ color: '#64748b' }}>•</span>
-              <span style={{ color: '#d97706', fontWeight: 700 }}>● 2 Late</span>
-              <span style={{ color: '#64748b' }}>•</span>
-              <span style={{ color: '#64748b' }}>0 Absent</span>
-            </div>
-          </article>
+              <div className="empBentoLeaveTree">
+                {/* Pending Requests */}
+                <div className="empBentoLeaveRow">
+                  <span className="empBentoLeaveBadge neutral">{myPendingLeaves.length}</span>
+                  <span className="empBentoLeaveLabel">Pending Requests</span>
+                </div>
 
-          {/* Card 2: Available Annual Leaves */}
-          <article className="hrmStatCard">
-            <div className="hrmStatHead">
-              <div className="hrmStatIconBox blue">
-                <Calendar size={22} />
-              </div>
-              <span className="hrmStatTag trendUp">
-                <CheckCircle2 size={12} /> Quota Active
-              </span>
-            </div>
-            <div className="hrmStatBody">
-              <h3>{leaveBalance.pending.annual ?? 9} Days</h3>
-              <span className="hrmStatLabel">Annual Leave Remaining</span>
-            </div>
-            <div className="hrmStatFoot">
-              <span>Casual: {leaveBalance.pending.casual ?? 8}d &bull; Sick: {leaveBalance.pending.sick ?? 7}d &bull; Comp-Off: 2d</span>
-            </div>
-          </article>
+                {/* Available Leaves Parent */}
+                <div className="empBentoLeaveRow" style={{ marginTop: '10px' }}>
+                  <span className="empBentoLeaveBadge primary">{totalAvailableLeaves}</span>
+                  <span className="empBentoLeaveLabel strong">Available Leaves</span>
+                </div>
 
-          {/* Card 3: Next Salary Pay Date / Net Pay */}
-          <article className="hrmStatCard">
-            <div className="hrmStatHead">
-              <div className="hrmStatIconBox amber">
-                <CircleDollarSign size={22} />
-              </div>
-              <span className="hrmStatTag trendNeutral">
-                <Percent size={12} /> Direct Deposit
-              </span>
-            </div>
-            <div className="hrmStatBody">
-              <h3>01 Dec 2026</h3>
-              <span className="hrmStatLabel">Next Salary Pay Date</span>
-            </div>
-            <div className="hrmStatFoot">
-              <span style={{ color: '#059669', fontWeight: 700 }}>PKR {myEmployee.baseSalary?.toLocaleString() ?? '85,000'} Net</span>
-              <span style={{ color: '#64748b' }}>&bull; {myEmployee.bankName || 'Meezan Bank Ltd'}</span>
-            </div>
-          </article>
+                {/* Tree Children */}
+                <div className="empBentoLeaveBranch">
+                  <div className="empBentoLeaveBranchItem">
+                    <span className="empBentoBranchLine" />
+                    <span className="empBentoLeaveBadge soft">{annualLeft}</span>
+                    <span className="empBentoLeaveLabel">Vacation Leaves</span>
+                  </div>
 
-          {/* Card 4: My Active Requests */}
-          <article className="hrmStatCard">
-            <div className="hrmStatHead">
-              <div className="hrmStatIconBox purple">
-                <Activity size={22} />
-              </div>
-              <span className="hrmStatTag trendWarning">
-                <Clock3 size={12} /> Pending Review
-              </span>
-            </div>
-            <div className="hrmStatBody">
-              <h3>{myPendingLeaves.length + myOpenTickets.length}</h3>
-              <span className="hrmStatLabel">My Active Support & Leave Requests</span>
-            </div>
-            <div className="hrmStatFoot">
-              <span>{myPendingLeaves.length} Leave Application(s) &bull; {myOpenTickets.length} Helpdesk Ticket(s)</span>
-            </div>
-          </article>
-        </section>
+                  <div className="empBentoLeaveBranchItem">
+                    <span className="empBentoBranchLine" />
+                    <span className="empBentoLeaveBadge soft">{casualLeft}</span>
+                    <span className="empBentoLeaveLabel">Casual Leaves</span>
+                  </div>
 
-        {/* 3. CENTERPIECE TIME & SHIFT COMMAND CENTER */}
-        <section className="hrmAttendanceGrid">
-          {/* Widget 1: Personal Biometric Punch Desk */}
-          <article className="hrmPunchCard">
-            <div className="hrmPunchHead">
-              <div className="hrmPunchHeadTitle">
-                <h4>My Real-Time Attendance Punch</h4>
-                <p>Biometric synced • General Shift (09:00 AM – 06:00 PM)</p>
+                  <div className="empBentoLeaveBranchItem last">
+                    <span className="empBentoBranchLine" />
+                    <span className="empBentoLeaveBadge soft">{sickLeft}</span>
+                    <span className="empBentoLeaveLabel">Sick Leaves</span>
+                  </div>
+                </div>
               </div>
-              <span className="hrmBadge present" style={{ fontSize: '11px' }}>
-                <Clock3 size={12} /> Asia/Karachi
-              </span>
-            </div>
 
-            <div className="hrmLiveTimerWrap">
-              <span className="hrmLiveTimeDigits">{clockTime || '11:45:00 AM'}</span>
-              <div className={`hrmLiveTimeStatus ${isClockedIn ? 'in' : isShiftCompleted ? 'in' : 'out'}`}>
-                <span className="hrmPulseDot" style={{ background: isClockedIn ? '#10b981' : isShiftCompleted ? '#3b82f6' : '#ef4444' }} />
-                <span>
-                  {isClockedIn
-                    ? `Checked In at ${myTodayAttendance?.checkIn || '08:58 AM'} (Active Shift)`
-                    : isShiftCompleted
-                    ? `Completed Today (${myTodayAttendance?.checkIn} – ${myTodayAttendance?.checkOut})`
-                    : 'Not Checked In Yet'}
-                </span>
-              </div>
-            </div>
-
-            <div className="hrmShiftProgressWrap">
-              <div className="hrmShiftProgressLabels">
-                <span>Shift Progress</span>
-                <strong>{isClockedIn ? '05h 45m / 08h 00m (72%)' : isShiftCompleted ? '08h 00m / 08h 00m (100%)' : '00h 00m / 08h 00m (0%)'}</strong>
-              </div>
-              <div className="hrmShiftProgressBar">
-                <div
-                  className="hrmShiftProgressFill"
-                  style={{ width: isClockedIn ? '72%' : isShiftCompleted ? '100%' : '0%' }}
-                />
-              </div>
-            </div>
-
-            <div className="hrmPunchActions">
               <button
                 type="button"
-                className={`hrmPunchBtn ${isClockedIn ? 'checkOut' : 'checkIn'}`}
+                className="empBentoOutlineBtn"
+                onClick={() => switchTab('leaves')}
+              >
+                Request Leave
+              </button>
+            </section>
+          </div>
+
+          {/* ==================== CENTER COLUMN ==================== */}
+          <div className="empBentoCol">
+            {/* 1. CLOCK IN / CLOCK OUT BAR CARD */}
+            <section className="empBentoCard empBentoClockCard">
+              <div className="empBentoClockInfo">
+                <span className="empBentoClockLabel">
+                  {isClockedIn ? 'Clocked In' : isShiftCompleted ? 'Shift Completed' : 'Clocked Out'}
+                </span>
+                <div className="empBentoClockDigits">
+                  {shortWeekday}, {(clockTime || '07:15:32 AM').toLowerCase()}
+                </div>
+                <div className="empBentoClockSub">
+                  <span>27 November 2026 - </span>
+                  <button
+                    type="button"
+                    className="empBentoTextLink"
+                    onClick={() => switchTab('attendance')}
+                  >
+                    View Times
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className={`empBentoClockBtn ${isClockedIn ? 'clockOut' : 'clockIn'}`}
                 onClick={handlePunch}
               >
-                {isClockedIn ? (
-                  <>
-                    <X size={16} /> Punch Out / End Shift
-                  </>
-                ) : (
-                  <>
-                    <Check size={16} /> Punch In / Start Shift
-                  </>
-                )}
+                {isClockedIn ? 'Clock Out' : 'Clock In'}
               </button>
-            </div>
+            </section>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '11px', color: '#64748b' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <MapPin size={12} /> Head Office (Lahore HQ - Plant 3)
-              </span>
-              <button
-                type="button"
-                onClick={() => switchTab('attendance')}
-                style={{ background: 'none', border: 'none', color: '#2563eb', fontWeight: 600, cursor: 'pointer', padding: 0 }}
-              >
-                Fix Missed Punch &rarr;
-              </button>
-            </div>
-          </article>
-
-          {/* Widget 2: My Weekly Working Hours Bar Chart */}
-          <article className="hrmTrendCard">
-            <div className="hrmCardHead">
-              <div className="hrmPunchHeadTitle">
-                <h4>My Weekly Attendance & Working Hours</h4>
-                <p>Mon 23 Nov – Sat 28 Nov 2026 &bull; Daily shift hours</p>
+            {/* 2. ANNOUNCEMENTS CARD */}
+            <section className="empBentoCard empBentoAnnouncementsCard">
+              <div className="empBentoSectionHeader">
+                <Sparkles size={17} className="empBentoHeaderIcon" />
+                <h4>Announcements</h4>
               </div>
-              <div className="hrmBadge present" style={{ fontSize: '11px' }}>
-                <TrendingUp size={12} /> Avg: 8.3 hrs/day
-              </div>
-            </div>
 
-            <div className="hrmBarsContainer">
-              {weeklyTrend.map(bar => (
-                <div className="hrmBarCol" key={bar.day}>
-                  <div className="hrmBarTrack">
-                    <div
-                      className="hrmBarFill"
-                      style={{
-                        height: `${Math.min(100, (bar.hours / 9) * 100)}%`,
-                        background: bar.hours >= 8 ? '#10b981' : bar.hours > 0 ? '#f59e0b' : '#e2e8f0'
-                      }}
-                      title={`${bar.day}: ${bar.hours} hours`}
-                    />
+              <div className="empBentoAnnouncementList">
+                {announcementsList.map((item, idx) => (
+                  <div
+                    key={item.title}
+                    className={`empBentoAnnouncementItem ${activeAnnouncementIdx === idx ? 'active' : ''}`}
+                    onClick={() => {
+                      setActiveAnnouncementIdx(idx);
+                      item.action();
+                    }}
+                  >
+                    <div className="empBentoAnnouncementMain">
+                      <strong>{item.title}</strong>
+                      <p>{item.desc}</p>
+                    </div>
+                    <div className="empBentoAnnouncementMeta">
+                      <span className="empBentoAnnouncementDept">{item.dept}</span>
+                      <span className="empBentoAnnouncementDate">{item.date}</span>
+                    </div>
                   </div>
-                  <span className="hrmBarDay">{bar.day}</span>
-                  <span style={{ fontSize: '10px', color: '#64748b', fontWeight: 600 }}>{bar.hours}h</span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </section>
 
-            <div className="hrmTrendFoot">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
-                <span>On Time (&ge; 8.0 hrs)</span>
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }} />
-                <span>Late Arrival (&lt; 8.0 hrs)</span>
-              </span>
-            </div>
-          </article>
-        </section>
-
-        {/* 4. LOWER OPERATIONS SPLIT GRID */}
-        <section className="hrmOperationsGrid">
-          {/* Left Column: My Attendance Log & Financial Dues */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            {/* My Recent Daily Punches */}
-            <div className="hrmCard" style={{ padding: 0, overflow: 'hidden' }}>
-              <div className="hrmCardHead" style={{ padding: '20px 24px 16px' }}>
-                <div className="hrmCardTitle">
-                  <h4>My Recent Daily Attendance Log</h4>
-                  <p>Daily biometric punches recorded in ARG ERP</p>
+            {/* 3. WORKPLACE HIGHLIGHTS & QUICK ACCESS GALLERY CARD */}
+            <section className="empBentoCard empBentoGalleryCard">
+              <div className="empBentoSectionHeader" style={{ justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Building2 size={17} className="empBentoHeaderIcon" />
+                  <h4>{galleryPage % 2 === 0 ? 'Workplace & Media' : 'Self-Service Quick Desk'}</h4>
                 </div>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    className="empBentoMiniPill"
+                    onClick={() => switchTab('payroll')}
+                  >
+                    Salary Advance
+                  </button>
+                  <button
+                    type="button"
+                    className="empBentoMiniPill"
+                    onClick={() => switchTab('policies')}
+                  >
+                    Policies
+                  </button>
+                </div>
+              </div>
+
+              <div className="empBentoGalleryBody">
                 <button
                   type="button"
-                  className="hrDashboardTextLink"
-                  onClick={() => switchTab('attendance')}
-                  style={{ fontSize: '12px', color: '#2563eb', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}
+                  className="empBentoGalleryArrow"
+                  onClick={() => setGalleryPage(p => (p + 1) % 2)}
+                  aria-label="Previous highlights"
                 >
-                  View All &rarr;
+                  &#8592;
                 </button>
-              </div>
 
-              <div className="hrTableContainer" style={{ border: 'none', borderRadius: 0 }}>
-                <table className="hrTable">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Shift</th>
-                      <th>Check In</th>
-                      <th>Check Out</th>
-                      <th>Hours</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(myAttendanceHistory.length > 0 ? myAttendanceHistory : attendance.slice(0, 5)).map(rec => (
-                      <tr key={rec.id}>
-                        <td>
-                          <strong>{rec.date}</strong>
-                        </td>
-                        <td>{rec.shift || '09:00 - 18:00'}</td>
-                        <td>
-                          <span style={{ color: '#059669', fontWeight: 600 }}>{rec.checkIn}</span>
-                        </td>
-                        <td>
-                          <span style={{ color: rec.checkOut === '--:--' ? '#d97706' : '#1e293b', fontWeight: 600 }}>
-                            {rec.checkOut}
-                          </span>
-                        </td>
-                        <td>{rec.workingHours || (rec.checkOut !== '--:--' ? '8.0' : 'In Progress')} hrs</td>
-                        <td>
-                          <span className={`hrBadge ${rec.status === 'Present' ? 'success' : rec.status === 'Late' ? 'warning' : 'neutral'}`}>
-                            {rec.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* My Salary Advance Status */}
-            <div className="hrmCard">
-              <div className="hrmCardHead">
-                <div className="hrmCardTitle">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <CreditCard size={18} color="#2563eb" />
-                    <h4 style={{ margin: 0 }}>My Salary Advance & Loan Status</h4>
-                  </div>
-                  <p>Emergency funds and automated monthly payroll deductions</p>
-                </div>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => switchTab('payroll')}
-                  style={{ fontSize: '11px', padding: '5px 10px' }}
-                >
-                  Apply Advance
-                </button>
-              </div>
-
-              {myAdvances.length > 0 ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {myAdvances.slice(0, 2).map((adv: any) => (
+                <div className="empBentoGalleryGrid">
+                  {currentGallery.map(tile => (
                     <div
-                      key={adv.id}
-                      style={{
-                        padding: '12px 16px',
-                        borderRadius: '10px',
-                        background: '#f8fafc',
-                        border: '1px solid #e2e8f0',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '12px'
-                      }}
+                      key={tile.id}
+                      className="empBentoGalleryTile"
+                      style={{ background: tile.bg }}
+                      onClick={tile.onClick}
+                      title={`${tile.label} (${tile.tag})`}
                     >
-                      <div>
-                        <strong style={{ color: '#2563eb', fontSize: '13px' }}>{adv.advance_no || `ADV-${adv.id}`}</strong>
-                        <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
-                          PKR {Number(adv.amount).toLocaleString()} &bull; {adv.repayment_months || 5} Months (PKR {Number(adv.monthly_deduction || Math.round(adv.amount / 5)).toLocaleString()}/mo)
-                        </div>
-                      </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <span className={`hrBadge ${adv.status === 'Disbursed' ? 'success' : adv.status === 'Approved' ? 'info' : 'warning'}`}>
-                          {adv.status}
-                        </span>
-                        <div style={{ fontSize: '11px', color: '#b91c1c', fontWeight: 600, marginTop: '3px' }}>
-                          Bal: PKR {Number(adv.remaining_balance || adv.amount).toLocaleString()}
-                        </div>
+                      {/* Stylized Architectural / Workplace Vector Illustration */}
+                      <svg className="empBentoTileArt" viewBox="0 0 120 100" preserveAspectRatio="xMidYMid slice">
+                        {tile.svg === 'lamp' && (
+                          <>
+                            <rect width="120" height="100" fill="#1e293b" />
+                            <polygon points="30,45 55,45 62,100 23,100" fill="#f59e0b" opacity="0.22" />
+                            <rect x="40" y="45" width="4" height="45" fill="#94a3b8" />
+                            <polygon points="30,45 54,45 49,28 35,28" fill="#fbbf24" />
+                            <rect x="65" y="64" width="45" height="36" rx="4" fill="#334155" />
+                            <rect x="70" y="56" width="35" height="10" rx="3" fill="#475569" />
+                          </>
+                        )}
+                        {tile.svg === 'desk' && (
+                          <>
+                            <rect width="120" height="100" fill="#0f172a" />
+                            <rect x="18" y="24" width="54" height="36" rx="3" fill="#1e3a8a" stroke="#60a5fa" strokeWidth="1.5" />
+                            <rect x="24" y="30" width="25" height="4" rx="1" fill="#93c5fd" />
+                            <rect x="24" y="38" width="38" height="3" rx="1" fill="#3b82f6" />
+                            <rect x="24" y="44" width="30" height="3" rx="1" fill="#3b82f6" />
+                            <rect x="40" y="60" width="10" height="10" fill="#64748b" />
+                            <rect x="10" y="70" width="100" height="30" fill="#1e293b" />
+                            <rect x="78" y="46" width="24" height="18" rx="2" fill="#2563eb" stroke="#93c5fd" strokeWidth="1.2" />
+                          </>
+                        )}
+                        {tile.svg === 'cup' && (
+                          <>
+                            <rect width="120" height="100" fill="#cbd5e1" />
+                            <rect x="0" y="68" width="120" height="32" fill="#94a3b8" />
+                            <rect x="34" y="28" width="42" height="44" rx="6" fill="#ffffff" />
+                            <path d="M76 36 H86 A8 8 0 0 1 86 58 H76" fill="none" stroke="#ffffff" strokeWidth="6" />
+                            <rect x="26" y="70" width="58" height="6" rx="3" fill="#64748b" />
+                          </>
+                        )}
+                        {tile.svg === 'tower' && (
+                          <>
+                            <rect width="120" height="100" fill="#0f172a" />
+                            <polygon points="20,100 32,16 88,26 98,100" fill="#1d4ed8" />
+                            <line x1="45" y1="20" x2="40" y2="100" stroke="#60a5fa" strokeWidth="1.5" opacity="0.6" />
+                            <line x1="62" y1="22" x2="60" y2="100" stroke="#60a5fa" strokeWidth="1.5" opacity="0.6" />
+                            <line x1="78" y1="24" x2="80" y2="100" stroke="#60a5fa" strokeWidth="1.5" opacity="0.6" />
+                            <line x1="26" y1="45" x2="92" y2="50" stroke="#93c5fd" strokeWidth="1.2" opacity="0.5" />
+                            <line x1="24" y1="68" x2="95" y2="72" stroke="#93c5fd" strokeWidth="1.2" opacity="0.5" />
+                          </>
+                        )}
+                        {tile.svg === 'team' && (
+                          <>
+                            <rect width="120" height="100" fill="#e0f2fe" />
+                            <circle cx="60" cy="36" r="14" fill="#0284c7" />
+                            <path d="M34 95 C34 65 86 65 86 95 Z" fill="#0369a1" />
+                            <circle cx="32" cy="46" r="10" fill="#38bdf8" />
+                            <path d="M14 95 C14 73 50 73 50 95 Z" fill="#0284c7" opacity="0.85" />
+                            <circle cx="88" cy="46" r="10" fill="#38bdf8" />
+                            <path d="M70 95 C70 73 106 73 106 95 Z" fill="#0284c7" opacity="0.85" />
+                          </>
+                        )}
+                        {tile.svg === 'warehouse' && (
+                          <>
+                            <rect width="120" height="100" fill="#dbeafe" />
+                            <polygon points="10,48 60,22 110,48 110,95 10,95" fill="#334155" />
+                            <polygon points="10,48 60,22 110,48" fill="#1e3a8a" />
+                            <rect x="28" y="56" width="26" height="39" fill="#cbd5e1" />
+                            <rect x="66" y="56" width="26" height="39" fill="#cbd5e1" />
+                            <line x1="28" y1="68" x2="54" y2="68" stroke="#64748b" strokeWidth="1.5" />
+                            <line x1="66" y1="68" x2="92" y2="68" stroke="#64748b" strokeWidth="1.5" />
+                          </>
+                        )}
+                      </svg>
+                      <div className="empBentoTileOverlay">
+                        <span>{tile.tag}</span>
+                        <strong>{tile.label}</strong>
                       </div>
                     </div>
                   ))}
                 </div>
-              ) : (
-                <div style={{ padding: '16px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <strong style={{ fontSize: '13px', color: '#0f172a' }}>No Active Loans or Advances</strong>
-                    <div style={{ fontSize: '12px', color: '#64748b' }}>Apply for an emergency loan or salary advance up to 1 month base salary.</div>
-                  </div>
+
+                <button
+                  type="button"
+                  className="empBentoGalleryArrow"
+                  onClick={() => setGalleryPage(p => (p + 1) % 2)}
+                  aria-label="Next highlights"
+                >
+                  &#8594;
+                </button>
+              </div>
+            </section>
+          </div>
+
+          {/* ==================== RIGHT COLUMN ==================== */}
+          <div className="empBentoCol">
+            <section className="empBentoCard empBentoRightCard">
+              {/* 1. CALENDAR WIDGET */}
+              <div className="empBentoCalendarSection">
+                <div className="empBentoSectionHeader">
+                  <Calendar size={17} className="empBentoHeaderIcon" />
+                  <h4>Calendar</h4>
+                </div>
+
+                <div className="empBentoCalNav">
                   <button
                     type="button"
-                    className="button primary"
-                    onClick={() => switchTab('payroll')}
-                    style={{ fontSize: '12px', padding: '6px 12px' }}
+                    className="empBentoCalArrow"
+                    onClick={() => setCalMonthOffset(o => o - 1)}
+                    aria-label="Previous month"
                   >
-                    Apply Now
+                    &#8249;
+                  </button>
+                  <strong className="empBentoCalMonth">{calendarView.monthName}</strong>
+                  <button
+                    type="button"
+                    className="empBentoCalArrow"
+                    onClick={() => setCalMonthOffset(o => o + 1)}
+                    aria-label="Next month"
+                  >
+                    &#8250;
                   </button>
                 </div>
-              )}
-            </div>
+
+                <div className="empBentoCalWeekdays">
+                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
+                    <span key={d}>{d}</span>
+                  ))}
+                </div>
+
+                <div className="empBentoCalGrid">
+                  {calendarView.cells.map((day, idx) => {
+                    if (!day) {
+                      return <span key={`empty-${idx}`} className="empBentoCalDay empty" />;
+                    }
+                    const isToday = day === calendarView.todayNum;
+                    const hasEvent = !isToday && calendarView.eventDays.has(day);
+                    return (
+                      <button
+                        type="button"
+                        key={day}
+                        className={`empBentoCalDay ${isToday ? 'today' : hasEvent ? 'event' : ''}`}
+                        onClick={() => {
+                          if (isToday || hasEvent) {
+                            if (notify) notify(`Selected ${day} ${calendarView.monthName}`);
+                          }
+                        }}
+                      >
+                        {day}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2. UPCOMING EVENTS SECTION */}
+              <div className="empBentoEventsSection">
+                <div className="empBentoSectionHeader" style={{ justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <CalendarDays size={17} className="empBentoHeaderIcon" />
+                    <h4>Upcoming Events</h4>
+                  </div>
+                  <SlidersHorizontal size={14} color="#94a3b8" />
+                </div>
+
+                <div className="empBentoEventsList">
+                  {upcomingEventsList.map((ev, idx) => (
+                    <div
+                      key={`${ev.title}-${idx}`}
+                      className={`empBentoEventItem ${ev.active ? 'active' : ''}`}
+                    >
+                      <div className="empBentoEventCategory" style={{ color: ev.color }}>
+                        <span className="empBentoEventDot" style={{ background: ev.color }} />
+                        <span>{ev.category}</span>
+                      </div>
+                      <div className="empBentoEventBottom">
+                        <strong>{ev.title}</strong>
+                        <span>{ev.date}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
           </div>
-
-          {/* Right Column: Leaves, Holidays & Assets */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            {/* My Leave Quota Breakdown with Progress Bars */}
-            <div className="hrmCard">
-              <div className="hrmCardHead">
-                <div className="hrmCardTitle">
-                  <h4>My Leave Balances & Quotas</h4>
-                  <p>Statutory Pakistan labor law leave allocations (2026)</p>
-                </div>
-                <button
-                  type="button"
-                  className="hrDashboardTextLink"
-                  onClick={() => switchTab('leaves')}
-                  style={{ fontSize: '12px', color: '#2563eb', fontWeight: 600 }}
-                >
-                  Apply Leave &rarr;
-                </button>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {/* Annual Leave */}
-                <div className="hrmLeaveProgressItem">
-                  <div className="hrmLeaveProgressHead">
-                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Annual / Privilege Leave</span>
-                    <span style={{ color: '#2563eb', fontWeight: 700 }}>
-                      {leaveBalance.pending.annual ?? 9} / {leaveBalance.total.annual ?? 14} Days Left
-                    </span>
-                  </div>
-                  <div className="hrmLeaveProgressBar">
-                    <div
-                      className="hrmLeaveProgressFill"
-                      style={{
-                        width: `${Math.round(((leaveBalance.pending.annual ?? 9) / (leaveBalance.total.annual ?? 14)) * 100)}%`,
-                        background: '#2563eb'
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Casual Leave */}
-                <div className="hrmLeaveProgressItem">
-                  <div className="hrmLeaveProgressHead">
-                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Casual Leave</span>
-                    <span style={{ color: '#059669', fontWeight: 700 }}>
-                      {leaveBalance.pending.casual ?? 8} / {leaveBalance.total.casual ?? 10} Days Left
-                    </span>
-                  </div>
-                  <div className="hrmLeaveProgressBar">
-                    <div
-                      className="hrmLeaveProgressFill"
-                      style={{
-                        width: `${Math.round(((leaveBalance.pending.casual ?? 8) / (leaveBalance.total.casual ?? 10)) * 100)}%`,
-                        background: '#059669'
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Sick Leave */}
-                <div className="hrmLeaveProgressItem">
-                  <div className="hrmLeaveProgressHead">
-                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Sick Leave (Medical)</span>
-                    <span style={{ color: '#d97706', fontWeight: 700 }}>
-                      {leaveBalance.pending.sick ?? 7} / {leaveBalance.total.sick ?? 8} Days Left
-                    </span>
-                  </div>
-                  <div className="hrmLeaveProgressBar">
-                    <div
-                      className="hrmLeaveProgressFill"
-                      style={{
-                        width: `${Math.round(((leaveBalance.pending.sick ?? 7) / (leaveBalance.total.sick ?? 8)) * 100)}%`,
-                        background: '#d97706'
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Comp-Off */}
-                <div className="hrmLeaveProgressItem">
-                  <div className="hrmLeaveProgressHead">
-                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Compensatory Off (Comp-Off)</span>
-                    <span style={{ color: '#7c3aed', fontWeight: 700 }}>2 / 3 Days Left</span>
-                  </div>
-                  <div className="hrmLeaveProgressBar">
-                    <div
-                      className="hrmLeaveProgressFill"
-                      style={{ width: '67%', background: '#7c3aed' }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Upcoming Gazetted Public Holidays */}
-            <div className="hrmCard">
-              <div className="hrmCardHead">
-                <div className="hrmCardTitle">
-                  <h4>Upcoming Public Holidays</h4>
-                  <p>Pakistan gazetted and corporate holidays schedule</p>
-                </div>
-                <CalendarDays size={16} color="#64748b" />
-              </div>
-
-              <div className="hrmHolidaysList">
-                {upcomingHolidays.map(hol => (
-                  <div className="hrmHolidayItem" key={hol.name}>
-                    <div className="hrmHolidayDateBox">
-                      <span>{hol.date.split(' ')[0]}</span>
-                      <span>{hol.date.split(' ')[1]}</span>
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <strong style={{ fontSize: '12px', color: '#0f172a', display: 'block' }}>{hol.name}</strong>
-                      <span style={{ fontSize: '11px', color: '#64748b' }}>{hol.type} &bull; {hol.day}</span>
-                    </div>
-                    <span className="hrmBadge present" style={{ fontSize: '10px' }}>
-                      {hol.inDays}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* My Assigned Custody Assets & Quick Document Requests */}
-            <div className="hrmCard">
-              <div className="hrmCardHead">
-                <div className="hrmCardTitle">
-                  <h4>My Assigned Company Assets</h4>
-                  <p>Custody equipment and official documents</p>
-                </div>
-                <button
-                  type="button"
-                  className="hrDashboardTextLink"
-                  onClick={() => switchTab('ess')}
-                  style={{ fontSize: '11px' }}
-                >
-                  Request Letter &rarr;
-                </button>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {(myEmployee.assets && myEmployee.assets.length > 0 ? myEmployee.assets : [
-                  { id: 'ast-1', code: 'AST-CRD-0101', name: 'Biometric Smart Access Card', category: 'Security', condition: 'Active' },
-                  { id: 'ast-2', code: 'AST-UNF-2026', name: 'Safety Helmet & Plant Uniform', category: 'Safety', condition: 'Issued' }
-                ]).map((ast: any) => (
-                  <div
-                    key={ast.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      background: '#f8fafc',
-                      padding: '10px 14px',
-                      borderRadius: '10px',
-                      border: '1px solid #f1f5f9',
-                      fontSize: '12px'
-                    }}
-                  >
-                    <div>
-                      <strong style={{ color: '#0f172a' }}>{ast.name}</strong>
-                      <div style={{ color: '#64748b', fontSize: '11px' }}>{ast.code} &bull; {ast.category}</div>
-                    </div>
-                    <span className="hrBadge info">{ast.condition}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+        </div>
       </div>
     );
   }

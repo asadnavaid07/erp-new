@@ -230,7 +230,6 @@ export const HRWorkspace: React.FC<Props> = ({
           { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
           { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
           { key: 'expenses', label: 'Expense Claims & Travel', icon: CreditCard },
-          { key: 'directory', label: 'Staff Directory', icon: Users },
           { key: 'policies', label: 'Company Policies', icon: Shield }
         ];
 
@@ -284,8 +283,7 @@ export const HRWorkspace: React.FC<Props> = ({
 
   // Guard: if current tab is not allowed for persona, switch to first allowed tab
   useEffect(() => {
-    const isActualAdmin = isSuperAdmin(roles) || currentUser?.username === 'khizra';
-    if (!isActualAdmin && persona !== 'SUPERADMIN') {
+    if (persona !== 'SUPERADMIN') {
       const allowedKeys = currentTabs.map(t => t.key);
       if (!allowedKeys.includes(activeTab)) {
         const fallback = allowedKeys.includes('dashboard') ? 'dashboard' : allowedKeys[0] || 'dashboard';
@@ -296,12 +294,12 @@ export const HRWorkspace: React.FC<Props> = ({
         }
       }
     }
-  }, [persona, activeTab, currentTabs, onNavigate, roles, currentUser]);
+  }, [persona, activeTab, currentTabs, onNavigate]);
 
   return (
     <div className="hrWorkspace">
-      {/* SECTION HEADER (Shown on sub-screens; on dashboard, the hero banner acts as header) */}
-      {activeTab !== 'dashboard' && (
+      {/* SECTION HEADER (Shown on sub-screens; dashboard & policies have their own unified headers) */}
+      {activeTab !== 'dashboard' && activeTab !== 'policies' && (
         <div className="hrPageHeader">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
@@ -517,6 +515,8 @@ export const HRWorkspace: React.FC<Props> = ({
           onRefresh={loadData}
           notify={notify}
           switchTab={switchTab}
+          setPersona={setPersona}
+          isSuperAdminUser={isSuperAdmin(roles) || currentUser?.username === 'khizra'}
         />
       )}
     </div>

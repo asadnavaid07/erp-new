@@ -64,7 +64,7 @@ export function getDefaultRouteForUser(roles: string[] = []): string {
   if (roles.includes('MANUFACTURING_EMPLOYEE')) return '/manufacturing';
   if (roles.includes('SALES_EMPLOYEE')) return '/crm';
   if (roles.includes('SUPPORT_EMPLOYEE')) return '/support';
-  return '/hr/my-staff-portal';
+  return '/hr/dashboard';
 }
 
 export function canAccessMyCash(roles: string[] = []): boolean {
