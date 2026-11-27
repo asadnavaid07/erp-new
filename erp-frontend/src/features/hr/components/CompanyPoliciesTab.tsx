@@ -337,67 +337,67 @@ Head Office:      ${policy.contactInfo.headOffice}
           </div>
         </div>
 
-        {/* Right Angled Overlapping Photo Collage (Matching Screenshot 3) */}
+        {/* Right Angled Overlapping Photo Collage (ARG Warm Ivory/Gold & Slate Theme) */}
         <div className="policyBriefCollage" aria-hidden="true">
           {/* Top tilted photo card: Team Collaboration Meeting */}
           <div className="policyBriefPhotoCard photoTop">
             <svg viewBox="0 0 240 140" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
               <defs>
                 <linearGradient id="officeRoom" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#e2e8f0" />
-                  <stop offset="100%" stopColor="#cbd5e1" />
+                  <stop offset="0%" stopColor="#f5f1e5" />
+                  <stop offset="100%" stopColor="#e5dec9" />
                 </linearGradient>
               </defs>
               <rect width="240" height="140" fill="url(#officeRoom)" />
               {/* Window panels */}
-              <rect x="14" y="12" width="65" height="65" rx="4" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
-              <rect x="88" y="12" width="65" height="65" rx="4" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
-              <rect x="165" y="14" width="60" height="58" rx="4" fill="#1e293b" />
-              <rect x="172" y="22" width="46" height="6" rx="2" fill="#38bdf8" />
+              <rect x="14" y="12" width="65" height="65" rx="4" fill="#ffffff" stroke="#d8ceb3" strokeWidth="1.5" />
+              <rect x="88" y="12" width="65" height="65" rx="4" fill="#ffffff" stroke="#d8ceb3" strokeWidth="1.5" />
+              <rect x="165" y="14" width="60" height="58" rx="4" fill="#152b43" />
+              <rect x="172" y="22" width="46" height="6" rx="2" fill="#e4ca83" />
               <rect x="172" y="34" width="34" height="4" rx="2" fill="#94a3b8" />
               <rect x="172" y="43" width="40" height="4" rx="2" fill="#94a3b8" />
               {/* Team members around meeting table */}
               <circle cx="52" cy="66" r="11" fill="#334155" />
               <path d="M34 106 C34 84 70 84 70 106 Z" fill="#475569" />
-              <circle cx="96" cy="60" r="12" fill="#1e3a8a" />
-              <path d="M76 106 C76 82 116 82 116 106 Z" fill="#2563eb" />
-              <circle cx="140" cy="64" r="11" fill="#0f172a" />
+              <circle cx="96" cy="60" r="12" fill="#152b43" />
+              <path d="M76 106 C76 82 116 82 116 106 Z" fill="#b18a4a" />
+              <circle cx="140" cy="64" r="11" fill="#1e293b" />
               <path d="M122 106 C122 84 158 84 158 106 Z" fill="#334155" />
               <circle cx="184" cy="70" r="11" fill="#475569" />
               <path d="M166 108 C166 86 202 86 202 108 Z" fill="#64748b" />
               {/* Conference table */}
-              <rect x="20" y="102" width="200" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
-              <rect x="75" y="92" width="26" height="16" rx="2" fill="#1e293b" />
-              <rect x="135" y="94" width="22" height="14" rx="2" fill="#2563eb" />
+              <rect x="20" y="102" width="200" height="38" rx="6" fill="#ffffff" stroke="#d8ceb3" strokeWidth="2" />
+              <rect x="75" y="92" width="26" height="16" rx="2" fill="#152b43" />
+              <rect x="135" y="94" width="22" height="14" rx="2" fill="#c99e39" />
             </svg>
           </div>
 
-          {/* Bottom tilted photo card: Modern Blue Corporate Glass Building */}
+          {/* Bottom tilted photo card: ARG Corporate Headquarters Building */}
           <div className="policyBriefPhotoCard photoBottom">
             <svg viewBox="0 0 240 140" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
               <defs>
                 <linearGradient id="skyBlue" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="50%" stopColor="#0284c7" />
-                  <stop offset="100%" stopColor="#1e3a8a" />
+                  <stop offset="0%" stopColor="#eaf6fb" />
+                  <stop offset="50%" stopColor="#d3e4ec" />
+                  <stop offset="100%" stopColor="#94a3b8" />
                 </linearGradient>
                 <linearGradient id="glassTower" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#0f172a" />
-                  <stop offset="100%" stopColor="#1d4ed8" />
+                  <stop offset="0%" stopColor="#152b43" />
+                  <stop offset="100%" stopColor="#1e3a5f" />
                 </linearGradient>
               </defs>
               <rect width="240" height="140" fill="url(#skyBlue)" />
               {/* Perspective corporate building */}
               <polygon points="35,140 95,14 155,34 175,140" fill="url(#glassTower)" />
-              <polygon points="155,34 215,65 225,140 175,140" fill="#0f172a" opacity="0.88" />
-              {/* Glass grid lines */}
-              <line x1="95" y1="14" x2="75" y2="140" stroke="#7dd3fc" strokeWidth="1.5" opacity="0.55" />
-              <line x1="115" y1="21" x2="110" y2="140" stroke="#7dd3fc" strokeWidth="1.5" opacity="0.55" />
-              <line x1="135" y1="28" x2="142" y2="140" stroke="#7dd3fc" strokeWidth="1.5" opacity="0.55" />
-              <line x1="155" y1="34" x2="175" y2="140" stroke="#bae6fd" strokeWidth="2" opacity="0.8" />
-              <line x1="72" y1="45" x2="195" y2="68" stroke="#7dd3fc" strokeWidth="1.2" opacity="0.45" />
-              <line x1="60" y1="75" x2="205" y2="95" stroke="#7dd3fc" strokeWidth="1.2" opacity="0.45" />
-              <line x1="48" y1="105" x2="215" y2="120" stroke="#7dd3fc" strokeWidth="1.2" opacity="0.45" />
+              <polygon points="155,34 215,65 225,140 175,140" fill="#0f172a" opacity="0.9" />
+              {/* Gold & architectural glass grid lines */}
+              <line x1="95" y1="14" x2="75" y2="140" stroke="#e4ca83" strokeWidth="1.5" opacity="0.55" />
+              <line x1="115" y1="21" x2="110" y2="140" stroke="#e4ca83" strokeWidth="1.5" opacity="0.55" />
+              <line x1="135" y1="28" x2="142" y2="140" stroke="#e4ca83" strokeWidth="1.5" opacity="0.55" />
+              <line x1="155" y1="34" x2="175" y2="140" stroke="#f5e7bf" strokeWidth="2" opacity="0.8" />
+              <line x1="72" y1="45" x2="195" y2="68" stroke="#cbd5e1" strokeWidth="1.2" opacity="0.45" />
+              <line x1="60" y1="75" x2="205" y2="95" stroke="#cbd5e1" strokeWidth="1.2" opacity="0.45" />
+              <line x1="48" y1="105" x2="215" y2="120" stroke="#cbd5e1" strokeWidth="1.2" opacity="0.45" />
             </svg>
           </div>
         </div>

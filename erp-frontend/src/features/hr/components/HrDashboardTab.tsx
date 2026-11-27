@@ -741,7 +741,7 @@ export const HrDashboardTab: React.FC<Props> = ({
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               {!isEmployee && (
-                <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: '3px', borderRadius: '9px', gap: '4px' }}>
+                <div style={{ display: 'inline-flex', background: '#f5f1e5', border: '1px solid #dccb9b', padding: '3px', borderRadius: '9px', gap: '4px' }}>
                   <button
                     type="button"
                     onClick={() => setDashboardMode('consolidated')}
@@ -752,8 +752,8 @@ export const HrDashboardTab: React.FC<Props> = ({
                       fontSize: '11.5px',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      background: dashboardMode === 'consolidated' ? '#2563eb' : 'transparent',
-                      color: dashboardMode === 'consolidated' ? '#ffffff' : '#475569'
+                      background: dashboardMode === 'consolidated' ? '#152b43' : 'transparent',
+                      color: dashboardMode === 'consolidated' ? '#f5e7bf' : '#475569'
                     }}
                   >
                     My Consolidated Dashboard
@@ -768,8 +768,8 @@ export const HrDashboardTab: React.FC<Props> = ({
                       fontSize: '11.5px',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      background: dashboardMode !== 'consolidated' ? '#2563eb' : 'transparent',
-                      color: dashboardMode !== 'consolidated' ? '#ffffff' : '#475569'
+                      background: dashboardMode !== 'consolidated' ? '#152b43' : 'transparent',
+                      color: dashboardMode !== 'consolidated' ? '#f5e7bf' : '#475569'
                     }}
                   >
                     Company Workforce & Approvals
@@ -831,18 +831,18 @@ export const HrDashboardTab: React.FC<Props> = ({
                     <svg viewBox="0 0 120 120" width="100%" height="100%">
                       <defs>
                         <linearGradient id="empAvBg" x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%" stopColor="#dbeafe" />
-                          <stop offset="100%" stopColor="#bfdbfe" />
+                          <stop offset="0%" stopColor="#f5f1e5" />
+                          <stop offset="100%" stopColor="#e9e2ce" />
                         </linearGradient>
                       </defs>
                       <rect width="120" height="120" fill="url(#empAvBg)" />
-                      <circle cx="60" cy="44" r="21" fill="#1e3a8a" opacity="0.88" />
-                      <path d="M22 114 C22 83 98 83 98 114 Z" fill="#2563eb" />
+                      <circle cx="60" cy="44" r="21" fill="#152b43" />
+                      <path d="M22 114 C22 83 98 83 98 114 Z" fill="#123f91" />
                       <text
                         x="60"
                         y="51"
                         textAnchor="middle"
-                        fill="#ffffff"
+                        fill="#f5e7bf"
                         fontSize="16"
                         fontWeight="800"
                         fontFamily="Inter, system-ui, sans-serif"
@@ -1078,7 +1078,7 @@ export const HrDashboardTab: React.FC<Props> = ({
                 className={`empBentoClockBtn ${isClockedIn ? 'clockOut' : 'clockIn'}`}
                 onClick={handlePunch}
                 style={{
-                  background: isClockedIn ? '#dc2626' : '#2563eb'
+                  background: isClockedIn ? '#b73842' : '#123f91'
                 }}
               >
                 {isClockedIn ? 'Clock Out' : 'Clock In'}
@@ -1173,54 +1173,54 @@ export const HrDashboardTab: React.FC<Props> = ({
                         )}
                         {tile.svg === 'desk' && (
                           <>
-                            <rect width="120" height="100" fill="#0f172a" />
-                            <rect x="18" y="24" width="54" height="36" rx="3" fill="#1e3a8a" stroke="#60a5fa" strokeWidth="1.5" />
-                            <rect x="24" y="30" width="25" height="4" rx="1" fill="#93c5fd" />
-                            <rect x="24" y="38" width="38" height="3" rx="1" fill="#3b82f6" />
-                            <rect x="24" y="44" width="30" height="3" rx="1" fill="#3b82f6" />
+                            <rect width="120" height="100" fill="#152b43" />
+                            <rect x="18" y="24" width="54" height="36" rx="3" fill="#1e293b" stroke="#c99e39" strokeWidth="1.5" />
+                            <rect x="24" y="30" width="25" height="4" rx="1" fill="#e4ca83" />
+                            <rect x="24" y="38" width="38" height="3" rx="1" fill="#94a3b8" />
+                            <rect x="24" y="44" width="30" height="3" rx="1" fill="#94a3b8" />
                             <rect x="40" y="60" width="10" height="10" fill="#64748b" />
                             <rect x="10" y="70" width="100" height="30" fill="#1e293b" />
-                            <rect x="78" y="46" width="24" height="18" rx="2" fill="#2563eb" stroke="#93c5fd" strokeWidth="1.2" />
+                            <rect x="78" y="46" width="24" height="18" rx="2" fill="#334155" stroke="#c99e39" strokeWidth="1.2" />
                           </>
                         )}
                         {tile.svg === 'cup' && (
                           <>
-                            <rect width="120" height="100" fill="#cbd5e1" />
-                            <rect x="0" y="68" width="120" height="32" fill="#94a3b8" />
+                            <rect width="120" height="100" fill="#e9e2ce" />
+                            <rect x="0" y="68" width="120" height="32" fill="#d8ceb3" />
                             <rect x="34" y="28" width="42" height="44" rx="6" fill="#ffffff" />
                             <path d="M76 36 H86 A8 8 0 0 1 86 58 H76" fill="none" stroke="#ffffff" strokeWidth="6" />
-                            <rect x="26" y="70" width="58" height="6" rx="3" fill="#64748b" />
+                            <rect x="26" y="70" width="58" height="6" rx="3" fill="#8a681d" />
                           </>
                         )}
                         {tile.svg === 'tower' && (
                           <>
-                            <rect width="120" height="100" fill="#0f172a" />
-                            <polygon points="20,100 32,16 88,26 98,100" fill="#1d4ed8" />
-                            <line x1="45" y1="20" x2="40" y2="100" stroke="#60a5fa" strokeWidth="1.5" opacity="0.6" />
-                            <line x1="62" y1="22" x2="60" y2="100" stroke="#60a5fa" strokeWidth="1.5" opacity="0.6" />
-                            <line x1="78" y1="24" x2="80" y2="100" stroke="#60a5fa" strokeWidth="1.5" opacity="0.6" />
-                            <line x1="26" y1="45" x2="92" y2="50" stroke="#93c5fd" strokeWidth="1.2" opacity="0.5" />
-                            <line x1="24" y1="68" x2="95" y2="72" stroke="#93c5fd" strokeWidth="1.2" opacity="0.5" />
+                            <rect width="120" height="100" fill="#152b43" />
+                            <polygon points="20,100 32,16 88,26 98,100" fill="#1e3a5f" />
+                            <line x1="45" y1="20" x2="40" y2="100" stroke="#c99e39" strokeWidth="1.5" opacity="0.6" />
+                            <line x1="62" y1="22" x2="60" y2="100" stroke="#c99e39" strokeWidth="1.5" opacity="0.6" />
+                            <line x1="78" y1="24" x2="80" y2="100" stroke="#c99e39" strokeWidth="1.5" opacity="0.6" />
+                            <line x1="26" y1="45" x2="92" y2="50" stroke="#e4ca83" strokeWidth="1.2" opacity="0.45" />
+                            <line x1="24" y1="68" x2="95" y2="72" stroke="#e4ca83" strokeWidth="1.2" opacity="0.45" />
                           </>
                         )}
                         {tile.svg === 'team' && (
                           <>
-                            <rect width="120" height="100" fill="#e0f2fe" />
-                            <circle cx="60" cy="36" r="14" fill="#0284c7" />
-                            <path d="M34 95 C34 65 86 65 86 95 Z" fill="#0369a1" />
-                            <circle cx="32" cy="46" r="10" fill="#38bdf8" />
-                            <path d="M14 95 C14 73 50 73 50 95 Z" fill="#0284c7" opacity="0.85" />
-                            <circle cx="88" cy="46" r="10" fill="#38bdf8" />
-                            <path d="M70 95 C70 73 106 73 106 95 Z" fill="#0284c7" opacity="0.85" />
+                            <rect width="120" height="100" fill="#f5f1e5" />
+                            <circle cx="60" cy="36" r="14" fill="#152b43" />
+                            <path d="M34 95 C34 65 86 65 86 95 Z" fill="#123f91" />
+                            <circle cx="32" cy="46" r="10" fill="#b18a4a" />
+                            <path d="M14 95 C14 73 50 73 50 95 Z" fill="#334155" opacity="0.88" />
+                            <circle cx="88" cy="46" r="10" fill="#b18a4a" />
+                            <path d="M70 95 C70 73 106 73 106 95 Z" fill="#334155" opacity="0.88" />
                           </>
                         )}
                         {tile.svg === 'warehouse' && (
                           <>
-                            <rect width="120" height="100" fill="#dbeafe" />
+                            <rect width="120" height="100" fill="#f4efdf" />
                             <polygon points="10,48 60,22 110,48 110,95 10,95" fill="#334155" />
-                            <polygon points="10,48 60,22 110,48" fill="#1e3a8a" />
-                            <rect x="28" y="56" width="26" height="39" fill="#cbd5e1" />
-                            <rect x="66" y="56" width="26" height="39" fill="#cbd5e1" />
+                            <polygon points="10,48 60,22 110,48" fill="#152b43" />
+                            <rect x="28" y="56" width="26" height="39" fill="#e2e8f0" />
+                            <rect x="66" y="56" width="26" height="39" fill="#e2e8f0" />
                             <line x1="28" y1="68" x2="54" y2="68" stroke="#64748b" strokeWidth="1.5" />
                             <line x1="66" y1="68" x2="92" y2="68" stroke="#64748b" strokeWidth="1.5" />
                           </>

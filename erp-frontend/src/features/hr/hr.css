@@ -64,8 +64,9 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 .hrPortalBadge {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-  color: #fff;
+  background: #fbf7ea;
+  color: #805f12;
+  border: 1px solid #dccb9b;
   font-size: 11px;
   font-weight: 700;
   padding: 3px 10px;
@@ -106,9 +107,9 @@
   background: #ffffff;
   padding: 18px 22px;
   border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  border-top: 4px solid var(--accent, #2563eb);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--line, #d3e4ec);
+  border-top: 3px solid var(--accent, #b18a4a);
+  box-shadow: var(--shadow, 0 2px 10px rgba(0, 0, 0, 0.03));
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .hrKpiCard:hover {
@@ -117,7 +118,7 @@
 }
 .hrKpiLabel {
   font-size: 11px;
-  color: #64748b;
+  color: var(--muted, #64778d);
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -126,26 +127,26 @@
 .hrKpiValue {
   font-size: 26px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink, #152b43);
   margin-top: 6px;
   display: block;
   letter-spacing: -0.5px;
 }
 .hrKpiSub {
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted, #64778d);
   display: block;
   margin-top: 3px;
 }
-.hrKpiCard.kpiBlue { --accent: #2563eb; }
-.hrKpiCard.kpiBlue .hrKpiValue { color: #1e3a8a; }
-.hrKpiCard.kpiGreen { --accent: #059669; }
-.hrKpiCard.kpiGreen .hrKpiValue { color: #065f46; }
-.hrKpiCard.kpiAmber { --accent: #d97706; }
-.hrKpiCard.kpiAmber .hrKpiValue { color: #92400e; }
-.hrKpiCard.kpiPurple { --accent: #7c3aed; }
-.hrKpiCard.kpiPurple .hrKpiValue { color: #5b21b6; }
-.hrKpiCard.kpiRose { --accent: #e11d48; }
+.hrKpiCard.kpiBlue { --accent: #123f91; }
+.hrKpiCard.kpiBlue .hrKpiValue { color: #152b43; }
+.hrKpiCard.kpiGreen { --accent: #16845d; }
+.hrKpiCard.kpiGreen .hrKpiValue { color: #16845d; }
+.hrKpiCard.kpiAmber { --accent: #b18a4a; }
+.hrKpiCard.kpiAmber .hrKpiValue { color: #805f12; }
+.hrKpiCard.kpiPurple { --accent: #64778d; }
+.hrKpiCard.kpiPurple .hrKpiValue { color: #152b43; }
+.hrKpiCard.kpiRose { --accent: #b73842; }
 .hrKpiCard.kpiRose .hrKpiValue { color: #9f1239; }
 
 /* ---- Section Panels ---- */
@@ -272,8 +273,8 @@
   color: #dc2626;
 }
 .hrBadge.info {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #fbf7ea;
+  color: #805f12;
 }
 .hrBadge.neutral {
   background: #f1f5f9;
@@ -285,8 +286,8 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #2563eb;
-  color: #ffffff;
+  background: #152b43;
+  color: #f5e7bf;
   font-size: 13px;
   font-weight: 700;
   display: inline-flex;
@@ -297,36 +298,39 @@
 
 /* ---- Check-In Panel Widget ---- */
 .hrPunchWidget {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 55%, #3b82f6 100%);
-  color: #ffffff;
-  border-radius: 18px;
-  padding: 24px 28px;
+  background: #ffffff;
+  color: var(--ink, #152b43);
+  border: 1px solid var(--line, #d3e4ec);
+  border-left: 4px solid #c99e39;
+  border-radius: 16px;
+  padding: 22px 26px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  box-shadow: 0 10px 25px -5px rgba(30, 64, 175, 0.25);
+  box-shadow: var(--shadow, 0 5px 18px rgba(18, 56, 98, 0.06));
   position: relative;
   overflow: hidden;
 }
 .hrPunchClock {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 800;
-  letter-spacing: 1px;
+  color: var(--ink, #152b43);
+  letter-spacing: 0.5px;
   font-variant-numeric: tabular-nums;
   margin-top: 4px;
 }
 .hrPunchBtn {
-  background: #ffffff;
-  color: #1e3a8a;
+  background: var(--blue, #123f91);
+  color: #ffffff;
   border: none;
-  padding: 12px 22px;
-  border-radius: 12px;
+  padding: 11px 22px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 12px rgba(18, 63, 145, 0.18);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -334,16 +338,15 @@
 }
 .hrPunchBtn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  background: #f8fafc;
+  background: #0b2e6f;
 }
 .hrPunchBtn.punchedIn {
-  background: #dc2626;
+  background: #b73842;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.25);
+  box-shadow: 0 4px 12px rgba(183, 56, 66, 0.22);
 }
 .hrPunchBtn.punchedIn:hover {
-  background: #b91c1c;
+  background: #9f2d36;
 }
 
 /* ---- Org Chart Tree ---- */
@@ -1284,44 +1287,27 @@
   width: 100%;
 }
 
-/* 1. Hero Header Banner */
+/* 1. Hero Header Banner (Matched to ARG ERP Warm Ivory & Navy Theme) */
 .hrmHeroBanner {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 55%, #3b82f6 100%);
+  background: linear-gradient(135deg, #fbf9f2 0%, #ffffff 100%);
+  border: 1px solid #dccb9b;
+  border-left: 4px solid #c99e39;
   border-radius: 18px;
-  padding: 24px 28px;
-  color: #ffffff;
+  padding: 22px 26px;
+  color: var(--ink, #152b43);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  box-shadow: 0 10px 25px -5px rgba(30, 64, 175, 0.25), 0 8px 10px -6px rgba(30, 64, 175, 0.15);
+  box-shadow: var(--shadow, 0 5px 18px rgba(18, 56, 98, 0.06));
   position: relative;
   overflow: hidden;
 }
 
-.hrmHeroBanner::before {
-  content: '';
-  position: absolute;
-  top: -60px;
-  right: -40px;
-  width: 240px;
-  height: 240px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
+.hrmHeroBanner::before,
 .hrmHeroBanner::after {
-  content: '';
-  position: absolute;
-  bottom: -80px;
-  left: 20%;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, rgba(96, 165, 250, 0.15) 0%, rgba(96, 165, 250, 0) 70%);
-  border-radius: 50%;
-  pointer-events: none;
+  display: none;
 }
 
 .hrmHeroLeft {
@@ -1333,26 +1319,24 @@
 }
 
 .hrmHeroAvatar {
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #152b43;
+  border: 2px solid #c99e39;
   display: grid;
   place-items: center;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  color: #f5e7bf;
   flex-shrink: 0;
 }
 
 .hrmHeroText h2 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: #ffffff;
+  font-size: 21px;
+  font-weight: 750;
+  color: var(--ink, #152b43);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1361,7 +1345,7 @@
 .hrmHeroText p {
   margin: 4px 0 0 0;
   font-size: 13px;
-  color: #dbeafe;
+  color: var(--muted, #64778d);
   max-width: 540px;
   line-height: 1.45;
 }
@@ -1370,13 +1354,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.16);
+  background: #fbf7ea;
+  color: #805f12;
+  border: 1px solid #dccb9b;
   padding: 3px 10px;
   border-radius: 20px;
   font-size: 11px;
   font-weight: 600;
   margin-top: 6px;
-  backdrop-filter: blur(4px);
 }
 
 .hrmHeroRight {
@@ -1389,11 +1374,10 @@
 }
 
 .hrmClockCard {
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #f8fafc;
+  border: 1px solid var(--line, #d3e4ec);
   padding: 9px 15px;
-  border-radius: 14px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -1401,11 +1385,11 @@
 }
 
 .hrmClockTime {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.5px;
-  color: #ffffff;
+  color: var(--ink, #152b43);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1415,20 +1399,13 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.35);
-  animation: pulseGreen 2s infinite;
-}
-
-@keyframes pulseGreen {
-  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
-  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  background: #16845d;
+  box-shadow: 0 0 0 3px rgba(22, 132, 93, 0.2);
 }
 
 .hrmClockDate {
   font-size: 11px;
-  color: #bfdbfe;
+  color: var(--muted, #64778d);
   font-weight: 500;
 }
 
@@ -1436,32 +1413,30 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
-  border-radius: 12px;
-  background: #ffffff;
-  color: #1e3a8a;
-  border: none;
+  padding: 9px 15px;
+  border-radius: 10px;
+  background: var(--blue, #123f91);
+  color: #ffffff;
+  border: 1px solid var(--blue, #123f91);
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 .hrmHeroActionBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  background: #f8fafc;
+  background: #0b2e6f;
 }
 
 .hrmHeroActionBtn.secondary {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #ffffff;
+  color: var(--ink, #152b43);
+  border: 1px solid var(--line, #d3e4ec);
 }
 
 .hrmHeroActionBtn.secondary:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: #fbf8ed;
+  border-color: #c99e39;
 }
 
 /* 2. Top Metric KPI Grid */
@@ -2405,7 +2380,7 @@
 }
 
 /* ============================================================
-   EMPLOYEE 3-COLUMN CONSOLIDATED BENTO DASHBOARD (Screenshot 1)
+   EMPLOYEE 3-COLUMN CONSOLIDATED BENTO DASHBOARD (ARG ERP Theme)
    ============================================================ */
 
 .empBentoWrapper {
@@ -2421,32 +2396,31 @@
   flex-wrap: wrap;
   gap: 12px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line, #d3e4ec);
   border-radius: 14px;
   padding: 10px 18px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  box-shadow: var(--shadow, 0 2px 8px rgba(15, 23, 42, 0.03));
 }
 
 .empBentoPersonaSelect {
   padding: 5px 10px;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #dccb9b;
   font-size: 12px;
   font-weight: 700;
-  color: #1e3a8a;
-  background: #f8fafc;
+  color: var(--ink, #152b43);
+  background: #fbf8ed;
   cursor: pointer;
 }
 
 .empBentoGrid {
   display: grid;
   grid-template-columns: 285px minmax(360px, 1fr) 315px;
-  gap: 20px;
+  gap: 18px;
   align-items: stretch;
-  background: linear-gradient(135deg, #f1f5f9 0%, #eff6ff 55%, #eef2ff 100%);
-  padding: 22px;
-  border-radius: 22px;
-  border: 1px solid #e2e8f0;
+  background: transparent;
+  padding: 0;
+  border: none;
 }
 
 @media (max-width: 1200px) {
@@ -2458,7 +2432,6 @@
 @media (max-width: 860px) {
   .empBentoGrid {
     grid-template-columns: 1fr;
-    padding: 14px;
   }
 }
 
@@ -2471,10 +2444,10 @@
 
 .empBentoCard {
   background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #eef2f6;
+  border-radius: 18px;
+  border: 1px solid var(--line, #d3e4ec);
   padding: 22px;
-  box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--shadow, 0 5px 18px rgba(18, 56, 98, 0.06));
 }
 
 /* Profile Card (Left Top) */
@@ -2497,8 +2470,8 @@
   height: 98px;
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid #eff6ff;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+  border: 2.5px solid #c99e39;
+  box-shadow: 0 5px 14px rgba(21, 43, 67, 0.12);
 }
 
 .empBentoAvatarEditBtn {
@@ -2508,9 +2481,9 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #ffffff;
-  color: #2563eb;
-  border: 1px solid #dbeafe;
+  background: #fbf8ed;
+  color: #8a681d;
+  border: 1px solid #dccb9b;
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
   display: flex;
   align-items: center;
@@ -2521,28 +2494,29 @@
 
 .empBentoAvatarEditBtn:hover {
   transform: scale(1.08);
-  background: #eff6ff;
+  background: #f4efdf;
+  color: var(--ink, #152b43);
 }
 
 .empBentoProfileName {
   margin: 0;
   font-size: 18px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink, #152b43);
   letter-spacing: -0.01em;
 }
 
 .empBentoProfileRole {
   margin: 3px 0 14px;
   font-size: 12.5px;
-  color: #64748b;
+  color: var(--muted, #64778d);
   font-weight: 500;
 }
 
 .empBentoProfileTabs {
   display: flex;
   width: 100%;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--line, #d3e4ec);
   margin-bottom: 16px;
 }
 
@@ -2554,14 +2528,14 @@
   padding: 8px 4px 10px;
   font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--muted, #64778d);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .empBentoProfileTab.active {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: var(--ink, #152b43);
+  border-bottom-color: #c99e39;
   font-weight: 700;
 }
 
@@ -2584,8 +2558,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #f1f5f9;
-  color: #64748b;
+  background: #f5f2e8;
+  color: #8a681d;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2600,13 +2574,13 @@
 
 .empBentoProfileMeta small {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--muted, #64778d);
   font-weight: 500;
 }
 
 .empBentoProfileMeta strong {
   font-size: 13px;
-  color: #0f172a;
+  color: var(--ink, #152b43);
   font-weight: 650;
   white-space: nowrap;
   overflow: hidden;
@@ -2616,10 +2590,10 @@
 .empBentoOutlineBtn {
   width: 100%;
   padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #2563eb;
+  border-radius: 9px;
+  border: 1px solid #dccb9b;
+  background: #fbf8ed;
+  color: var(--ink, #152b43);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
@@ -2627,8 +2601,8 @@
 }
 
 .empBentoOutlineBtn:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
+  background: #f4efdf;
+  border-color: #c99e39;
 }
 
 /* Section Headers */
@@ -2638,11 +2612,11 @@
   gap: 8px;
   padding-bottom: 12px;
   margin-bottom: 14px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #edf1f7;
 }
 
 .empBentoHeaderIcon {
-  color: #2563eb;
+  color: #b18a4a;
   flex-shrink: 0;
 }
 
@@ -2650,7 +2624,7 @@
   margin: 0;
   font-size: 15px;
   font-weight: 750;
-  color: #0f172a;
+  color: var(--ink, #152b43);
 }
 
 /* Leave Management Card (Left Bottom) */
@@ -2688,17 +2662,19 @@
 
 .empBentoLeaveBadge.neutral {
   background: #f1f5f9;
-  color: #0f172a;
+  color: var(--ink, #152b43);
 }
 
 .empBentoLeaveBadge.primary {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #fbf7ea;
+  color: #805f12;
+  border: 1px solid #e5d8b0;
 }
 
 .empBentoLeaveBadge.soft {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #f8fafc;
+  color: var(--ink, #152b43);
+  border: 1px solid var(--line, #d3e4ec);
 }
 
 .empBentoLeaveLabel {
@@ -2708,14 +2684,14 @@
 }
 
 .empBentoLeaveLabel.strong {
-  color: #0f172a;
+  color: var(--ink, #152b43);
   font-weight: 650;
 }
 
 .empBentoLeaveBranch {
   margin-left: 15px;
   padding-left: 18px;
-  border-left: 1.5px solid #cbd5e1;
+  border-left: 1.5px solid #dccb9b;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2735,7 +2711,7 @@
   top: 50%;
   width: 14px;
   height: 1.5px;
-  background: #cbd5e1;
+  background: #dccb9b;
 }
 
 /* Center Top Clock In/Out Card */
@@ -2762,20 +2738,20 @@
 .empBentoClockDigits {
   font-size: 22px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink, #152b43);
   letter-spacing: -0.02em;
 }
 
 .empBentoClockSub {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--muted, #64778d);
 }
 
 .empBentoTextLink {
   background: none;
   border: none;
   padding: 0;
-  color: #2563eb;
+  color: #8a681d;
   font-weight: 700;
   font-size: 12px;
   cursor: pointer;
@@ -2783,11 +2759,12 @@
 
 .empBentoTextLink:hover {
   text-decoration: underline;
+  color: var(--blue, #123f91);
 }
 
 .empBentoClockBtn {
   padding: 12px 28px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: none;
   font-size: 13.5px;
   font-weight: 700;
@@ -2798,21 +2775,21 @@
 }
 
 .empBentoClockBtn.clockIn {
-  background: #2563eb;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  background: var(--blue, #123f91);
+  box-shadow: 0 4px 12px rgba(18, 63, 145, 0.22);
 }
 
 .empBentoClockBtn.clockIn:hover {
-  background: #1d4ed8;
+  background: #0b2e6f;
 }
 
 .empBentoClockBtn.clockOut {
-  background: #1e3a8a;
-  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+  background: #b73842;
+  box-shadow: 0 4px 12px rgba(183, 56, 66, 0.22);
 }
 
 .empBentoClockBtn.clockOut:hover {
-  background: #172554;
+  background: #9f2d36;
 }
 
 /* Announcements Card (Center Middle) */
@@ -2835,7 +2812,7 @@
 
 .empBentoAnnouncementItem:hover,
 .empBentoAnnouncementItem.active {
-  background: #f1f5f9;
+  background: #f8f6ef;
 }
 
 .empBentoAnnouncementMain {
@@ -2847,14 +2824,14 @@
   display: block;
   font-size: 13px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink, #152b43);
   margin-bottom: 3px;
 }
 
 .empBentoAnnouncementMain p {
   margin: 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted, #64778d);
   line-height: 1.45;
 }
 
@@ -2869,12 +2846,12 @@
 .empBentoAnnouncementDept {
   font-size: 11.5px;
   font-weight: 700;
-  color: #2563eb;
+  color: #8a681d;
 }
 
 .empBentoAnnouncementDate {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--muted, #64778d);
 }
 
 /* Workplace & Quick Gallery Card (Center Bottom) */
@@ -2887,9 +2864,9 @@
 .empBentoMiniPill {
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid #dbeafe;
-  background: #eff6ff;
-  color: #2563eb;
+  border: 1px solid #dccb9b;
+  background: #fbf8ed;
+  color: #805f12;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -2897,7 +2874,7 @@
 }
 
 .empBentoMiniPill:hover {
-  background: #dbeafe;
+  background: #f4efdf;
 }
 
 .empBentoGalleryBody {
@@ -2911,9 +2888,9 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: none;
-  background: #e2e8f0;
-  color: #475569;
+  border: 1px solid #dccb9b;
+  background: #fbf8ed;
+  color: #805f12;
   font-size: 13px;
   font-weight: 700;
   display: flex;
@@ -2925,8 +2902,8 @@
 }
 
 .empBentoGalleryArrow:hover {
-  background: #cbd5e1;
-  color: #0f172a;
+  background: #f4efdf;
+  color: var(--ink, #152b43);
 }
 
 .empBentoGalleryGrid {
@@ -2942,13 +2919,15 @@
   border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  border: 1px solid var(--line, #d3e4ec);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .empBentoGalleryTile:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.2);
+  border-color: #c99e39;
+  box-shadow: 0 6px 14px rgba(21, 43, 67, 0.14);
 }
 
 .empBentoTileArt {
@@ -2961,7 +2940,7 @@
   position: absolute;
   inset: auto 0 0 0;
   padding: 5px 8px;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(21, 43, 67, 0.88) 100%);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -2971,7 +2950,7 @@
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: #93c5fd;
+  color: #e4ca83;
   font-weight: 700;
 }
 
@@ -3002,22 +2981,22 @@
 .empBentoCalMonth {
   font-size: 13px;
   font-weight: 750;
-  color: #0f172a;
+  color: var(--ink, #152b43);
 }
 
 .empBentoCalArrow {
   background: none;
   border: none;
   font-size: 18px;
-  color: #64748b;
+  color: var(--muted, #64778d);
   cursor: pointer;
   padding: 2px 8px;
   border-radius: 6px;
 }
 
 .empBentoCalArrow:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: #fbf8ed;
+  color: var(--ink, #152b43);
 }
 
 .empBentoCalWeekdays {
@@ -3025,7 +3004,7 @@
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--muted, #64778d);
   font-weight: 600;
   margin-bottom: 8px;
 }
@@ -3053,7 +3032,7 @@
 }
 
 .empBentoCalDay:hover:not(.empty) {
-  background: #f1f5f9;
+  background: #f8f6ef;
 }
 
 .empBentoCalDay.empty {
@@ -3061,15 +3040,16 @@
 }
 
 .empBentoCalDay.today {
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--ink, #152b43);
+  color: #f5e7bf;
   font-weight: 800;
-  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 3px 8px rgba(21, 43, 67, 0.22);
 }
 
 .empBentoCalDay.event {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #fbf7ea;
+  color: #805f12;
+  border: 1px solid #eadbb0;
   font-weight: 700;
 }
 
@@ -3091,7 +3071,7 @@
 
 .empBentoEventItem.active,
 .empBentoEventItem:hover {
-  background: #f1f5f9;
+  background: #f8f6ef;
 }
 
 .empBentoEventCategory {
@@ -3118,29 +3098,29 @@
 .empBentoEventBottom strong {
   font-size: 12.5px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink, #152b43);
 }
 
 .empBentoEventBottom span {
   font-size: 11px;
-  color: #64748b;
+  color: var(--muted, #64778d);
   font-weight: 600;
   white-space: nowrap;
 }
 
 /* ============================================================
-   ONE PAGE COMPANY POLICY BRIEF (Matching Screenshot 3)
+   ONE PAGE COMPANY POLICY BRIEF (Matched to ARG ERP Theme)
    ============================================================ */
 
 .policyBriefCanvas {
-  background: linear-gradient(180deg, #d8e3ff 0%, #eaf0ff 230px, #f5f8ff 420px, #ffffff 100%);
-  border-radius: 22px;
-  border: 1px solid #c7d7fe;
-  padding: 34px 38px;
+  background: linear-gradient(180deg, #f7f4ea 0%, #fbfaf5 220px, #ffffff 100%);
+  border-radius: 20px;
+  border: 1px solid #dccb9b;
+  padding: 32px 36px;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  box-shadow: 0 8px 28px -6px rgba(30, 58, 138, 0.08);
+  box-shadow: var(--shadow, 0 5px 18px rgba(18, 56, 98, 0.06));
 }
 
 @media (max-width: 768px) {
@@ -3174,7 +3154,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(37, 99, 235, 0.22);
+  background: rgba(201, 158, 57, 0.22);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3184,22 +3164,22 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #2563eb;
-  box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
+  background: #152b43;
+  border: 2px solid #c99e39;
 }
 
 .policyBriefCompanyName {
   font-size: 13.5px;
   font-weight: 750;
-  color: #0f172a;
+  color: var(--ink, #152b43);
 }
 
 .policyBriefDocPill {
   font-size: 11px;
   font-weight: 700;
-  color: #1d4ed8;
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid #bfdbfe;
+  color: #805f12;
+  background: #fbf7ea;
+  border: 1px solid #dccb9b;
   padding: 2px 10px;
   border-radius: 999px;
 }
@@ -3208,7 +3188,7 @@
   margin: 0 0 12px;
   font-size: 28px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ink, #152b43);
   line-height: 1.22;
   letter-spacing: -0.025em;
 }
@@ -3216,7 +3196,7 @@
 .policyBriefSubtitle {
   margin: 0 0 16px;
   font-size: 13.5px;
-  color: #334155;
+  color: var(--muted, #64778d);
   line-height: 1.6;
   max-width: 490px;
 }
@@ -3234,9 +3214,9 @@
   gap: 6px;
   padding: 7px 13px;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #dccb9b;
   background: #ffffff;
-  color: #1e293b;
+  color: var(--ink, #152b43);
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
@@ -3245,27 +3225,27 @@
 }
 
 .policyBriefBtn:hover {
-  border-color: #93c5fd;
-  color: #1d4ed8;
-  background: #f8fafc;
+  border-color: #c99e39;
+  color: #805f12;
+  background: #fbf8ed;
 }
 
 .policyBriefBtn.primary {
-  background: #2563eb;
+  background: var(--blue, #123f91);
   color: #ffffff;
-  border-color: #1d4ed8;
+  border-color: var(--blue, #123f91);
 }
 
 .policyBriefBtn.primary:hover {
-  background: #1d4ed8;
+  background: #0b2e6f;
 }
 
 .policyBriefPersonaSelect {
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #1e3a8a;
+  border: 1px solid #dccb9b;
+  background: #fbf8ed;
+  color: var(--ink, #152b43);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -3286,7 +3266,7 @@
   border-radius: 16px;
   overflow: hidden;
   border: 3px solid #ffffff;
-  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.15);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
 }
 
 .policyBriefPhotoCard.photoTop {
@@ -3316,7 +3296,7 @@
   display: inline-flex;
   align-items: stretch;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #dccb9b;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
@@ -3326,9 +3306,9 @@
   padding: 9px 14px;
   font-size: 12.5px;
   font-weight: 750;
-  color: #0f172a;
-  background: #ffffff;
-  border-right: 1px solid #cbd5e1;
+  color: var(--ink, #152b43);
+  background: #fbf8ed;
+  border-right: 1px solid #dccb9b;
   white-space: nowrap;
 }
 
@@ -3346,7 +3326,7 @@
   display: flex;
   align-items: center;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #dccb9b;
   border-radius: 8px;
   padding: 0 10px;
   min-width: 220px;
@@ -3355,7 +3335,7 @@
 }
 
 .policyBriefSearchIcon {
-  color: #64748b;
+  color: #8a681d;
   flex-shrink: 0;
 }
 
@@ -3364,7 +3344,7 @@
   background: transparent;
   padding: 8px 8px;
   font-size: 12.5px;
-  color: #0f172a;
+  color: var(--ink, #152b43);
   width: 100%;
 }
 
@@ -3381,7 +3361,7 @@
   align-items: center;
 }
 
-/* 2-Column Grid of Soft Periwinkle Policy Brief Cards */
+/* 2-Column Grid of ARG Warm Ivory/Slate Policy Brief Cards */
 .policyBriefGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -3395,8 +3375,8 @@
 }
 
 .policyBriefCard {
-  background: #eaefff;
-  border: 1px solid #d8e2ff;
+  background: #f6f4ec;
+  border: 1px solid #e3dac2;
   border-radius: 16px;
   padding: 20px 22px;
   display: flex;
@@ -3407,7 +3387,8 @@
 
 .policyBriefCard:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+  border-color: #c99e39;
+  box-shadow: 0 8px 20px rgba(21, 43, 67, 0.07);
 }
 
 .policyBriefCardIconCol {
@@ -3419,7 +3400,7 @@
 }
 
 .policyBriefCardIcon {
-  color: #1d4ed8;
+  color: #8a681d;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3429,8 +3410,8 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #2563eb;
-  color: #ffffff;
+  background: #152b43;
+  color: #f5e7bf;
   font-size: 13px;
   font-weight: 800;
 }
@@ -3444,14 +3425,15 @@
   margin: 0 0 10px 4px;
   font-size: 15px;
   font-weight: 750;
-  color: #0f172a;
+  color: var(--ink, #152b43);
 }
 
 .policyBriefInnerBox {
   background: #ffffff;
+  border: 1px solid #ebe5d5;
   border-radius: 12px;
   padding: 15px 18px;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
 }
 
 .policyBriefBulletList {
@@ -3477,9 +3459,9 @@
   gap: 8px;
   padding: 9px 18px;
   border-radius: 999px;
-  border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border: 1px solid #dccb9b;
+  background: #fbf8ed;
+  color: #805f12;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
@@ -3487,7 +3469,8 @@
 }
 
 .policyBriefExpandBtn:hover {
-  background: #dbeafe;
+  background: #f4efdf;
+  border-color: #c99e39;
 }
 
 /* Dark Theme Support for Bento Dashboard & Policy Brief */

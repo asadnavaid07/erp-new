@@ -170,7 +170,7 @@ export const AttendanceRosterTab: React.FC<Props> = ({
               <Clock size={14} /> Shift: 09:00 AM – 06:00 PM
             </span>
             {isPunchedIn && todayRecord && (
-              <span style={{ background: 'rgba(255,255,255,0.2)', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+              <span style={{ background: '#fbf7ea', color: '#805f12', border: '1px solid #dccb9b', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
                 Checked in at {todayRecord.checkIn}
               </span>
             )}
@@ -197,7 +197,7 @@ export const AttendanceRosterTab: React.FC<Props> = ({
           <button
             type="button"
             className="button secondary"
-            style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)', padding: '10px 14px' }}
+            style={{ background: '#fbf8ed', color: '#152b43', border: '1px solid #dccb9b', padding: '10px 14px' }}
             onClick={() => setShowRegModal(true)}
           >
             Fix Attendance (Missed Punch / WFH)
