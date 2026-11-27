@@ -288,33 +288,136 @@ export const HrDashboardTab: React.FC<Props> = ({
   ];
 
   const myEmployee = useMemo(() => {
-    return (
-      employees.find(
-        e =>
-          e.id === currentUserId ||
-          e.name.toLowerCase().includes(currentUserName.toLowerCase()) ||
-          (currentUserName.toLowerCase().includes('tariq') && e.name.toLowerCase().includes('tariq'))
-      ) || {
-        id: currentUserId,
-        code: 'ARG-EMP-001',
-        name: currentUserName || 'Tariq Khan',
-        department: 'Manufacturing & Operations',
-        designation: 'Senior Weaving Loom Operator',
-        location: 'Lahore HQ - Plant 3',
-        reportsTo: 'Muhammad Usman (Line Manager)',
-        joiningDate: '2022-03-15',
+    const uname = (currentUserName || '').toLowerCase();
+    const byDirectMatch = employees.find(
+      e =>
+        e.id === currentUserId ||
+        (uname && e.name.toLowerCase().includes(uname))
+    );
+    if (byDirectMatch) return byDirectMatch;
+
+    if (currentRole === 'HR_OFFICER' || currentRole === 'SUPERADMIN' || uname.includes('hr') || uname === 'khizra') {
+      return (
+        employees.find(e => e.name.toLowerCase().includes('amina') || e.department === 'HR') || {
+          id: 'emp-006',
+          code: 'ARG-EMP-0024',
+          name: 'Amina Sheikh',
+          department: 'Human Resources',
+          designation: 'Talent Acquisition & HR Operations Specialist',
+          location: 'Lahore HQ',
+          reportsTo: 'Syed Ali Shah',
+          joiningDate: '2022-04-01',
+          status: 'Active',
+          employmentType: 'Full Time',
+          baseSalary: 135000,
+          bankName: 'Meezan Bank Ltd',
+          iban: 'PK45MEZN0002948192019284',
+          assets: []
+        }
+      );
+    }
+
+    if (currentRole === 'DEPT_HEAD' || uname.includes('dept')) {
+      return (
+        employees.find(e => e.name.toLowerCase().includes('usman')) || {
+          id: 'emp-002',
+          code: 'ARG-EMP-0012',
+          name: 'Muhammad Usman',
+          department: 'Manufacturing',
+          designation: 'Head of Production & Plant Operations',
+          location: 'Lahore HQ',
+          reportsTo: 'Mian Muhammad',
+          joiningDate: '2018-01-10',
+          status: 'Active',
+          employmentType: 'Full Time',
+          baseSalary: 320000,
+          bankName: 'Habib Bank Limited (HBL)',
+          iban: 'PK36HABB0002938491029384',
+          assets: []
+        }
+      );
+    }
+
+    if (currentRole === 'ADMIN' || uname.includes('admin')) {
+      return (
+        employees.find(e => e.name.toLowerCase().includes('ali shah')) || {
+          id: 'emp-003',
+          code: 'ARG-EMP-0008',
+          name: 'Syed Ali Shah',
+          department: 'Admin & Facilities',
+          designation: 'Senior Administration & Facility Officer',
+          location: 'Lahore HQ',
+          reportsTo: 'Farhan Zaidi',
+          joiningDate: '2019-06-01',
+          status: 'Active',
+          employmentType: 'Full Time',
+          baseSalary: 185000,
+          bankName: 'Bank Alfalah',
+          iban: 'PK12ALFH0003948192849102',
+          assets: []
+        }
+      );
+    }
+
+    if (currentRole === 'FINANCE' || uname.includes('cfo')) {
+      return (
+        employees.find(e => e.name.toLowerCase().includes('farhan')) || {
+          id: 'emp-004',
+          code: 'ARG-EMP-0005',
+          name: 'Farhan Zaidi',
+          department: 'Finance & Accounts',
+          designation: 'Chief Financial Officer (CFO)',
+          location: 'Lahore HQ',
+          reportsTo: 'Mian Muhammad',
+          joiningDate: '2017-02-01',
+          status: 'Active',
+          employmentType: 'Full Time',
+          baseSalary: 450000,
+          bankName: 'Standard Chartered Bank',
+          iban: 'PK19SCBL0000948192019284',
+          assets: []
+        }
+      );
+    }
+
+    if (currentRole === 'CEO' || uname.includes('ceo')) {
+      return {
+        id: 'emp-008',
+        code: 'ARG-EMP-0001',
+        name: 'Mian Muhammad',
+        department: 'Executive Board',
+        designation: 'Group Chief Executive Officer (CEO)',
+        location: 'Lahore HQ',
+        reportsTo: 'Board of Directors',
+        joiningDate: '2015-01-01',
         status: 'Active',
-        employmentType: 'Full Time (Permanent)',
-        baseSalary: 85000,
+        employmentType: 'Full Time',
+        baseSalary: 850000,
+        bankName: 'Standard Chartered Bank',
+        iban: 'PK19SCBL0000111122223333',
+        assets: []
+      };
+    }
+
+    return (
+      employees.find(e => e.name.toLowerCase().includes('tariq')) || {
+        id: currentUserId,
+        code: 'ARG-EMP-0101',
+        name: 'Tariq Khan',
+        department: 'Manufacturing & Operations',
+        designation: 'Senior Spinning Specialist',
+        location: 'Lahore HQ - Plant 3',
+        reportsTo: 'Muhammad Usman',
+        joiningDate: '2021-03-15',
+        status: 'Active',
+        employmentType: 'Full Time',
+        baseSalary: 145000,
         bankName: 'Meezan Bank Ltd',
         iban: 'PK45MEZN00012345678901',
-        assets: [
-          { id: 'ast-1', code: 'AST-CRD-0101', name: 'Biometric Smart Access Card', category: 'Security', condition: 'Active' },
-          { id: 'ast-2', code: 'AST-UNF-2026', name: 'Safety Helmet & Plant Uniform', category: 'Safety', condition: 'Issued' },
-        ]
+        assets: []
       }
     );
-  }, [employees, currentUserId, currentUserName]);
+  }, [employees, currentUserId, currentUserName, currentRole]);
 
   const myAttendanceHistory = useMemo(() => {
     return attendance
@@ -342,6 +445,7 @@ export const HrDashboardTab: React.FC<Props> = ({
   const [activeAnnouncementIdx, setActiveAnnouncementIdx] = useState<number>(2);
   const [calMonthOffset, setCalMonthOffset] = useState<number>(0);
   const [galleryPage, setGalleryPage] = useState<number>(0);
+  const [dashboardMode, setDashboardMode] = useState<'consolidated' | 'workforce'>('consolidated');
 
   // Calendar grid calculation for interactive month view
   const calendarView = useMemo(() => {
@@ -359,8 +463,8 @@ export const HrDashboardTab: React.FC<Props> = ({
     return { monthName, cells, eventDays, todayNum };
   }, [calMonthOffset]);
 
-  // RENDER: EMPLOYEE CONSOLIDATED 3-COLUMN DASHBOARD (Screenshot 1 Reference, Blue/Slate ERP Theme)
-  if (isEmployee) {
+  // RENDER: CONSOLIDATED 3-COLUMN DASHBOARD FOR BOTH EMPLOYEES AND HR / STAFF ROLES
+  if (isEmployee || dashboardMode === 'consolidated') {
     const annualLeft = leaveBalance?.annual?.pending ?? 10;
     const casualLeft = leaveBalance?.casual?.pending ?? 8;
     const sickLeft = leaveBalance?.sick?.pending ?? 4;
@@ -522,32 +626,75 @@ export const HrDashboardTab: React.FC<Props> = ({
 
     return (
       <div className="empBentoWrapper">
-        {/* Optional Admin Preview Switcher Strip */}
-        {isSuperAdminUser && setPersona && (
+        {/* Top Utility Strip for HR / Managers / Admin Preview */}
+        {(!isEmployee || (isSuperAdminUser && setPersona)) && (
           <div className="empBentoAdminStrip">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="hrPortalBadge">Employee Consolidated Dashboard</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <span className="hrPortalBadge">
+                {currentRole === 'HR_OFFICER' ? 'HR Officer Consolidated Dashboard' : 'Consolidated Staff Dashboard'}
+              </span>
               <span style={{ fontSize: '12px', color: '#64748b' }}>
-                Viewing personal overview for <strong>{myEmployee.name}</strong> ({myEmployee.code})
+                Personal employee overview for <strong>{myEmployee.name}</strong> ({myEmployee.code} &middot; {myEmployee.designation})
               </span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>Preview view as:</span>
-              <select
-                value={currentRole}
-                onChange={e => {
-                  setPersona(e.target.value as HrPersona);
-                  if (notify) notify(`Switched preview view to ${e.target.value}`);
-                }}
-                className="empBentoPersonaSelect"
-              >
-                <option value="SUPERADMIN">Admin / HR Desk</option>
-                <option value="EMPLOYEE">Staff Member (Tariq Khan)</option>
-                <option value="HR_OFFICER">HR Officer (Amina Sheikh)</option>
-                <option value="DEPT_HEAD">Dept Head (Muhammad Usman)</option>
-                <option value="FINANCE">Finance / CFO (Farhan Zaidi)</option>
-                <option value="CEO">CEO (Mian Muhammad)</option>
-              </select>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              {!isEmployee && (
+                <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: '3px', borderRadius: '9px', gap: '4px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setDashboardMode('consolidated')}
+                    style={{
+                      padding: '5px 12px',
+                      borderRadius: '7px',
+                      border: 'none',
+                      fontSize: '11.5px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      background: dashboardMode === 'consolidated' ? '#2563eb' : 'transparent',
+                      color: dashboardMode === 'consolidated' ? '#ffffff' : '#475569'
+                    }}
+                  >
+                    My Consolidated Dashboard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDashboardMode('workforce')}
+                    style={{
+                      padding: '5px 12px',
+                      borderRadius: '7px',
+                      border: 'none',
+                      fontSize: '11.5px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      background: dashboardMode !== 'consolidated' ? '#2563eb' : 'transparent',
+                      color: dashboardMode !== 'consolidated' ? '#ffffff' : '#475569'
+                    }}
+                  >
+                    Company Workforce & Approvals
+                  </button>
+                </div>
+              )}
+
+              {isSuperAdminUser && setPersona && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>Preview view as:</span>
+                  <select
+                    value={currentRole}
+                    onChange={e => {
+                      setPersona(e.target.value as HrPersona);
+                      if (notify) notify(`Switched preview view to ${e.target.value}`);
+                    }}
+                    className="empBentoPersonaSelect"
+                  >
+                    <option value="SUPERADMIN">Admin / HR Desk (Amina Sheikh)</option>
+                    <option value="HR_OFFICER">HR Officer (Amina Sheikh)</option>
+                    <option value="EMPLOYEE">Staff Member (Tariq Khan)</option>
+                    <option value="DEPT_HEAD">Dept Head (Muhammad Usman)</option>
+                    <option value="FINANCE">Finance / CFO (Farhan Zaidi)</option>
+                    <option value="CEO">CEO (Mian Muhammad)</option>
+                  </select>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1077,6 +1224,14 @@ export const HrDashboardTab: React.FC<Props> = ({
             <button
               type="button"
               className="hrmHeroActionBtn"
+              onClick={() => setDashboardMode('consolidated')}
+              title="Switch back to personal consolidated dashboard"
+            >
+              <UserCheck size={15} /> My Consolidated Dashboard
+            </button>
+            <button
+              type="button"
+              className="hrmHeroActionBtn secondary"
               onClick={() => switchTab('attendance')}
               title="Open full attendance module"
             >
