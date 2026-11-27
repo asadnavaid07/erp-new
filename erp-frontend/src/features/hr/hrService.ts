@@ -1419,10 +1419,15 @@ export const hrService = {
       sick: total.sick - used.sick,
       maternity: total.maternity - used.maternity,
     };
-    return { annual: { total: total.annual, used: used.annual, pending: pending.annual },
+    return {
+      annual: { total: total.annual, used: used.annual, pending: pending.annual },
       casual: { total: total.casual, used: used.casual, pending: pending.casual },
       sick: { total: total.sick, used: used.sick, pending: pending.sick },
-      maternity: { total: total.maternity, used: used.maternity, pending: pending.maternity } };
+      maternity: { total: total.maternity, used: used.maternity, pending: pending.maternity },
+      total,
+      used,
+      pending
+    } as any;
   },
   getNextSalaryPayDate: (employeeId: string): string => {
     const slips = hrService.getSalarySlips().filter(s => s.employeeId === employeeId);

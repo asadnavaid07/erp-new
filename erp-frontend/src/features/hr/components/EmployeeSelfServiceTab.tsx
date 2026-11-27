@@ -262,8 +262,8 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
           </div>
           <div className="hrKpiCard kpiGreen">
             <span className="hrKpiLabel">Available Annual Leaves</span>
-            <span className="hrKpiValue">{leaveBalance.annual.pending} Days Remaining</span>
-            <span className="hrKpiSub">Casual: {leaveBalance.casual.pending} Days &bull; Sick: {leaveBalance.sick.pending} Days</span>
+            <span className="hrKpiValue">{leaveBalance?.annual?.pending ?? 10} Days Remaining</span>
+            <span className="hrKpiSub">Casual: {leaveBalance?.casual?.pending ?? 8} Days &bull; Sick: {leaveBalance?.sick?.pending ?? 4} Days</span>
           </div>
           <div className="hrKpiCard kpiAmber">
             <span className="hrKpiLabel">Next Salary Pay Date</span>

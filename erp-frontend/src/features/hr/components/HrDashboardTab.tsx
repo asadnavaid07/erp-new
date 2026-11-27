@@ -361,9 +361,9 @@ export const HrDashboardTab: React.FC<Props> = ({
 
   // RENDER: EMPLOYEE CONSOLIDATED 3-COLUMN DASHBOARD (Screenshot 1 Reference, Blue/Slate ERP Theme)
   if (isEmployee) {
-    const annualLeft = leaveBalance.pending.annual ?? 10;
-    const casualLeft = leaveBalance.pending.casual ?? 8;
-    const sickLeft = leaveBalance.pending.sick ?? 4;
+    const annualLeft = leaveBalance?.annual?.pending ?? 10;
+    const casualLeft = leaveBalance?.casual?.pending ?? 8;
+    const sickLeft = leaveBalance?.sick?.pending ?? 4;
     const totalAvailableLeaves = annualLeft + casualLeft + sickLeft;
     const shortWeekday = (clockDate || 'Friday').split(',')[0]?.slice(0, 3) || 'Fri';
 
@@ -1680,18 +1680,18 @@ export const HrDashboardTab: React.FC<Props> = ({
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                 <div style={{ background: '#eff6ff', padding: '10px', borderRadius: '10px', textAlign: 'center' }}>
                   <small style={{ color: '#2563eb', fontWeight: 600, fontSize: '11px' }}>Annual</small>
-                  <strong style={{ display: 'block', fontSize: '18px', color: '#1e3a8a' }}>{leaveBalance.pending.annual}d</strong>
-                  <span style={{ fontSize: '10px', color: '#64748b' }}>of {leaveBalance.total.annual}d</span>
+                  <strong style={{ display: 'block', fontSize: '18px', color: '#1e3a8a' }}>{leaveBalance?.annual?.pending ?? 10}d</strong>
+                  <span style={{ fontSize: '10px', color: '#64748b' }}>of {leaveBalance?.annual?.total ?? 14}d</span>
                 </div>
                 <div style={{ background: '#ecfdf5', padding: '10px', borderRadius: '10px', textAlign: 'center' }}>
                   <small style={{ color: '#059669', fontWeight: 600, fontSize: '11px' }}>Casual</small>
-                  <strong style={{ display: 'block', fontSize: '18px', color: '#065f46' }}>{leaveBalance.pending.casual}d</strong>
-                  <span style={{ fontSize: '10px', color: '#64748b' }}>of {leaveBalance.total.casual}d</span>
+                  <strong style={{ display: 'block', fontSize: '18px', color: '#065f46' }}>{leaveBalance?.casual?.pending ?? 8}d</strong>
+                  <span style={{ fontSize: '10px', color: '#64748b' }}>of {leaveBalance?.casual?.total ?? 10}d</span>
                 </div>
                 <div style={{ background: '#fef3c7', padding: '10px', borderRadius: '10px', textAlign: 'center' }}>
                   <small style={{ color: '#d97706', fontWeight: 600, fontSize: '11px' }}>Sick</small>
-                  <strong style={{ display: 'block', fontSize: '18px', color: '#92400e' }}>{leaveBalance.pending.sick}d</strong>
-                  <span style={{ fontSize: '10px', color: '#64748b' }}>of {leaveBalance.total.sick}d</span>
+                  <strong style={{ display: 'block', fontSize: '18px', color: '#92400e' }}>{leaveBalance?.sick?.pending ?? 4}d</strong>
+                  <span style={{ fontSize: '10px', color: '#64748b' }}>of {leaveBalance?.sick?.total ?? 8}d</span>
                 </div>
               </div>
             </div>
