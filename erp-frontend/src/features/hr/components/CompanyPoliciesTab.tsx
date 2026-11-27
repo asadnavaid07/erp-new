@@ -191,23 +191,23 @@ Head Office:      ${policy.contactInfo.headOffice}
   }, [policy.coreRules, searchQuery]);
 
   return (
-    <div className="procSection" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* 1. OFFICIAL HERO HEADER CARD */}
       <div className="policyHeroCard">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
               <span className="policyDocBadge">
                 <Shield size={13} /> {policy.docCode}
               </span>
-              <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.15)', padding: '3px 10px', borderRadius: '12px', fontWeight: 600 }}>
+              <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.18)', padding: '3px 10px', borderRadius: '12px', fontWeight: 600 }}>
                 {policy.status} · v{policy.version}
               </span>
             </div>
-            <h1 style={{ margin: '0 0 8px 0', fontSize: '24px', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.25 }}>
+            <h1 style={{ margin: '0 0 6px 0', fontSize: '24px', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.25, color: '#ffffff' }}>
               {policy.title}
             </h1>
-            <p style={{ margin: 0, fontSize: '13px', opacity: 0.9, maxWidth: '820px', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: '13px', color: '#cbd5e1', maxWidth: '820px', lineHeight: 1.5 }}>
               {policy.company} — {policy.issuedBy}
             </p>
           </div>
@@ -232,7 +232,7 @@ Head Office:      ${policy.contactInfo.headOffice}
               type="button"
               className="button secondary"
               onClick={handlePrint}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.25)' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.15)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.3)' }}
             >
               <Printer size={15} /> Print Official Copy
             </button>
@@ -241,7 +241,7 @@ Head Office:      ${policy.contactInfo.headOffice}
               type="button"
               className="button secondary"
               onClick={handleDownload}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.25)' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.15)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.3)' }}
             >
               <Download size={15} /> Download Document
             </button>
@@ -270,23 +270,21 @@ Head Office:      ${policy.contactInfo.headOffice}
       </div>
 
       {/* 2. SEARCH & SECTION FILTER TOOLBAR */}
-      <div className="procToolbar">
-        <div className="procToolbarSearchWrap" style={{ maxWidth: '480px' }}>
-          <div className="procSearchInputWrap">
-            <Search size={16} />
-            <input
-              type="text"
-              placeholder="Search policy rules, keywords (e.g. gossip, dress code, harassment, CCTV)..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="procSearchInput"
-            />
-          </div>
+      <div className="policyToolbar">
+        <div className="policySearchWrap">
+          <Search size={16} style={{ position: 'absolute', left: '12px', top: '11px', color: '#64748b' }} />
+          <input
+            type="text"
+            placeholder="Search policy rules, keywords (e.g. gossip, dress code, harassment, CCTV)..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="policySearchInput"
+          />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: '12px' }}
+              style={{ position: 'absolute', right: '10px', top: '8px', background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: '12px' }}
             >
               Clear
             </button>
@@ -327,13 +325,13 @@ Head Office:      ${policy.contactInfo.headOffice}
           <div className="policySectionHead">
             <div className="policySectionNum">1</div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>1. Purpose / Policy Statement</h3>
+              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>1. Purpose / Policy Statement</h3>
               <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
                 Standard of professional conduct, workplace environment, and institutional integrity
               </p>
             </div>
           </div>
-          <div style={{ fontSize: '14px', lineHeight: 1.7, color: 'inherit', padding: '12px 16px', background: 'var(--canvas, #f8fafc)', borderRadius: '8px', borderLeft: '4px solid #123f91' }}>
+          <div style={{ fontSize: '14px', lineHeight: 1.7, padding: '14px 18px', background: '#f8fafc', borderRadius: '10px', borderLeft: '4px solid #2563eb', color: '#1e293b' }}>
             {policy.purpose}
           </div>
         </div>
@@ -346,8 +344,8 @@ Head Office:      ${policy.contactInfo.headOffice}
             <div className="policySectionNum">2</div>
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>2. Core Rules & Responsibilities</h3>
-                <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>
+                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>2. Core Rules & Responsibilities</h3>
+                <span className="hrBadge info" style={{ fontSize: '11px' }}>
                   Showing {filteredRules.length} of {policy.coreRules.length} Rules
                 </span>
               </div>
@@ -357,11 +355,11 @@ Head Office:      ${policy.contactInfo.headOffice}
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '12px' }}>
+          <div className="policyRulesGrid">
             {filteredRules.map(rule => (
-              <div key={rule.id} className="policyRuleItem">
-                <span className="policyRuleNum">{rule.id}</span>
-                <div className="policyRuleText">
+              <div key={rule.id} className="policyRuleCard">
+                <span className="policyRuleBadge">{rule.id}</span>
+                <div className="policyRuleContent">
                   <b>{rule.title}</b>
                   <p>{rule.description}</p>
                 </div>
@@ -370,34 +368,34 @@ Head Office:      ${policy.contactInfo.headOffice}
           </div>
 
           {/* Additional Responsibilities Sub-Section */}
-          <div style={{ marginTop: '24px', paddingTop: '18px', borderTop: '1px solid #e2e8f0' }}>
-            <h4 style={{ margin: '0 0 12px 0', fontSize: '14px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#64748b' }}>
+          <div style={{ marginTop: '20px', paddingTop: '18px', borderTop: '1px solid #e2e8f0' }}>
+            <h4 style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: 750, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#64748b' }}>
               Additional Responsibilities by Role
             </h4>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
-              <div style={{ padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', background: 'var(--canvas, #f8fafc)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', fontWeight: 700, fontSize: '13px', color: '#123f91' }}>
-                  <Users size={15} /> Mentors & Supervisors
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+              <div style={{ padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13px', color: '#1e3a8a' }}>
+                  <Users size={16} /> Mentors & Supervisors
                 </div>
-                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5, color: '#475569' }}>
+                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.6, color: '#475569' }}>
                   {policy.additionalResponsibilities.mentors}
                 </p>
               </div>
 
-              <div style={{ padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', background: 'var(--canvas, #f8fafc)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', fontWeight: 700, fontSize: '13px', color: '#059669' }}>
-                  <Award size={15} /> Interns (Mentees)
+              <div style={{ padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13px', color: '#059669' }}>
+                  <Award size={16} /> Interns (Mentees)
                 </div>
-                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5, color: '#475569' }}>
+                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.6, color: '#475569' }}>
                   {policy.additionalResponsibilities.interns}
                 </p>
               </div>
 
-              <div style={{ padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0', background: 'var(--canvas, #f8fafc)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', fontWeight: 700, fontSize: '13px', color: '#7c3aed' }}>
-                  <Scale size={15} /> HR and Management
+              <div style={{ padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13px', color: '#7c3aed' }}>
+                  <Scale size={16} /> HR and Management
                 </div>
-                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5, color: '#475569' }}>
+                <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.6, color: '#475569' }}>
                   {policy.additionalResponsibilities.hrManagement}
                 </p>
               </div>
@@ -439,7 +437,7 @@ Head Office:      ${policy.contactInfo.headOffice}
             </div>
           </div>
 
-          <div className="policyZeroToleranceBox">
+          <div className="policyZeroToleranceCard">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', color: '#be123c', fontWeight: 700, fontSize: '14px' }}>
               <AlertOctagon size={18} /> Zero-Tolerance Statement
             </div>
@@ -490,22 +488,22 @@ Head Office:      ${policy.contactInfo.headOffice}
           <div className="policySectionHead">
             <div className="policySectionNum">5</div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>5. Violation & Disciplinary Measures</h3>
+              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>5. Violation & Disciplinary Measures</h3>
               <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
                 Enforcement procedure, corrective actions, and disciplinary escalation
               </p>
             </div>
           </div>
 
-          <p style={{ fontSize: '14px', lineHeight: 1.6, margin: '0 0 14px 0' }}>
+          <p style={{ fontSize: '14px', lineHeight: 1.6, margin: '0 0 14px 0', color: '#1e293b' }}>
             {policy.disciplinaryMeasures.statement}
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '14px' }}>
             {policy.disciplinaryMeasures.actions.map((act, idx) => (
-              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', borderRadius: '8px', border: '1px solid #fed7aa', background: 'rgba(254, 243, 199, 0.4)' }}>
-                <AlertTriangle size={15} style={{ color: '#d97706', flexShrink: 0 }} />
-                <span style={{ fontSize: '13px', fontWeight: 600 }}>{act}</span>
+              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 14px', borderRadius: '10px', border: '1px solid #fed7aa', background: '#fffbeb' }}>
+                <AlertTriangle size={16} style={{ color: '#d97706', flexShrink: 0 }} />
+                <span style={{ fontSize: '13px', fontWeight: 600, color: '#92400e' }}>{act}</span>
               </div>
             ))}
           </div>
@@ -523,16 +521,16 @@ Head Office:      ${policy.contactInfo.headOffice}
             <div className="policySectionHead">
               <div className="policySectionNum">6</div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>6. Programme Duration</h3>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>6. Programme Duration</h3>
                 <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Standard formal engagement period</p>
               </div>
             </div>
             <div style={{ display: 'flex', gap: '14px', marginBottom: '12px' }}>
-              <div style={{ flex: 1, padding: '12px', borderRadius: '8px', background: 'var(--canvas, #f8fafc)', border: '1px solid #e2e8f0', textAlign: 'center' }}>
+              <div style={{ flex: 1, padding: '14px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', textAlign: 'center' }}>
                 <span style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', display: 'block', fontWeight: 600 }}>Mentorship</span>
-                <b style={{ fontSize: '16px', color: '#123f91' }}>{policy.programmeDuration.mentorship}</b>
+                <b style={{ fontSize: '16px', color: '#1e3a8a' }}>{policy.programmeDuration.mentorship}</b>
               </div>
-              <div style={{ flex: 1, padding: '12px', borderRadius: '8px', background: 'var(--canvas, #f8fafc)', border: '1px solid #e2e8f0', textAlign: 'center' }}>
+              <div style={{ flex: 1, padding: '14px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', textAlign: 'center' }}>
                 <span style={{ fontSize: '11px', color: '#64748b', textTransform: 'uppercase', display: 'block', fontWeight: 600 }}>Internship</span>
                 <b style={{ fontSize: '16px', color: '#059669' }}>{policy.programmeDuration.internship}</b>
               </div>
@@ -546,11 +544,11 @@ Head Office:      ${policy.contactInfo.headOffice}
             <div className="policySectionHead">
               <div className="policySectionNum">7</div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>7. Right of Termination</h3>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>7. Right of Termination</h3>
                 <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Institutional prerogative</p>
               </div>
             </div>
-            <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'inherit', margin: 0 }}>
+            <p style={{ fontSize: '13px', lineHeight: 1.6, color: '#334155', margin: 0 }}>
               {policy.rightOfTermination}
             </p>
           </div>
@@ -564,23 +562,23 @@ Head Office:      ${policy.contactInfo.headOffice}
             <div className="policySectionHead">
               <div className="policySectionNum">8</div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>8. CCTV Surveillance & Office Security</h3>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>8. CCTV Surveillance & Office Security</h3>
                 <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Premises protection & safety protocol</p>
               </div>
             </div>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-              <Camera size={24} style={{ color: '#123f91', flexShrink: 0, marginTop: '2px' }} />
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6 }}>
+              <Camera size={24} style={{ color: '#1e3a8a', flexShrink: 0, marginTop: '2px' }} />
+              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: '#334155' }}>
                 {policy.cctvSurveillance}
               </p>
             </div>
           </div>
 
-          <div className="policySectionCard" style={{ background: 'var(--canvas, #f8fafc)' }}>
+          <div className="policySectionCard" style={{ background: '#f8fafc' }}>
             <div className="policySectionHead">
-              <Building2 size={20} style={{ color: '#123f91' }} />
+              <Building2 size={20} style={{ color: '#1e3a8a' }} />
               <div>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>Official Contact Information</h3>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>Official Contact Information</h3>
                 <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Al-Rahim Group HR Directorate</p>
               </div>
             </div>
@@ -588,7 +586,7 @@ Head Office:      ${policy.contactInfo.headOffice}
               <div><b>Issuing Body:</b> {policy.contactInfo.department}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Mail size={14} style={{ color: '#64748b' }} />
-                <span><b>Email:</b> <a href={`mailto:${policy.contactInfo.email}`} style={{ color: '#123f91' }}>{policy.contactInfo.email}</a></span>
+                <span><b>Email:</b> <a href={`mailto:${policy.contactInfo.email}`} style={{ color: '#2563eb' }}>{policy.contactInfo.email}</a></span>
               </div>
               <div><b>Head Office:</b> {policy.contactInfo.headOffice}</div>
               <div><b>Reporting Channel:</b> {policy.contactInfo.complaintPortal}</div>
@@ -599,91 +597,79 @@ Head Office:      ${policy.contactInfo.headOffice}
 
       {/* 10. EDIT POLICY MODAL (HR ONLY) */}
       {editModal && (
-        <div className="modalShade" onClick={() => setEditModal(false)}>
-          <div className="hrModal" onClick={e => e.stopPropagation()} style={{ maxWidth: '780px', width: '92%', maxHeight: '90vh', overflowY: 'auto' }}>
-            <div className="hrModalHead">
+        <div className="hrModalOverlay" onClick={() => setEditModal(false)}>
+          <div className="hrModalContent" onClick={e => e.stopPropagation()} style={{ maxWidth: '780px' }}>
+            <div className="hrModalHeader">
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Edit Company Policy Document</h3>
-                <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+                <h3 style={{ margin: 0 }}>Edit Company Policy Document</h3>
+                <small style={{ color: '#64748b' }}>
                   Update effective dates, review dates, and institutional policies. Changes persist to ERP database.
-                </p>
+                </small>
               </div>
-              <button type="button" className="hrModalClose" onClick={() => setEditModal(false)}>
-                <X size={16} />
+              <button type="button" onClick={() => setEditModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+                <X size={18} />
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '14px' }}>
+            <div className="hrModalBody">
               <div className="hrFormRow">
-                <div>
-                  <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Document Title</label>
+                <div className="hrFormGroup">
+                  <label>Document Title</label>
                   <input
                     type="text"
                     value={editForm.title}
                     onChange={e => setEditForm({ ...editForm, title: e.target.value })}
-                    className="procSearchInput"
-                    style={{ marginTop: '4px' }}
                   />
                 </div>
-                <div>
-                  <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Doc Number / Code</label>
+                <div className="hrFormGroup">
+                  <label>Doc Number / Code</label>
                   <input
                     type="text"
                     value={editForm.docCode}
                     onChange={e => setEditForm({ ...editForm, docCode: e.target.value })}
-                    className="procSearchInput"
-                    style={{ marginTop: '4px' }}
                   />
                 </div>
               </div>
 
               <div className="hrFormRow">
-                <div>
-                  <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Effective Date</label>
+                <div className="hrFormGroup">
+                  <label>Effective Date</label>
                   <input
                     type="text"
                     value={editForm.effectiveDate}
                     onChange={e => setEditForm({ ...editForm, effectiveDate: e.target.value })}
-                    className="procSearchInput"
-                    style={{ marginTop: '4px' }}
                   />
                 </div>
-                <div>
-                  <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Review Date</label>
+                <div className="hrFormGroup">
+                  <label>Review Date</label>
                   <input
                     type="text"
                     value={editForm.reviewDate}
                     onChange={e => setEditForm({ ...editForm, reviewDate: e.target.value })}
-                    className="procSearchInput"
-                    style={{ marginTop: '4px' }}
                   />
                 </div>
               </div>
 
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Applicable To</label>
+              <div className="hrFormGroup">
+                <label>Applicable To</label>
                 <input
                   type="text"
                   value={editForm.applicableTo}
                   onChange={e => setEditForm({ ...editForm, applicableTo: e.target.value })}
-                  className="procSearchInput"
-                  style={{ marginTop: '4px' }}
                 />
               </div>
 
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Purpose / Statement</label>
+              <div className="hrFormGroup">
+                <label>Purpose / Statement</label>
                 <textarea
                   value={editForm.purpose}
                   onChange={e => setEditForm({ ...editForm, purpose: e.target.value })}
                   rows={3}
-                  className="procSearchInput"
-                  style={{ marginTop: '4px', resize: 'vertical' }}
                 />
               </div>
 
-              <div>
-                <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Zero-Tolerance Statement</label>
+              <div className="hrFormGroup">
+                <label>Zero-Tolerance Statement</label>
                 <textarea
                   value={editForm.zeroTolerance.statement}
                   onChange={e => setEditForm({
@@ -691,14 +677,12 @@ Head Office:      ${policy.contactInfo.headOffice}
                     zeroTolerance: { ...editForm.zeroTolerance, statement: e.target.value }
                   })}
                   rows={3}
-                  className="procSearchInput"
-                  style={{ marginTop: '4px', resize: 'vertical' }}
                 />
               </div>
 
               <div className="hrFormRow">
-                <div>
-                  <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>HR Email</label>
+                <div className="hrFormGroup">
+                  <label>HR Email</label>
                   <input
                     type="email"
                     value={editForm.contactInfo.email}
@@ -706,12 +690,10 @@ Head Office:      ${policy.contactInfo.headOffice}
                       ...editForm,
                       contactInfo: { ...editForm.contactInfo, email: e.target.value }
                     })}
-                    className="procSearchInput"
-                    style={{ marginTop: '4px' }}
                   />
                 </div>
-                <div>
-                  <label style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Head Office Location</label>
+                <div className="hrFormGroup">
+                  <label>Head Office Location</label>
                   <input
                     type="text"
                     value={editForm.contactInfo.headOffice}
@@ -719,14 +701,12 @@ Head Office:      ${policy.contactInfo.headOffice}
                       ...editForm,
                       contactInfo: { ...editForm.contactInfo, headOffice: e.target.value }
                     })}
-                    className="procSearchInput"
-                    style={{ marginTop: '4px' }}
                   />
                 </div>
               </div>
             </div>
 
-            <div className="hrModalFooter" style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+            <div className="hrModalFooter">
               <button
                 type="button"
                 className="button secondary"

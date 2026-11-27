@@ -26,7 +26,9 @@ import {
   CalendarDays,
   Percent,
   SlidersHorizontal,
-  ChevronRight
+  ChevronRight,
+  CreditCard,
+  Award
 } from 'lucide-react';
 import {
   hrService,
@@ -285,6 +287,679 @@ export const HrDashboardTab: React.FC<Props> = ({
     { date: '23 Mar', day: 'Sun', name: 'Pakistan Resolution Day', type: 'National Holiday', inDays: 'Upcoming' }
   ];
 
+  const myEmployee = useMemo(() => {
+    return (
+      employees.find(
+        e =>
+          e.id === currentUserId ||
+          e.name.toLowerCase().includes(currentUserName.toLowerCase()) ||
+          (currentUserName.toLowerCase().includes('tariq') && e.name.toLowerCase().includes('tariq'))
+      ) || {
+        id: currentUserId,
+        code: 'ARG-EMP-001',
+        name: currentUserName || 'Tariq Khan',
+        department: 'Manufacturing & Operations',
+        designation: 'Senior Weaving Loom Operator',
+        location: 'Lahore HQ - Plant 3',
+        reportsTo: 'Muhammad Usman (Line Manager)',
+        joiningDate: '2022-03-15',
+        status: 'Active',
+        employmentType: 'Full Time (Permanent)',
+        baseSalary: 85000,
+        bankName: 'Meezan Bank Ltd',
+        iban: 'PK45MEZN00012345678901',
+        assets: [
+          { id: 'ast-1', code: 'AST-CRD-0101', name: 'Biometric Smart Access Card', category: 'Security', condition: 'Active' },
+          { id: 'ast-2', code: 'AST-UNF-2026', name: 'Safety Helmet & Plant Uniform', category: 'Safety', condition: 'Issued' },
+        ]
+      }
+    );
+  }, [employees, currentUserId, currentUserName]);
+
+  const myAttendanceHistory = useMemo(() => {
+    return attendance
+      .filter(
+        a =>
+          a.employeeId === currentUserId ||
+          a.employeeName.toLowerCase().includes(currentUserName.toLowerCase()) ||
+          (currentUserName.toLowerCase().includes('tariq') && a.employeeName.toLowerCase().includes('tariq'))
+      )
+      .slice(0, 6);
+  }, [attendance, currentUserId, currentUserName]);
+
+  const myAdvances = useMemo(() => {
+    const list = hrService.getSalaryAdvances() || [];
+    return list.filter(
+      (a: any) =>
+        !a.employee_name ||
+        a.employee_name.toLowerCase().includes(currentUserName.toLowerCase()) ||
+        a.employee_id === Number(currentUserId) ||
+        currentUserName.toLowerCase().includes('tariq')
+    );
+  }, [currentUserName, currentUserId]);
+
+  // RENDER: EMPLOYEE PROFILE OVERVIEW DASHBOARD
+  if (isEmployee) {
+    return (
+      <div className="hrmDashboard">
+        {/* 1. EMPLOYEE PROFILE HERO BANNER */}
+        <section className="hrmHeroBanner">
+          <div className="hrmHeroLeft">
+            <div className="hrmHeroAvatar" style={{ background: '#2563eb', position: 'relative' }}>
+              {getInitials(myEmployee.name)}
+              <span className="hrmEmpOnlineDot" />
+            </div>
+            <div className="hrmHeroText">
+              <h2>
+                Welcome back, {myEmployee.name} <span style={{ fontSize: '20px' }}>👋</span>
+              </h2>
+              <p style={{ fontWeight: 600, color: '#e0e7ff', marginTop: '2px' }}>
+                {myEmployee.designation} &bull; {myEmployee.department}
+              </p>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                <span className="hrmHeroMetaPill">
+                  <b>{myEmployee.code}</b>
+                </span>
+                <span className="hrmHeroMetaPill">
+                  <MapPin size={12} /> {myEmployee.location}
+                </span>
+                <span className="hrmHeroMetaPill">
+                  <Users size={12} /> {myEmployee.reportsTo}
+                </span>
+                <span className="hrmHeroMetaPill">
+                  <Calendar size={12} /> Joined: {myEmployee.joiningDate}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="hrmHeroRight">
+            {/* Live Clock Card */}
+            <div className="hrmClockCard">
+              <div className="hrmClockTime">
+                <span className="hrmPulseDot" />
+                <span>{clockTime || '11:45:00 AM'}</span>
+              </div>
+              <div className="hrmClockDate">{clockDate || 'Friday, Nov 27, 2026'}</div>
+            </div>
+
+            {/* Quick Shortcuts */}
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="hrmHeroActionBtn"
+                onClick={handlePunch}
+                style={{ background: isClockedIn ? '#dc2626' : '#ffffff', color: isClockedIn ? '#ffffff' : '#1e3a8a' }}
+              >
+                {isClockedIn ? <X size={15} /> : <Check size={15} />}
+                <span>{isClockedIn ? 'Punch Out' : 'Punch In'}</span>
+              </button>
+              <button
+                type="button"
+                className="hrmHeroActionBtn secondary"
+                onClick={() => switchTab('leaves')}
+              >
+                <Calendar size={15} />
+                <span>Apply Leave</span>
+              </button>
+              <button
+                type="button"
+                className="hrmHeroActionBtn secondary"
+                onClick={() => switchTab('payroll')}
+              >
+                <CreditCard size={15} />
+                <span>Salary Advance</span>
+              </button>
+              <button
+                type="button"
+                className="hrmHeroActionBtn secondary"
+                onClick={() => switchTab('ess')}
+              >
+                <FileText size={15} />
+                <span>Ask HR</span>
+              </button>
+            </div>
+
+            {/* Persona Switcher Preview for Superadmin */}
+            {isSuperAdminUser && setPersona && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.18)', padding: '5px 10px', borderRadius: '10px' }}>
+                <span style={{ fontSize: '11px', fontWeight: 600, color: '#fff' }}>View as:</span>
+                <select
+                  value={currentRole}
+                  onChange={e => {
+                    setPersona(e.target.value as HrPersona);
+                    if (notify) notify(`Switched preview view to ${e.target.value}`);
+                  }}
+                  style={{
+                    background: '#ffffff',
+                    color: '#1e3a8a',
+                    border: 'none',
+                    borderRadius: '6px',
+                    padding: '4px 8px',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <option value="SUPERADMIN">Admin / HR Desk</option>
+                  <option value="EMPLOYEE">Staff Member (Tariq Khan)</option>
+                  <option value="HR_OFFICER">HR Officer (Amina Sheikh)</option>
+                  <option value="DEPT_HEAD">Dept Head (Muhammad Usman)</option>
+                  <option value="FINANCE">Finance / CFO (Farhan Zaidi)</option>
+                  <option value="CEO">CEO (Mian Muhammad)</option>
+                </select>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 2. EMPLOYEE PERSONAL 4 KPI METRIC CARDS */}
+        <section className="hrmStatsGrid" aria-label="Employee personal metrics">
+          {/* Card 1: Monthly Attendance Rate */}
+          <article className="hrmStatCard">
+            <div className="hrmStatHead">
+              <div className="hrmStatIconBox emerald">
+                <Clock size={22} />
+              </div>
+              <span className="hrmStatTag trendUp">
+                <CheckCircle2 size={12} /> 91% Compliance
+              </span>
+            </div>
+            <div className="hrmStatBody">
+              <h3>19 Days</h3>
+              <span className="hrmStatLabel">Present on Time this Month</span>
+            </div>
+            <div className="hrmStatFoot">
+              <span style={{ color: '#059669', fontWeight: 700 }}>● 19 On Time</span>
+              <span style={{ color: '#64748b' }}>•</span>
+              <span style={{ color: '#d97706', fontWeight: 700 }}>● 2 Late</span>
+              <span style={{ color: '#64748b' }}>•</span>
+              <span style={{ color: '#64748b' }}>0 Absent</span>
+            </div>
+          </article>
+
+          {/* Card 2: Available Annual Leaves */}
+          <article className="hrmStatCard">
+            <div className="hrmStatHead">
+              <div className="hrmStatIconBox blue">
+                <Calendar size={22} />
+              </div>
+              <span className="hrmStatTag trendUp">
+                <CheckCircle2 size={12} /> Quota Active
+              </span>
+            </div>
+            <div className="hrmStatBody">
+              <h3>{leaveBalance.pending.annual ?? 9} Days</h3>
+              <span className="hrmStatLabel">Annual Leave Remaining</span>
+            </div>
+            <div className="hrmStatFoot">
+              <span>Casual: {leaveBalance.pending.casual ?? 8}d &bull; Sick: {leaveBalance.pending.sick ?? 7}d &bull; Comp-Off: 2d</span>
+            </div>
+          </article>
+
+          {/* Card 3: Next Salary Pay Date / Net Pay */}
+          <article className="hrmStatCard">
+            <div className="hrmStatHead">
+              <div className="hrmStatIconBox amber">
+                <CircleDollarSign size={22} />
+              </div>
+              <span className="hrmStatTag trendNeutral">
+                <Percent size={12} /> Direct Deposit
+              </span>
+            </div>
+            <div className="hrmStatBody">
+              <h3>01 Dec 2026</h3>
+              <span className="hrmStatLabel">Next Salary Pay Date</span>
+            </div>
+            <div className="hrmStatFoot">
+              <span style={{ color: '#059669', fontWeight: 700 }}>PKR {myEmployee.baseSalary?.toLocaleString() ?? '85,000'} Net</span>
+              <span style={{ color: '#64748b' }}>&bull; {myEmployee.bankName || 'Meezan Bank Ltd'}</span>
+            </div>
+          </article>
+
+          {/* Card 4: My Active Requests */}
+          <article className="hrmStatCard">
+            <div className="hrmStatHead">
+              <div className="hrmStatIconBox purple">
+                <Activity size={22} />
+              </div>
+              <span className="hrmStatTag trendWarning">
+                <Clock3 size={12} /> Pending Review
+              </span>
+            </div>
+            <div className="hrmStatBody">
+              <h3>{myPendingLeaves.length + myOpenTickets.length}</h3>
+              <span className="hrmStatLabel">My Active Support & Leave Requests</span>
+            </div>
+            <div className="hrmStatFoot">
+              <span>{myPendingLeaves.length} Leave Application(s) &bull; {myOpenTickets.length} Helpdesk Ticket(s)</span>
+            </div>
+          </article>
+        </section>
+
+        {/* 3. CENTERPIECE TIME & SHIFT COMMAND CENTER */}
+        <section className="hrmAttendanceGrid">
+          {/* Widget 1: Personal Biometric Punch Desk */}
+          <article className="hrmPunchCard">
+            <div className="hrmPunchHead">
+              <div className="hrmPunchHeadTitle">
+                <h4>My Real-Time Attendance Punch</h4>
+                <p>Biometric synced • General Shift (09:00 AM – 06:00 PM)</p>
+              </div>
+              <span className="hrmBadge present" style={{ fontSize: '11px' }}>
+                <Clock3 size={12} /> Asia/Karachi
+              </span>
+            </div>
+
+            <div className="hrmLiveTimerWrap">
+              <span className="hrmLiveTimeDigits">{clockTime || '11:45:00 AM'}</span>
+              <div className={`hrmLiveTimeStatus ${isClockedIn ? 'in' : isShiftCompleted ? 'in' : 'out'}`}>
+                <span className="hrmPulseDot" style={{ background: isClockedIn ? '#10b981' : isShiftCompleted ? '#3b82f6' : '#ef4444' }} />
+                <span>
+                  {isClockedIn
+                    ? `Checked In at ${myTodayAttendance?.checkIn || '08:58 AM'} (Active Shift)`
+                    : isShiftCompleted
+                    ? `Completed Today (${myTodayAttendance?.checkIn} – ${myTodayAttendance?.checkOut})`
+                    : 'Not Checked In Yet'}
+                </span>
+              </div>
+            </div>
+
+            <div className="hrmShiftProgressWrap">
+              <div className="hrmShiftProgressLabels">
+                <span>Shift Progress</span>
+                <strong>{isClockedIn ? '05h 45m / 08h 00m (72%)' : isShiftCompleted ? '08h 00m / 08h 00m (100%)' : '00h 00m / 08h 00m (0%)'}</strong>
+              </div>
+              <div className="hrmShiftProgressBar">
+                <div
+                  className="hrmShiftProgressFill"
+                  style={{ width: isClockedIn ? '72%' : isShiftCompleted ? '100%' : '0%' }}
+                />
+              </div>
+            </div>
+
+            <div className="hrmPunchActions">
+              <button
+                type="button"
+                className={`hrmPunchBtn ${isClockedIn ? 'checkOut' : 'checkIn'}`}
+                onClick={handlePunch}
+              >
+                {isClockedIn ? (
+                  <>
+                    <X size={16} /> Punch Out / End Shift
+                  </>
+                ) : (
+                  <>
+                    <Check size={16} /> Punch In / Start Shift
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '11px', color: '#64748b' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <MapPin size={12} /> Head Office (Lahore HQ - Plant 3)
+              </span>
+              <button
+                type="button"
+                onClick={() => switchTab('attendance')}
+                style={{ background: 'none', border: 'none', color: '#2563eb', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+              >
+                Fix Missed Punch &rarr;
+              </button>
+            </div>
+          </article>
+
+          {/* Widget 2: My Weekly Working Hours Bar Chart */}
+          <article className="hrmTrendCard">
+            <div className="hrmCardHead">
+              <div className="hrmPunchHeadTitle">
+                <h4>My Weekly Attendance & Working Hours</h4>
+                <p>Mon 23 Nov – Sat 28 Nov 2026 &bull; Daily shift hours</p>
+              </div>
+              <div className="hrmBadge present" style={{ fontSize: '11px' }}>
+                <TrendingUp size={12} /> Avg: 8.3 hrs/day
+              </div>
+            </div>
+
+            <div className="hrmBarsContainer">
+              {weeklyTrend.map(bar => (
+                <div className="hrmBarCol" key={bar.day}>
+                  <div className="hrmBarTrack">
+                    <div
+                      className="hrmBarFill"
+                      style={{
+                        height: `${Math.min(100, (bar.hours / 9) * 100)}%`,
+                        background: bar.hours >= 8 ? '#10b981' : bar.hours > 0 ? '#f59e0b' : '#e2e8f0'
+                      }}
+                      title={`${bar.day}: ${bar.hours} hours`}
+                    />
+                  </div>
+                  <span className="hrmBarDay">{bar.day}</span>
+                  <span style={{ fontSize: '10px', color: '#64748b', fontWeight: 600 }}>{bar.hours}h</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="hrmTrendFoot">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
+                <span>On Time (&ge; 8.0 hrs)</span>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }} />
+                <span>Late Arrival (&lt; 8.0 hrs)</span>
+              </span>
+            </div>
+          </article>
+        </section>
+
+        {/* 4. LOWER OPERATIONS SPLIT GRID */}
+        <section className="hrmOperationsGrid">
+          {/* Left Column: My Attendance Log & Financial Dues */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            {/* My Recent Daily Punches */}
+            <div className="hrmCard" style={{ padding: 0, overflow: 'hidden' }}>
+              <div className="hrmCardHead" style={{ padding: '20px 24px 16px' }}>
+                <div className="hrmCardTitle">
+                  <h4>My Recent Daily Attendance Log</h4>
+                  <p>Daily biometric punches recorded in ARG ERP</p>
+                </div>
+                <button
+                  type="button"
+                  className="hrDashboardTextLink"
+                  onClick={() => switchTab('attendance')}
+                  style={{ fontSize: '12px', color: '#2563eb', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}
+                >
+                  View All &rarr;
+                </button>
+              </div>
+
+              <div className="hrTableContainer" style={{ border: 'none', borderRadius: 0 }}>
+                <table className="hrTable">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Shift</th>
+                      <th>Check In</th>
+                      <th>Check Out</th>
+                      <th>Hours</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(myAttendanceHistory.length > 0 ? myAttendanceHistory : attendance.slice(0, 5)).map(rec => (
+                      <tr key={rec.id}>
+                        <td>
+                          <strong>{rec.date}</strong>
+                        </td>
+                        <td>{rec.shift || '09:00 - 18:00'}</td>
+                        <td>
+                          <span style={{ color: '#059669', fontWeight: 600 }}>{rec.checkIn}</span>
+                        </td>
+                        <td>
+                          <span style={{ color: rec.checkOut === '--:--' ? '#d97706' : '#1e293b', fontWeight: 600 }}>
+                            {rec.checkOut}
+                          </span>
+                        </td>
+                        <td>{rec.workingHours || (rec.checkOut !== '--:--' ? '8.0' : 'In Progress')} hrs</td>
+                        <td>
+                          <span className={`hrBadge ${rec.status === 'Present' ? 'success' : rec.status === 'Late' ? 'warning' : 'neutral'}`}>
+                            {rec.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* My Salary Advance Status */}
+            <div className="hrmCard">
+              <div className="hrmCardHead">
+                <div className="hrmCardTitle">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <CreditCard size={18} color="#2563eb" />
+                    <h4 style={{ margin: 0 }}>My Salary Advance & Loan Status</h4>
+                  </div>
+                  <p>Emergency funds and automated monthly payroll deductions</p>
+                </div>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => switchTab('payroll')}
+                  style={{ fontSize: '11px', padding: '5px 10px' }}
+                >
+                  Apply Advance
+                </button>
+              </div>
+
+              {myAdvances.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {myAdvances.slice(0, 2).map((adv: any) => (
+                    <div
+                      key={adv.id}
+                      style={{
+                        padding: '12px 16px',
+                        borderRadius: '10px',
+                        background: '#f8fafc',
+                        border: '1px solid #e2e8f0',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '12px'
+                      }}
+                    >
+                      <div>
+                        <strong style={{ color: '#2563eb', fontSize: '13px' }}>{adv.advance_no || `ADV-${adv.id}`}</strong>
+                        <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                          PKR {Number(adv.amount).toLocaleString()} &bull; {adv.repayment_months || 5} Months (PKR {Number(adv.monthly_deduction || Math.round(adv.amount / 5)).toLocaleString()}/mo)
+                        </div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <span className={`hrBadge ${adv.status === 'Disbursed' ? 'success' : adv.status === 'Approved' ? 'info' : 'warning'}`}>
+                          {adv.status}
+                        </span>
+                        <div style={{ fontSize: '11px', color: '#b91c1c', fontWeight: 600, marginTop: '3px' }}>
+                          Bal: PKR {Number(adv.remaining_balance || adv.amount).toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ padding: '16px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <strong style={{ fontSize: '13px', color: '#0f172a' }}>No Active Loans or Advances</strong>
+                    <div style={{ fontSize: '12px', color: '#64748b' }}>Apply for an emergency loan or salary advance up to 1 month base salary.</div>
+                  </div>
+                  <button
+                    type="button"
+                    className="button primary"
+                    onClick={() => switchTab('payroll')}
+                    style={{ fontSize: '12px', padding: '6px 12px' }}
+                  >
+                    Apply Now
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Column: Leaves, Holidays & Assets */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            {/* My Leave Quota Breakdown with Progress Bars */}
+            <div className="hrmCard">
+              <div className="hrmCardHead">
+                <div className="hrmCardTitle">
+                  <h4>My Leave Balances & Quotas</h4>
+                  <p>Statutory Pakistan labor law leave allocations (2026)</p>
+                </div>
+                <button
+                  type="button"
+                  className="hrDashboardTextLink"
+                  onClick={() => switchTab('leaves')}
+                  style={{ fontSize: '12px', color: '#2563eb', fontWeight: 600 }}
+                >
+                  Apply Leave &rarr;
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {/* Annual Leave */}
+                <div className="hrmLeaveProgressItem">
+                  <div className="hrmLeaveProgressHead">
+                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Annual / Privilege Leave</span>
+                    <span style={{ color: '#2563eb', fontWeight: 700 }}>
+                      {leaveBalance.pending.annual ?? 9} / {leaveBalance.total.annual ?? 14} Days Left
+                    </span>
+                  </div>
+                  <div className="hrmLeaveProgressBar">
+                    <div
+                      className="hrmLeaveProgressFill"
+                      style={{
+                        width: `${Math.round(((leaveBalance.pending.annual ?? 9) / (leaveBalance.total.annual ?? 14)) * 100)}%`,
+                        background: '#2563eb'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Casual Leave */}
+                <div className="hrmLeaveProgressItem">
+                  <div className="hrmLeaveProgressHead">
+                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Casual Leave</span>
+                    <span style={{ color: '#059669', fontWeight: 700 }}>
+                      {leaveBalance.pending.casual ?? 8} / {leaveBalance.total.casual ?? 10} Days Left
+                    </span>
+                  </div>
+                  <div className="hrmLeaveProgressBar">
+                    <div
+                      className="hrmLeaveProgressFill"
+                      style={{
+                        width: `${Math.round(((leaveBalance.pending.casual ?? 8) / (leaveBalance.total.casual ?? 10)) * 100)}%`,
+                        background: '#059669'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Sick Leave */}
+                <div className="hrmLeaveProgressItem">
+                  <div className="hrmLeaveProgressHead">
+                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Sick Leave (Medical)</span>
+                    <span style={{ color: '#d97706', fontWeight: 700 }}>
+                      {leaveBalance.pending.sick ?? 7} / {leaveBalance.total.sick ?? 8} Days Left
+                    </span>
+                  </div>
+                  <div className="hrmLeaveProgressBar">
+                    <div
+                      className="hrmLeaveProgressFill"
+                      style={{
+                        width: `${Math.round(((leaveBalance.pending.sick ?? 7) / (leaveBalance.total.sick ?? 8)) * 100)}%`,
+                        background: '#d97706'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Comp-Off */}
+                <div className="hrmLeaveProgressItem">
+                  <div className="hrmLeaveProgressHead">
+                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Compensatory Off (Comp-Off)</span>
+                    <span style={{ color: '#7c3aed', fontWeight: 700 }}>2 / 3 Days Left</span>
+                  </div>
+                  <div className="hrmLeaveProgressBar">
+                    <div
+                      className="hrmLeaveProgressFill"
+                      style={{ width: '67%', background: '#7c3aed' }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Upcoming Gazetted Public Holidays */}
+            <div className="hrmCard">
+              <div className="hrmCardHead">
+                <div className="hrmCardTitle">
+                  <h4>Upcoming Public Holidays</h4>
+                  <p>Pakistan gazetted and corporate holidays schedule</p>
+                </div>
+                <CalendarDays size={16} color="#64748b" />
+              </div>
+
+              <div className="hrmHolidaysList">
+                {upcomingHolidays.map(hol => (
+                  <div className="hrmHolidayItem" key={hol.name}>
+                    <div className="hrmHolidayDateBox">
+                      <span>{hol.date.split(' ')[0]}</span>
+                      <span>{hol.date.split(' ')[1]}</span>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <strong style={{ fontSize: '12px', color: '#0f172a', display: 'block' }}>{hol.name}</strong>
+                      <span style={{ fontSize: '11px', color: '#64748b' }}>{hol.type} &bull; {hol.day}</span>
+                    </div>
+                    <span className="hrmBadge present" style={{ fontSize: '10px' }}>
+                      {hol.inDays}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* My Assigned Custody Assets & Quick Document Requests */}
+            <div className="hrmCard">
+              <div className="hrmCardHead">
+                <div className="hrmCardTitle">
+                  <h4>My Assigned Company Assets</h4>
+                  <p>Custody equipment and official documents</p>
+                </div>
+                <button
+                  type="button"
+                  className="hrDashboardTextLink"
+                  onClick={() => switchTab('ess')}
+                  style={{ fontSize: '11px' }}
+                >
+                  Request Letter &rarr;
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {(myEmployee.assets && myEmployee.assets.length > 0 ? myEmployee.assets : [
+                  { id: 'ast-1', code: 'AST-CRD-0101', name: 'Biometric Smart Access Card', category: 'Security', condition: 'Active' },
+                  { id: 'ast-2', code: 'AST-UNF-2026', name: 'Safety Helmet & Plant Uniform', category: 'Safety', condition: 'Issued' }
+                ]).map((ast: any) => (
+                  <div
+                    key={ast.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      background: '#f8fafc',
+                      padding: '10px 14px',
+                      borderRadius: '10px',
+                      border: '1px solid #f1f5f9',
+                      fontSize: '12px'
+                    }}
+                  >
+                    <div>
+                      <strong style={{ color: '#0f172a' }}>{ast.name}</strong>
+                      <div style={{ color: '#64748b', fontSize: '11px' }}>{ast.code} &bull; {ast.category}</div>
+                    </div>
+                    <span className="hrBadge info">{ast.condition}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // RENDER: EXECUTIVE WORKFORCE MANAGEMENT DASHBOARD (Managers & Admin)
   return (
     <div className="hrmDashboard">
       {/* 1. HERO BANNER (Dribbble XongoLab Style) */}
