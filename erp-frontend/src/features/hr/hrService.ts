@@ -1324,6 +1324,70 @@ export const hrService = {
   },
 
   getAttendance: (): AttendanceRecord[] => loadOrSeed(KEY_ATTENDANCE, INITIAL_ATTENDANCE),
+  getPunchOverrides: (): Record<string, Partial<AttendanceRecord>> => {
+    try {
+      const raw = localStorage.getItem('arg_hr_punch_overrides_v1');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  },
+  setPunchOverride: (employeeId: string, dateStr: string, patch: Partial<AttendanceRecord>): void => {
+    try {
+      const all = hrService.getPunchOverrides();
+      const key = `${employeeId}_${dateStr}`;
+      all[key] = { ...(all[key] || {}), ...patch, employeeId, date: dateStr };
+      localStorage.setItem('arg_hr_punch_overrides_v1', JSON.stringify(all));
+    } catch (e) {
+      console.error('Failed to save punch override', e);
+    }
+  },
+  applyPunchOverrides: (records: AttendanceRecord[], employeeId: string, employeeName?: string, department?: string): AttendanceRecord[] => {
+    const overrides = hrService.getPunchOverrides();
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+    const key = `${employeeId}_${today}`;
+    const patch = overrides[key];
+    if (!patch) return records;
+
+    let matched = false;
+    const updated = records.map(r => {
+      const isSameUser =
+        r.employeeId === employeeId ||
+        (employeeName && r.employeeName.toLowerCase() === employeeName.toLowerCase());
+      if (r.date === today && isSameUser) {
+        matched = true;
+        return {
+          ...r,
+          ...patch,
+          employeeId: r.employeeId || employeeId
+        };
+      }
+      return r;
+    });
+
+    if (!matched && patch.checkIn) {
+      const newRec: AttendanceRecord = {
+        id: patch.id || `att-${Date.now()}`,
+        employeeId,
+        employeeCode: patch.employeeCode || `ARG-EMP-${String(employeeId).padStart(4, '0')}`,
+        employeeName: patch.employeeName || employeeName || 'Staff Member',
+        department: patch.department || department || 'General',
+        date: today,
+        shift: patch.shift || '09:00 AM - 06:00 PM',
+        checkIn: patch.checkIn,
+        checkOut: patch.checkOut || '--:--',
+        workingHours: patch.workingHours ?? 0,
+        lateMinutes: patch.lateMinutes ?? 0,
+        overtimeHours: 0,
+        status: patch.status || 'Present',
+        location: patch.location || 'Lahore HQ Web Portal',
+        ipAddress: '192.168.1.104'
+      };
+      return [newRec, ...updated];
+    }
+
+    return updated;
+  },
   punchIn: (employeeId: string, locationStr: string = 'Web Check-In'): AttendanceRecord => {
     const records = hrService.getAttendance();
     const emp = hrService.getEmployees().find(e => e.id === employeeId);

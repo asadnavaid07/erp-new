@@ -490,7 +490,18 @@ def check_in(
         HrAttendanceRecord.attendance_date == now.date(),
     ).first()
     if existing:
-        raise HTTPException(status_code=409, detail="You have already checked in today")
+        if existing.check_out is None:
+            raise HTTPException(status_code=409, detail="You have already checked in today")
+        location = payload.location.strip()
+        if not location:
+            raise HTTPException(status_code=422, detail="Check-in location is required")
+        existing.check_in = now
+        existing.check_out = None
+        existing.location = location
+        existing.status = "Present"
+        db.commit()
+        db.refresh(existing)
+        return _attendance_response(existing)
     location = payload.location.strip()
     if not location:
         raise HTTPException(status_code=422, detail="Check-in location is required")

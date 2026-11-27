@@ -170,8 +170,17 @@ export const HRWorkspace: React.FC<Props> = ({
       api<{ payload: JobOpening[] | null }>('/api/hr/portal-data/jobs'),
       api<{ payload: CandidateApplicant[] | null }>('/api/hr/portal-data/candidates'),
     ]) : [];
-    if (attendanceResult.status === 'fulfilled') setAttendance(attendanceResult.value);
-    else { setAttendance([]); console.error('HR attendance could not be loaded', attendanceResult.reason); }
+    if (attendanceResult.status === 'fulfilled') {
+      const mergedAtt = hrService.applyPunchOverrides(
+        attendanceResult.value,
+        activeUserId,
+        currentUser?.username
+      );
+      setAttendance(mergedAtt);
+    } else {
+      setAttendance(hrService.applyPunchOverrides(hrService.getAttendance(), activeUserId, currentUser?.username));
+      console.error('HR attendance could not be loaded', attendanceResult.reason);
+    }
     if (leaveResult.status === 'fulfilled') setLeaves(leaveResult.value);
     else { setLeaves([]); console.error('HR leave requests could not be loaded', leaveResult.reason); }
     if (ticketResult.status === 'fulfilled') setTickets(ticketResult.value);

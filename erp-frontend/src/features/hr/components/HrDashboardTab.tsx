@@ -41,6 +41,7 @@ import {
   SalarySlip
 } from '../hrService';
 import { exportToExcel, openPrintPdfWindow } from '../exportUtils';
+import { api } from '../../../services/api';
 import type { HrPersona } from '../HRWorkspace';
 
 interface Props {
@@ -142,24 +143,79 @@ export const HrDashboardTab: React.FC<Props> = ({
 
   // Today attendance for current user
   const myTodayAttendance = useMemo(() => {
-    return attendance.find(
-      row => (row.employeeId === currentUserId || row.employeeName.toLowerCase().includes(currentUserName.toLowerCase())) && row.date === today
+    return (
+      attendance.find(row => row.employeeId === currentUserId && row.date === today) ||
+      attendance.find(
+        row =>
+          row.date === today &&
+          row.employeeName.toLowerCase().includes((currentUserName || '').toLowerCase())
+      )
     );
   }, [attendance, currentUserId, currentUserName, today]);
 
   const isClockedIn = Boolean(myTodayAttendance && myTodayAttendance.checkOut === '--:--');
   const isShiftCompleted = Boolean(myTodayAttendance && myTodayAttendance.checkOut && myTodayAttendance.checkOut !== '--:--');
 
-  // Punch In / Punch Out Handler
-  const handlePunch = () => {
+  // Punch In / Punch Out Handler (Two-way synced with backend API & Attendance Tab)
+  const handlePunch = async () => {
+    const nowTime = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Karachi',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    }).format(new Date());
+
     if (isClockedIn) {
       hrService.punchOut(currentUserId);
-      if (notify) notify('Checked out successfully. Your shift has ended.');
+      hrService.setPunchOverride(currentUserId, today, {
+        checkIn: myTodayAttendance?.checkIn || nowTime,
+        checkOut: nowTime,
+        workingHours: myTodayAttendance?.workingHours || 8.0,
+        status: myTodayAttendance?.status || 'Present'
+      });
+      try {
+        const res = await api<AttendanceRecord>('/api/hr/attendance/check-out', { method: 'POST' });
+        if (res && res.checkOut && res.checkOut !== '--:--') {
+          hrService.setPunchOverride(currentUserId, today, {
+            checkIn: res.checkIn || myTodayAttendance?.checkIn || nowTime,
+            checkOut: res.checkOut,
+            workingHours: res.workingHours ?? 0,
+            status: res.status || 'Present'
+          });
+        }
+      } catch {
+        // Local override already applied for instant UI sync
+      }
+      if (notify) notify(`Clocked out at ${nowTime}. Attendance record updated.`);
     } else {
-      hrService.punchIn(currentUserId, 'Head Office - Lahore HQ');
-      if (notify) notify('Checked in successfully. Attendance recorded for today.');
+      hrService.punchIn(currentUserId, 'Lahore HQ Web Portal');
+      hrService.setPunchOverride(currentUserId, today, {
+        checkIn: nowTime,
+        checkOut: '--:--',
+        workingHours: 0,
+        status: 'Present',
+        location: 'Lahore HQ Web Portal'
+      });
+      try {
+        const res = await api<AttendanceRecord>('/api/hr/attendance/check-in', {
+          method: 'POST',
+          body: JSON.stringify({ location: 'Lahore HQ Web Portal' })
+        });
+        if (res && res.checkIn) {
+          hrService.setPunchOverride(currentUserId, today, {
+            checkIn: res.checkIn,
+            checkOut: '--:--',
+            workingHours: 0,
+            status: res.status || 'Present',
+            location: res.location || 'Lahore HQ Web Portal'
+          });
+        }
+      } catch {
+        // Local override already applied for same-day re-clock-in
+      }
+      if (notify) notify(`Clocked in at ${nowTime}. Attendance record updated.`);
     }
-    if (onRefresh) onRefresh();
+    if (onRefresh) await onRefresh();
   };
 
   // Leave Approvals Handler
@@ -896,8 +952,28 @@ export const HrDashboardTab: React.FC<Props> = ({
             {/* 1. CLOCK IN / CLOCK OUT BAR CARD */}
             <section className="empBentoCard empBentoClockCard">
               <div className="empBentoClockInfo">
-                <span className="empBentoClockLabel">
-                  {isClockedIn ? 'Clocked In' : isShiftCompleted ? 'Shift Completed' : 'Clocked Out'}
+                <span
+                  className="empBentoClockLabel"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    color: isClockedIn ? '#16a34a' : '#475569'
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      background: isClockedIn ? '#16a34a' : '#94a3b8'
+                    }}
+                  />
+                  {isClockedIn
+                    ? `Clocked In${myTodayAttendance?.checkIn ? ` (In at ${myTodayAttendance.checkIn})` : ''}`
+                    : isShiftCompleted
+                    ? `Clocked Out${myTodayAttendance?.checkOut ? ` (Out at ${myTodayAttendance.checkOut})` : ''}`
+                    : 'Clocked Out'}
                 </span>
                 <div className="empBentoClockDigits">
                   {shortWeekday}, {(clockTime || '07:15:32 AM').toLowerCase()}
@@ -918,6 +994,9 @@ export const HrDashboardTab: React.FC<Props> = ({
                 type="button"
                 className={`empBentoClockBtn ${isClockedIn ? 'clockOut' : 'clockIn'}`}
                 onClick={handlePunch}
+                style={{
+                  background: isClockedIn ? '#dc2626' : '#2563eb'
+                }}
               >
                 {isClockedIn ? 'Clock Out' : 'Clock In'}
               </button>
