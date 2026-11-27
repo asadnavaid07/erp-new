@@ -271,12 +271,15 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <Heart size={18} color="#e11d48" />
-              <strong style={{ fontSize: '14px', color: '#0f172a' }}>Hospitalization & Major Medical</strong>
+          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Heart size={18} color="#e11d48" />
+                <strong style={{ fontSize: '15px', color: '#0f172a', fontWeight: 700 }}>Hospitalization & Major Medical</strong>
+              </div>
+              <span className="hrBadge info" style={{ fontSize: '10px' }}>Jubilee Life</span>
             </div>
-            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#334155', lineHeight: '1.6' }}>
+            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#334155', lineHeight: '1.7' }}>
               <li>Room Limit: Private AC Room up to PKR 25,000 / day</li>
               <li>Surgical & ICU Charges: 100% covered within policy ceiling</li>
               <li>Pre & Post Hospitalization: 30 days medicine & investigations</li>
@@ -284,12 +287,15 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
             </ul>
           </div>
 
-          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <ShieldCheck size={18} color="#059669" />
-              <strong style={{ fontSize: '14px', color: '#0f172a' }}>Group Term Life & Disability Cover</strong>
+          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <ShieldCheck size={18} color="#059669" />
+                <strong style={{ fontSize: '15px', color: '#0f172a', fontWeight: 700 }}>Group Term Life & Disability Cover</strong>
+              </div>
+              <span className="hrBadge success" style={{ fontSize: '10px' }}>Active Policy</span>
             </div>
-            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#334155', lineHeight: '1.6' }}>
+            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#334155', lineHeight: '1.7' }}>
               <li>Natural Life Cover: 36 Months gross salary (up to PKR 5,000,000)</li>
               <li>Accidental Death & Dismemberment: 2x basic cover</li>
               <li>Permanent Total Disability: Lump sum settlement benefit</li>

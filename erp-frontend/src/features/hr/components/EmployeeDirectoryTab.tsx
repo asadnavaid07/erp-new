@@ -202,18 +202,19 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '280px' }}>
             <div style={{ position: 'relative', flex: 1 }}>
-              <Search size={16} style={{ position: 'absolute', left: '10px', top: '10px', color: '#64748b' }} />
+              <Search size={16} style={{ position: 'absolute', left: '12px', top: '11px', color: '#64748b' }} />
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search by name, employee code, or role..."
+                placeholder="Search staff by name, code, designation or department..."
                 style={{
                   width: '100%',
-                  padding: '8px 12px 8px 34px',
-                  borderRadius: '6px',
+                  padding: '9px 12px 9px 36px',
+                  borderRadius: '10px',
                   border: '1px solid #cbd5e1',
-                  fontSize: '13px'
+                  fontSize: '13px',
+                  background: '#ffffff'
                 }}
               />
             </div>
@@ -221,11 +222,13 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
               value={deptFilter}
               onChange={e => setDeptFilter(e.target.value)}
               style={{
-                padding: '8px 12px',
-                borderRadius: '6px',
+                padding: '9px 14px',
+                borderRadius: '10px',
                 border: '1px solid #cbd5e1',
                 fontSize: '13px',
-                background: '#fff'
+                background: '#ffffff',
+                fontWeight: 500,
+                color: '#1e293b'
               }}
             >
               {departments.map(d => (
@@ -236,12 +239,11 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
             </select>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{ display: 'flex', background: '#f1f5f9', padding: '3px', borderRadius: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="hrSegmentedControl">
               <button
                 type="button"
                 className={`hrTabBtn ${viewMode === 'cards' ? 'active' : ''}`}
-                style={{ padding: '6px 10px', fontSize: '12px' }}
                 onClick={() => setViewMode('cards')}
               >
                 Cards
@@ -249,7 +251,6 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
               <button
                 type="button"
                 className={`hrTabBtn ${viewMode === 'table' ? 'active' : ''}`}
-                style={{ padding: '6px 10px', fontSize: '12px' }}
                 onClick={() => setViewMode('table')}
               >
                 Table
@@ -257,7 +258,6 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
               <button
                 type="button"
                 className={`hrTabBtn ${viewMode === 'orgChart' ? 'active' : ''}`}
-                style={{ padding: '6px 10px', fontSize: '12px' }}
                 onClick={() => setViewMode('orgChart')}
               >
                 <GitBranch size={13} /> Team Tree
@@ -265,7 +265,6 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
               <button
                 type="button"
                 className={`hrTabBtn ${viewMode === 'deptHierarchy' ? 'active' : ''}`}
-                style={{ padding: '6px 10px', fontSize: '12px' }}
                 onClick={() => setViewMode('deptHierarchy')}
               >
                 <Layers size={13} /> Dept Hierarchy
@@ -522,49 +521,49 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
           {filteredEmployees.map(emp => (
             <div
               key={emp.id}
-              className="hrSectionCard"
+              className="empCard"
               style={{
-                cursor: 'pointer',
-                transition: 'transform 0.1s ease, box-shadow 0.1s ease',
-                borderLeft: emp.id === currentUserId ? '4px solid #059669' : '1px solid #dbe5f0'
+                borderLeft: emp.id === currentUserId ? '4px solid #059669' : undefined
               }}
               onClick={() => setSelectedEmp(emp)}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span className="hrAvatar" style={{ width: '42px', height: '42px', fontSize: '15px' }}>
+                  <span className="hrAvatar" style={{ width: '44px', height: '44px', fontSize: '15px' }}>
                     {emp.avatar}
                   </span>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '15px', color: '#0f172a' }}>{emp.name}</h4>
-                    <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>{emp.code}</span>
+                    <h4 style={{ margin: 0, fontSize: '15px', color: '#0f172a', fontWeight: 700 }}>{emp.name}</h4>
+                    <span style={{ fontSize: '11px', color: '#2563eb', fontWeight: 600 }}>{emp.code}</span>
                   </div>
                 </div>
-                <span className="hrBadge success">{emp.status}</span>
+                <span className={`hrBadge ${emp.status === 'Active' ? 'success' : 'neutral'}`}>{emp.status}</span>
               </div>
 
-              <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '10px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#334155' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#64748b' }}>Designation:</span>
-                  <strong>{emp.designation}</strong>
+              <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px', color: '#334155' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#64748b' }}>Role:</span>
+                  <strong style={{ color: '#0f172a' }}>{emp.designation}</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: '#64748b' }}>Department:</span>
-                  <span>{emp.department}</span>
+                  <span style={{ fontWeight: 600, color: '#334155' }}>{emp.department}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: '#64748b' }}>Reports To:</span>
-                  <span>{emp.reportsTo}</span>
+                  <span>{emp.reportsTo || 'Executive Management'}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#64748b' }}>Location:</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#64748b' }}>Office:</span>
                   <span>{emp.location}</span>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', padding: '8px 10px', borderRadius: '6px', fontSize: '11px' }}>
-                <span style={{ color: '#64748b' }}>Assigned Items: <b>{emp.assets.length}</b></span>
-                <span style={{ color: '#123f91', fontWeight: 600 }}>View Full Profile &rarr;</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', padding: '10px 12px', borderRadius: '10px', fontSize: '11px', marginTop: 'auto' }}>
+                <span style={{ color: '#64748b' }}>Assigned Items: <b style={{ color: '#0f172a' }}>{emp.assets.length}</b></span>
+                <span style={{ color: '#2563eb', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                  View Profile &rarr;
+                </span>
               </div>
             </div>
           ))}

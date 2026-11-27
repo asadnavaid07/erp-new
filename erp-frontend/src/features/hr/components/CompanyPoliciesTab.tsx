@@ -306,12 +306,13 @@ Head Office:      ${policy.contactInfo.headOffice}
               key={tab.id}
               type="button"
               onClick={() => setSelectedSection(tab.id as any)}
-              className={`button secondary ${selectedSection === tab.id ? 'primary' : ''}`}
+              className={`button ${selectedSection === tab.id ? 'primary' : 'secondary'}`}
               style={{
                 fontSize: '12px',
-                padding: '6px 12px',
-                borderRadius: '8px',
-                whiteSpace: 'nowrap'
+                padding: '7px 14px',
+                borderRadius: '10px',
+                whiteSpace: 'nowrap',
+                fontWeight: selectedSection === tab.id ? 700 : 500,
               }}
             >
               {tab.label}

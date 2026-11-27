@@ -53,39 +53,42 @@
 /* ---- Header Card ---- */
 .hrPageHeader {
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #dbe5f0;
-  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  padding: 22px 26px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 .hrPortalBadge {
-  background: #123f91;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
   letter-spacing: 0.5px;
 }
 .hrHeaderMeta {
   font-size: 12px;
-  color: #64778d;
+  color: #64748b;
   font-weight: 500;
 }
 .hrPageHeader h2 {
   margin: 6px 0 0 0;
   font-size: 22px;
-  font-weight: 700;
-  color: #152b43;
+  font-weight: 750;
+  color: #0f172a;
+  letter-spacing: -0.3px;
 }
 .hrPageHeader p {
   margin: 4px 0 0 0;
   font-size: 13px;
-  color: #64778d;
+  color: #64748b;
+  line-height: 1.45;
 }
 .hrHeaderActions {
   display: flex;
@@ -93,109 +96,68 @@
   flex-wrap: wrap;
 }
 
-/* ---- Tab Strip Navigation Bar ---- */
-.hrTabStrip {
-  background: #ffffff;
-  border: 1px solid #dbe5f0;
-  border-radius: 10px;
-  padding: 6px;
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.hrTabBtn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
-  border-radius: 7px;
-  border: none;
-  background: transparent;
-  color: #475569;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-.hrTabBtn:hover {
-  background: #f1f5f9;
-  color: #0f172a;
-}
-.hrTabBtn.active {
-  background: #123f91;
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(18, 63, 145, 0.2);
-}
-.hrTabBadge {
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
-  padding: 1px 6px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 700;
-}
-.hrTabBtn:not(.active) .hrTabBadge {
-  background: #e2e8f0;
-  color: #475569;
-}
-
 /* ---- KPI Metric Cards ---- */
 .hrKpiGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 .hrKpiCard {
   background: #ffffff;
-  padding: 16px 18px;
-  border-radius: 10px;
-  border: 1px solid #dbe5f0;
-  border-top: 3px solid var(--accent, #123f91);
+  padding: 18px 22px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--accent, #2563eb);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hrKpiCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
 }
 .hrKpiLabel {
   font-size: 11px;
-  color: #64778d;
-  font-weight: 600;
+  color: #64748b;
+  font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   display: block;
 }
 .hrKpiValue {
-  font-size: 24px;
-  font-weight: 700;
-  color: #152b43;
-  margin-top: 4px;
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 6px;
   display: block;
+  letter-spacing: -0.5px;
 }
 .hrKpiSub {
   font-size: 12px;
-  color: #64778d;
+  color: #64748b;
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
 }
-.hrKpiCard.kpiBlue { --accent: #123f91; }
-.hrKpiCard.kpiBlue .hrKpiValue { color: #123f91; }
+.hrKpiCard.kpiBlue { --accent: #2563eb; }
+.hrKpiCard.kpiBlue .hrKpiValue { color: #1e3a8a; }
 .hrKpiCard.kpiGreen { --accent: #059669; }
-.hrKpiCard.kpiGreen .hrKpiValue { color: #059669; }
+.hrKpiCard.kpiGreen .hrKpiValue { color: #065f46; }
 .hrKpiCard.kpiAmber { --accent: #d97706; }
-.hrKpiCard.kpiAmber .hrKpiValue { color: #d97706; }
+.hrKpiCard.kpiAmber .hrKpiValue { color: #92400e; }
 .hrKpiCard.kpiPurple { --accent: #7c3aed; }
-.hrKpiCard.kpiPurple .hrKpiValue { color: #7c3aed; }
+.hrKpiCard.kpiPurple .hrKpiValue { color: #5b21b6; }
 .hrKpiCard.kpiRose { --accent: #e11d48; }
-.hrKpiCard.kpiRose .hrKpiValue { color: #e11d48; }
+.hrKpiCard.kpiRose .hrKpiValue { color: #9f1239; }
 
 /* ---- Section Panels ---- */
 .hrSectionCard {
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #dbe5f0;
-  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 .hrSectionHead {
   display: flex;
@@ -203,17 +165,19 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
 }
 .hrSectionHead h3 {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
-  color: #152b43;
+  font-weight: 750;
+  color: #0f172a;
 }
 .hrSectionHead p {
   margin: 2px 0 0 0;
-  font-size: 13px;
-  color: #64778d;
+  font-size: 12px;
+  color: #64748b;
 }
 
 /* ---- Tables ---- */
@@ -221,8 +185,9 @@
   width: 100%;
   overflow-x: auto;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 14px;
   background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .hrTable {
@@ -235,13 +200,13 @@
 
 .hrTable thead th {
   background: #f8fafc;
-  padding: 12px 14px;
-  border-bottom: 1px solid #dbe5f0;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
   font-size: 11px;
   font-weight: 700;
   color: #475569;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   height: auto !important;
   white-space: nowrap !important;
   vertical-align: middle;
@@ -254,12 +219,12 @@
 .hrTable tbody td:first-child {
   width: auto !important;
   min-width: unset;
-  padding-left: 14px !important;
+  padding-left: 16px !important;
 }
 
 .hrTable tbody tr {
   border-bottom: 1px solid #f1f5f9;
-  transition: background 0.1s ease;
+  transition: background 0.15s ease;
   height: auto !important;
 }
 
@@ -268,9 +233,9 @@
 }
 
 .hrTable tbody td {
-  padding: 12px 14px;
+  padding: 13px 16px;
   vertical-align: middle;
-  color: #152b43;
+  color: #1e293b;
   height: auto !important;
   white-space: normal !important;
   word-break: normal;
@@ -287,28 +252,28 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
-  border-radius: 999px;
+  padding: 3px 10px;
+  border-radius: 20px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap !important;
   flex-shrink: 0;
 }
 .hrBadge.success {
-  background: #dcfce7;
-  color: #15803d;
+  background: #ecfdf5;
+  color: #059669;
 }
 .hrBadge.warning {
-  background: #fef3c7;
-  color: #b45309;
+  background: #fffbeb;
+  color: #d97706;
 }
 .hrBadge.danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #fef2f2;
+  color: #dc2626;
 }
 .hrBadge.info {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: #eff6ff;
+  color: #2563eb;
 }
 .hrBadge.neutral {
   background: #f1f5f9;
@@ -317,12 +282,12 @@
 
 /* ---- Avatars ---- */
 .hrAvatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #123f91;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #2563eb;
   color: #ffffff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -332,43 +297,53 @@
 
 /* ---- Check-In Panel Widget ---- */
 .hrPunchWidget {
-  background: linear-gradient(135deg, #123f91 0%, #1e56b8 100%);
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 55%, #3b82f6 100%);
   color: #ffffff;
-  border-radius: 12px;
-  padding: 24px;
+  border-radius: 18px;
+  padding: 24px 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 20px;
+  box-shadow: 0 10px 25px -5px rgba(30, 64, 175, 0.25);
+  position: relative;
+  overflow: hidden;
 }
 .hrPunchClock {
   font-size: 32px;
   font-weight: 800;
   letter-spacing: 1px;
-  font-family: monospace;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
 }
 .hrPunchBtn {
   background: #ffffff;
-  color: #123f91;
+  color: #1e3a8a;
   border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 14px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  display: flex;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: transform 0.1s ease;
+  transition: all 0.2s ease;
 }
 .hrPunchBtn:hover {
   transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  background: #f8fafc;
 }
 .hrPunchBtn.punchedIn {
-  background: #ef4444;
+  background: #dc2626;
   color: #ffffff;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.25);
+}
+.hrPunchBtn.punchedIn:hover {
+  background: #b91c1c;
 }
 
 /* ---- Org Chart Tree ---- */
@@ -382,13 +357,18 @@
 }
 .hrOrgNode {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-top: 3px solid #123f91;
-  border-radius: 8px;
-  padding: 12px 18px;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #2563eb;
+  border-radius: 12px;
+  padding: 14px 20px;
   text-align: center;
   min-width: 190px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hrOrgNode:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 .hrOrgNode strong {
   display: block;
@@ -411,38 +391,44 @@
 /* ---- ATS Pipeline Kanban ---- */
 .hrKanban {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
   overflow-x: auto;
+  padding-bottom: 8px;
 }
 .hrKanbanCol {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: 14px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .hrKanbanColHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: #334155;
-  padding-bottom: 8px;
+  font-size: 13px;
+  font-weight: 750;
+  color: #1e293b;
+  padding-bottom: 10px;
   border-bottom: 2px solid #cbd5e1;
 }
 .hrKanbanCard {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hrKanbanCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 .hrKanbanCard h4 {
   margin: 0;
@@ -454,17 +440,17 @@
 /* ---- Salary Slip Modal Preview ---- */
 .hrPayslipPaper {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  padding: 30px;
-  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  padding: 32px;
+  border-radius: 16px;
   max-width: 720px;
   margin: 0 auto;
   font-family: system-ui, -apple-system, sans-serif;
   color: #0f172a;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
 }
 .hrPayslipHeader {
-  border-bottom: 2px solid #123f91;
+  border-bottom: 2px solid #2563eb;
   padding-bottom: 16px;
   margin-bottom: 20px;
   display: flex;
@@ -474,7 +460,8 @@
 .hrPayslipHeader h2 {
   margin: 0;
   font-size: 20px;
-  color: #123f91;
+  color: #1e3a8a;
+  font-weight: 750;
 }
 .hrPayslipGrid {
   display: grid;
@@ -484,49 +471,105 @@
 }
 .hrPayslipBox {
   border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  border-radius: 10px;
   overflow: hidden;
 }
 .hrPayslipBoxHead {
-  background: #f1f5f9;
-  padding: 8px 12px;
+  background: #f8fafc;
+  padding: 10px 14px;
   font-size: 12px;
   font-weight: 700;
   border-bottom: 1px solid #e2e8f0;
+  color: #334155;
 }
 .hrPayslipRow {
   display: flex;
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: 8px 14px;
   font-size: 12px;
   border-bottom: 1px solid #f8fafc;
 }
 .hrPayslipRow.total {
   background: #f8fafc;
   font-weight: 700;
-  border-top: 1px solid #cbd5e1;
+  border-top: 1px solid #e2e8f0;
 }
 .hrPayslipNet {
-  background: #edf3ff;
+  background: #eff6ff;
   border: 1px solid #bfdbfe;
-  padding: 14px 18px;
-  border-radius: 6px;
+  padding: 16px 20px;
+  border-radius: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 16px;
 }
 .hrPayslipNet strong {
-  font-size: 18px;
-  color: #123f91;
+  font-size: 20px;
+  color: #1e3a8a;
+  font-weight: 800;
+}
+
+/* ---- Segmented Controls & Directory Cards ---- */
+.hrSegmentedControl {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 3px;
+  border: 1px solid #e2e8f0;
+}
+.hrTabBtn {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.hrTabBtn:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.6);
+}
+.hrTabBtn.active {
+  background: #ffffff;
+  color: #1e3a8a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  font-weight: 700;
+}
+
+.empCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+}
+.empCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+  border-color: #cbd5e1;
 }
 
 /* ---- Modals ---- */
 .hrModalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(2px);
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(5px);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -535,47 +578,43 @@
 }
 .hrModalContent {
   background: #ffffff;
-  border-radius: 12px;
-  max-width: 600px;
+  border-radius: 18px;
+  max-width: 620px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
+  border: 1px solid #e2e8f0;
 }
 .hrModalHeader {
-  padding: 18px 22px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 20px 24px;
+  border-bottom: 1px solid #f1f5f9;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 .hrModalHeader h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 750;
   color: #0f172a;
 }
 .hrModalBody {
-  padding: 22px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 .hrModalFooter {
-  padding: 16px 22px;
-  border-top: 1px solid #e2e8f0;
+  padding: 18px 24px;
+  border-top: 1px solid #f1f5f9;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   background: #f8fafc;
-  border-radius: 0 0 12px 12px;
-}
-
-/* Keep performance indicators in one consistent portal dashboard. */
-.hrWorkspace .hrKpiGrid {
-  display: none;
+  border-radius: 0 0 18px 18px;
 }
 
 .hrUnifiedDashboard {
@@ -2098,4 +2137,50 @@
 }
 .theme-dark .hrmBarPct {
   color: #93c5fd;
+}
+
+/* Universal Sub-Screen Dark Theme Overrides */
+.theme-dark .hrPageHeader,
+.theme-dark .hrSectionCard,
+.theme-dark .hrKpiCard,
+.theme-dark .hrTableContainer,
+.theme-dark .hrModalContent,
+.theme-dark .hrKanbanCard,
+.theme-dark .hrOrgNode {
+  background: #1e293b;
+  border-color: #334155;
+}
+.theme-dark .hrPageHeader h2,
+.theme-dark .hrSectionHead h3,
+.theme-dark .hrKpiValue,
+.theme-dark .hrModalHeader h3,
+.theme-dark .hrKanbanCard h4,
+.theme-dark .hrOrgNode strong,
+.theme-dark .hrTable tbody td {
+  color: #f8fafc;
+}
+.theme-dark .hrTable thead th,
+.theme-dark .hrKanbanCol {
+  background: #0f172a;
+  border-color: #334155;
+  color: #94a3b8;
+}
+.theme-dark .hrTable tbody tr:hover td {
+  background: #334155;
+}
+.theme-dark .hrTable tbody td,
+.theme-dark .hrSectionHead,
+.theme-dark .hrModalHeader,
+.theme-dark .hrModalFooter {
+  border-color: #334155;
+}
+.theme-dark .hrModalFooter {
+  background: #0f172a;
+}
+.theme-dark .hrFormInput,
+.theme-dark .hrFormSelect,
+.theme-dark .hrFormTextarea {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
 }

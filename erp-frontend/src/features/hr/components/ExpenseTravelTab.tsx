@@ -243,14 +243,24 @@ export const ExpenseTravelTab: React.FC<Props> = ({
                   {isFinanceOrManager && (
                     <td style={{ whiteSpace: 'nowrap' }}>
                       {exp.status === 'Submitted' && (
-                        <button
-                          type="button"
-                          className="button primary"
-                          style={{ padding: '3px 8px', fontSize: '11px', background: '#059669', borderColor: '#059669', whiteSpace: 'nowrap' }}
-                          onClick={() => reviewRequest('/api/hr/expense-claims', exp.id, 'Approved')}
-                        >
-                          Approve
-                        </button>
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          <button
+                            type="button"
+                            className="button primary"
+                            style={{ padding: '3px 8px', fontSize: '11px', background: '#059669', borderColor: '#059669', whiteSpace: 'nowrap' }}
+                            onClick={() => reviewRequest('/api/hr/expense-claims', exp.id, 'Approved')}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            className="button secondary"
+                            style={{ padding: '3px 8px', fontSize: '11px', color: '#dc2626', borderColor: '#fca5a5', whiteSpace: 'nowrap' }}
+                            onClick={() => reviewRequest('/api/hr/expense-claims', exp.id, 'Rejected')}
+                          >
+                            Reject
+                          </button>
+                        </div>
                       )}
                     </td>
                   )}

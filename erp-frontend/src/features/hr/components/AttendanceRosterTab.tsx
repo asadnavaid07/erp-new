@@ -315,18 +315,34 @@ export const AttendanceRosterTab: React.FC<Props> = ({
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
           {[
-            { date: '25 Dec 2026', title: 'Quaid-e-Azam Day / Christmas', days: '1 Day' },
-            { date: '05 Feb 2027', title: 'Kashmir Solidarity Day', days: '1 Day' },
-            { date: '23 Mar 2027', title: 'Pakistan Resolution Day', days: '1 Day' },
-            { date: '21-23 Mar 2027', title: 'Eid-ul-Fitr (Tentative)', days: '3 Days' },
-            { date: '01 May 2027', title: 'Labour Day', days: '1 Day' }
+            { date: '25 Dec 2026', title: 'Quaid-e-Azam Day / Christmas', days: '1 Day', color: '#2563eb' },
+            { date: '05 Feb 2027', title: 'Kashmir Solidarity Day', days: '1 Day', color: '#059669' },
+            { date: '23 Mar 2027', title: 'Pakistan Resolution Day', days: '1 Day', color: '#7c3aed' },
+            { date: '21-23 Mar 2027', title: 'Eid-ul-Fitr (Tentative)', days: '3 Days', color: '#d97706' },
+            { date: '01 May 2027', title: 'Labour Day', days: '1 Day', color: '#e11d48' }
           ].map(h => (
-            <div key={h.title} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '12px 14px' }}>
-              <span className="hrBadge info" style={{ marginBottom: '4px' }}>{h.days}</span>
-              <h4 style={{ margin: '4px 0 2px 0', fontSize: '13px', color: '#0f172a' }}>{h.title}</h4>
-              <small style={{ color: '#64748b' }}>{h.date}</small>
+            <div
+              key={h.title}
+              style={{
+                background: '#ffffff',
+                border: '1px solid #e2e8f0',
+                borderRadius: '14px',
+                padding: '16px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="hrBadge info" style={{ fontSize: '10px' }}>{h.days}</span>
+                <Calendar size={14} style={{ color: h.color }} />
+              </div>
+              <h4 style={{ margin: '4px 0 2px 0', fontSize: '13px', color: '#0f172a', fontWeight: 700 }}>{h.title}</h4>
+              <small style={{ color: '#64748b', fontSize: '12px' }}>{h.date}</small>
             </div>
           ))}
         </div>

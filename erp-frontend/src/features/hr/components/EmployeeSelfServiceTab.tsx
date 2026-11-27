@@ -393,24 +393,37 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
           {[
-            { title: 'Salary Verification Letter', desc: 'Addressed to commercial banks or embassies showing monthly earnings', tag: 'Instant Download' },
-            { title: 'Employment Certificate (Bonafide)', desc: 'Certifies date of joining, current designation, and active status', tag: 'Instant Download' },
-            { title: 'Embassy / Visa No Objection Certificate (NOC)', desc: 'Official company consent for international travel', tag: 'HR Stamped' },
-            { title: 'Experience & Relieving Certificate', desc: 'Standard service certificate upon successful tenure completion', tag: 'On Exit' }
+            { title: 'Salary Verification Letter', desc: 'Addressed to commercial banks or embassies showing monthly earnings', tag: 'Instant Download', color: '#2563eb' },
+            { title: 'Employment Certificate (Bonafide)', desc: 'Certifies date of joining, current designation, and active status', tag: 'Instant Download', color: '#059669' },
+            { title: 'Embassy / Visa No Objection Certificate (NOC)', desc: 'Official company consent for international travel', tag: 'HR Stamped', color: '#7c3aed' },
+            { title: 'Experience & Relieving Certificate', desc: 'Standard service certificate upon successful tenure completion', tag: 'On Exit', color: '#d97706' }
           ].map(letItem => (
-            <div key={letItem.title} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <strong style={{ fontSize: '13px', color: '#0f172a' }}>{letItem.title}</strong>
+            <div
+              key={letItem.title}
+              style={{
+                background: '#ffffff',
+                border: '1px solid #e2e8f0',
+                borderRadius: '14px',
+                padding: '18px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                <strong style={{ fontSize: '14px', color: '#0f172a', fontWeight: 700 }}>{letItem.title}</strong>
                 <span className="hrBadge info" style={{ fontSize: '10px' }}>{letItem.tag}</span>
               </div>
-              <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>{letItem.desc}</p>
-              <div style={{ marginTop: '8px', borderTop: '1px solid #e2e8f0', paddingTop: '6px' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: '#64748b', lineHeight: 1.45 }}>{letItem.desc}</p>
+              <div style={{ marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid #f1f5f9' }}>
                 <button
                   type="button"
                   className="button secondary"
-                  style={{ width: '100%', padding: '5px 10px', fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
+                  style={{ width: '100%', padding: '7px 12px', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', borderRadius: '8px' }}
                   onClick={() => {
                     setLetterType(letItem.title);
                     setActiveLetter(null);
@@ -418,7 +431,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                     setShowLetterModal(true);
                   }}
                 >
-                  <Download size={12} /> Generate Document
+                  <Download size={13} /> Generate Document
                 </button>
               </div>
             </div>

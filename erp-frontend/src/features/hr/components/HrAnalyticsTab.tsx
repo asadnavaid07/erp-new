@@ -189,20 +189,33 @@ export const HrAnalyticsTab: React.FC<Props> = ({ employees, slips, notify }) =>
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '10px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px' }}>
           {[
-            { day: 'Monday (10 Nov)', onTime: '96%', late: '4%', status: 'Excellent', color: '#dcfce7' },
-            { day: 'Tuesday (11 Nov)', onTime: '94%', late: '6%', status: 'Normal', color: '#dcfce7' },
-            { day: 'Wednesday (12 Nov)', onTime: '92%', late: '8%', status: 'Normal', color: '#fef3c7' },
-            { day: 'Thursday (13 Nov)', onTime: '95%', late: '5%', status: 'Excellent', color: '#dcfce7' },
-            { day: 'Friday (14 Nov)', onTime: '91%', late: '9%', status: 'Normal', color: '#fef3c7' }
+            { day: 'Monday (10 Nov)', onTime: '96%', late: '4%', status: 'Excellent', bg: '#ecfdf5', border: '#a7f3d0', text: '#059669' },
+            { day: 'Tuesday (11 Nov)', onTime: '94%', late: '6%', status: 'Normal', bg: '#ecfdf5', border: '#a7f3d0', text: '#059669' },
+            { day: 'Wednesday (12 Nov)', onTime: '92%', late: '8%', status: 'Normal', bg: '#fffbeb', border: '#fde68a', text: '#d97706' },
+            { day: 'Thursday (13 Nov)', onTime: '95%', late: '5%', status: 'Excellent', bg: '#ecfdf5', border: '#a7f3d0', text: '#059669' },
+            { day: 'Friday (14 Nov)', onTime: '91%', late: '9%', status: 'Normal', bg: '#fffbeb', border: '#fde68a', text: '#d97706' }
           ].map(d => (
-            <div key={d.day} style={{ background: d.color, border: '1px solid #cbd5e1', borderRadius: '8px', padding: '12px', textAlign: 'center' }}>
-              <strong style={{ fontSize: '13px', display: 'block', color: '#0f172a' }}>{d.day}</strong>
-              <span style={{ fontSize: '20px', fontWeight: 800, color: '#15803d', display: 'block', marginTop: '4px' }}>
+            <div
+              key={d.day}
+              style={{
+                background: d.bg,
+                border: `1px solid ${d.border}`,
+                borderRadius: '14px',
+                padding: '16px',
+                textAlign: 'center',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px'
+              }}
+            >
+              <strong style={{ fontSize: '13px', display: 'block', color: '#0f172a', fontWeight: 700 }}>{d.day}</strong>
+              <span style={{ fontSize: '24px', fontWeight: 800, color: d.text, display: 'block', margin: '4px 0' }}>
                 {d.onTime}
               </span>
-              <small style={{ color: '#475569' }}>On-Time Rate (Late: {d.late})</small>
+              <small style={{ color: '#64748b', fontSize: '11px', fontWeight: 500 }}>On-Time (Late: {d.late})</small>
             </div>
           ))}
         </div>

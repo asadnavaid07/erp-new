@@ -170,11 +170,12 @@ export const LeaveManagementTab: React.FC<Props> = ({
 
       {/* HR REVIEW INBOX */}
       {isApprover && pendingApprovals.length > 0 && (
-        <div className="hrSectionCard" style={{ borderLeft: '4px solid #b45309' }}>
+        <div className="hrSectionCard" style={{ borderLeft: '4px solid #d97706', background: 'linear-gradient(to right, #fffdfa 0%, #ffffff 12%)' }}>
           <div className="hrSectionHead">
             <div>
-              <h3 style={{ color: '#b45309', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={16} /> Leave Applications Awaiting HR Review ({pendingApprovals.length})
+              <h3 style={{ color: '#b45309', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Clock size={16} /> Leave Applications Awaiting HR Review
+                <span className="hrBadge warning" style={{ fontSize: '11px' }}>{pendingApprovals.length} Pending</span>
               </h3>
               <p>Employee requests arrive here directly for HR review.</p>
             </div>
