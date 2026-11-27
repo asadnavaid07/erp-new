@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Users,
   Clock,
@@ -16,7 +16,8 @@ import {
   MapPin,
   Activity,
   FileText,
-  Sparkles,
+  Bell,
+  Camera,
   ShieldCheck,
   ArrowRight,
   Briefcase,
@@ -141,79 +142,88 @@ export const HrDashboardTab: React.FC<Props> = ({
     return () => clearInterval(timer);
   }, []);
 
-  // Today attendance for current user
+  // Today attendance for current user (with instant local punch state sync)
+  const [localPunch, setLocalPunch] = useState<Partial<AttendanceRecord> | null>(() => {
+    const overrides = hrService.getPunchOverrides();
+    return overrides[`${currentUserId}_${today}`] || overrides[`latest_${today}`] || null;
+  });
+
+  useEffect(() => {
+    const syncPunch = () => {
+      const overrides = hrService.getPunchOverrides();
+      setLocalPunch(overrides[`${currentUserId}_${today}`] || overrides[`latest_${today}`] || null);
+    };
+    syncPunch();
+    window.addEventListener('arg-attendance-updated', syncPunch);
+    return () => window.removeEventListener('arg-attendance-updated', syncPunch);
+  }, [currentUserId, today]);
+
   const myTodayAttendance = useMemo(() => {
-    return (
+    const fromProps =
       attendance.find(row => row.employeeId === currentUserId && row.date === today) ||
       attendance.find(
         row =>
           row.date === today &&
           row.employeeName.toLowerCase().includes((currentUserName || '').toLowerCase())
-      )
-    );
-  }, [attendance, currentUserId, currentUserName, today]);
+      );
+    if (localPunch) {
+      return {
+        ...(fromProps || {}),
+        ...localPunch
+      } as AttendanceRecord;
+    }
+    return fromProps;
+  }, [attendance, currentUserId, currentUserName, today, localPunch]);
 
   const isClockedIn = Boolean(myTodayAttendance && myTodayAttendance.checkOut === '--:--');
   const isShiftCompleted = Boolean(myTodayAttendance && myTodayAttendance.checkOut && myTodayAttendance.checkOut !== '--:--');
 
-  // Punch In / Punch Out Handler (Two-way synced with backend API & Attendance Tab)
+  // Punch In / Punch Out Handler (Instant UI update + two-way synced with backend API & Attendance Tab)
   const handlePunch = async () => {
     const nowTime = new Intl.DateTimeFormat('en-US', {
       timeZone: 'Asia/Karachi',
       hour: '2-digit',
       minute: '2-digit',
+      second: '2-digit',
       hour12: true
     }).format(new Date());
 
     if (isClockedIn) {
-      hrService.punchOut(currentUserId);
-      hrService.setPunchOverride(currentUserId, today, {
+      const outPatch: Partial<AttendanceRecord> = {
         checkIn: myTodayAttendance?.checkIn || nowTime,
         checkOut: nowTime,
         workingHours: myTodayAttendance?.workingHours || 8.0,
         status: myTodayAttendance?.status || 'Present'
-      });
+      };
+      setLocalPunch(outPatch);
+      hrService.punchOut(currentUserId);
+      hrService.setPunchOverride(currentUserId, today, outPatch);
+      if (notify) notify(`Clocked out at ${nowTime}. Attendance record updated.`);
       try {
-        const res = await api<AttendanceRecord>('/api/hr/attendance/check-out', { method: 'POST' });
-        if (res && res.checkOut && res.checkOut !== '--:--') {
-          hrService.setPunchOverride(currentUserId, today, {
-            checkIn: res.checkIn || myTodayAttendance?.checkIn || nowTime,
-            checkOut: res.checkOut,
-            workingHours: res.workingHours ?? 0,
-            status: res.status || 'Present'
-          });
-        }
+        await api<AttendanceRecord>('/api/hr/attendance/check-out', { method: 'POST' });
       } catch {
         // Local override already applied for instant UI sync
       }
-      if (notify) notify(`Clocked out at ${nowTime}. Attendance record updated.`);
     } else {
-      hrService.punchIn(currentUserId, 'Lahore HQ Web Portal');
-      hrService.setPunchOverride(currentUserId, today, {
+      const inPatch: Partial<AttendanceRecord> = {
         checkIn: nowTime,
         checkOut: '--:--',
         workingHours: 0,
         status: 'Present',
         location: 'Lahore HQ Web Portal'
-      });
+      };
+      setLocalPunch(inPatch);
+      hrService.punchIn(currentUserId, 'Lahore HQ Web Portal');
+      hrService.setPunchOverride(currentUserId, today, inPatch);
+      if (notify) notify(`Clocked in at ${nowTime}. Attendance record updated.`);
       try {
-        const res = await api<AttendanceRecord>('/api/hr/attendance/check-in', {
+        await api<AttendanceRecord>('/api/hr/attendance/check-in', {
           method: 'POST',
           body: JSON.stringify({ location: 'Lahore HQ Web Portal' })
         });
-        if (res && res.checkIn) {
-          hrService.setPunchOverride(currentUserId, today, {
-            checkIn: res.checkIn,
-            checkOut: '--:--',
-            workingHours: 0,
-            status: res.status || 'Present',
-            location: res.location || 'Lahore HQ Web Portal'
-          });
-        }
       } catch {
         // Local override already applied for same-day re-clock-in
       }
-      if (notify) notify(`Clocked in at ${nowTime}. Attendance record updated.`);
     }
     if (onRefresh) await onRefresh();
   };
@@ -343,17 +353,53 @@ export const HrDashboardTab: React.FC<Props> = ({
     { date: '23 Mar', day: 'Sun', name: 'Pakistan Resolution Day', type: 'National Holiday', inDays: 'Upcoming' }
   ];
 
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [profileRevision, setProfileRevision] = useState(0);
+  const profileKey = (currentUserName || 'default').toLowerCase();
+
+  useEffect(() => {
+    const onProfileChange = () => setProfileRevision(v => v + 1);
+    window.addEventListener('arg-profile-updated', onProfileChange);
+    return () => window.removeEventListener('arg-profile-updated', onProfileChange);
+  }, []);
+
+  const handleDirectAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      hrService.saveUserProfileOverride(profileKey, { avatarUrl: dataUrl });
+      if (notify) notify('Profile picture uploaded successfully.');
+    };
+    reader.readAsDataURL(file);
+  };
+
   const myEmployee = useMemo(() => {
     const uname = (currentUserName || '').toLowerCase();
+    const customOverride = hrService.getUserProfileOverride(profileKey);
+    const applyCustom = (base: any) => ({
+      ...base,
+      ...(customOverride.name ? { name: customOverride.name } : {}),
+      ...(customOverride.designation ? { designation: customOverride.designation } : {}),
+      ...(customOverride.department ? { department: customOverride.department } : {}),
+      ...(customOverride.reportsTo ? { reportsTo: customOverride.reportsTo } : {}),
+      ...(customOverride.location ? { location: customOverride.location } : {}),
+      ...(customOverride.bankName ? { bankName: customOverride.bankName } : {}),
+      ...(customOverride.email ? { email: customOverride.email } : {}),
+      ...(customOverride.phone ? { phone: customOverride.phone } : {}),
+      avatarUrl: customOverride.avatarUrl || ''
+    });
+
     const byDirectMatch = employees.find(
       e =>
         e.id === currentUserId ||
         (uname && e.name.toLowerCase().includes(uname))
     );
-    if (byDirectMatch) return byDirectMatch;
+    if (byDirectMatch) return applyCustom(byDirectMatch);
 
     if (currentRole === 'HR_OFFICER' || currentRole === 'SUPERADMIN' || uname.includes('hr') || uname === 'khizra') {
-      return (
+      return applyCustom(
         employees.find(e => e.name.toLowerCase().includes('amina') || e.department === 'HR') || {
           id: 'emp-006',
           code: 'ARG-EMP-0024',
@@ -374,7 +420,7 @@ export const HrDashboardTab: React.FC<Props> = ({
     }
 
     if (currentRole === 'DEPT_HEAD' || uname.includes('dept')) {
-      return (
+      return applyCustom(
         employees.find(e => e.name.toLowerCase().includes('usman')) || {
           id: 'emp-002',
           code: 'ARG-EMP-0012',
@@ -395,7 +441,7 @@ export const HrDashboardTab: React.FC<Props> = ({
     }
 
     if (currentRole === 'ADMIN' || uname.includes('admin')) {
-      return (
+      return applyCustom(
         employees.find(e => e.name.toLowerCase().includes('ali shah')) || {
           id: 'emp-003',
           code: 'ARG-EMP-0008',
@@ -416,7 +462,7 @@ export const HrDashboardTab: React.FC<Props> = ({
     }
 
     if (currentRole === 'FINANCE' || uname.includes('cfo')) {
-      return (
+      return applyCustom(
         employees.find(e => e.name.toLowerCase().includes('farhan')) || {
           id: 'emp-004',
           code: 'ARG-EMP-0005',
@@ -437,7 +483,7 @@ export const HrDashboardTab: React.FC<Props> = ({
     }
 
     if (currentRole === 'CEO' || uname.includes('ceo')) {
-      return {
+      return applyCustom({
         id: 'emp-008',
         code: 'ARG-EMP-0001',
         name: 'Mian Muhammad',
@@ -452,10 +498,10 @@ export const HrDashboardTab: React.FC<Props> = ({
         bankName: 'Standard Chartered Bank',
         iban: 'PK19SCBL0000111122223333',
         assets: []
-      };
+      });
     }
 
-    return (
+    return applyCustom(
       employees.find(e => e.name.toLowerCase().includes('tariq')) || {
         id: currentUserId,
         code: 'ARG-EMP-0101',
@@ -473,7 +519,7 @@ export const HrDashboardTab: React.FC<Props> = ({
         assets: []
       }
     );
-  }, [employees, currentUserId, currentUserName, currentRole]);
+  }, [employees, currentUserId, currentUserName, currentRole, profileKey, profileRevision]);
 
   const myAttendanceHistory = useMemo(() => {
     return attendance
@@ -762,35 +808,55 @@ export const HrDashboardTab: React.FC<Props> = ({
             {/* 1. EMPLOYEE PROFILE CARD */}
             <section className="empBentoCard empBentoProfileCard">
               <div className="empBentoAvatarWrap">
-                <div className="empBentoAvatarCircle">
-                  <svg viewBox="0 0 120 120" width="100%" height="100%">
-                    <defs>
-                      <linearGradient id="empAvBg" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#dbeafe" />
-                        <stop offset="100%" stopColor="#bfdbfe" />
-                      </linearGradient>
-                    </defs>
-                    <rect width="120" height="120" fill="url(#empAvBg)" />
-                    <circle cx="60" cy="44" r="21" fill="#1e3a8a" opacity="0.88" />
-                    <path d="M22 114 C22 83 98 83 98 114 Z" fill="#2563eb" />
-                    <text
-                      x="60"
-                      y="51"
-                      textAnchor="middle"
-                      fill="#ffffff"
-                      fontSize="16"
-                      fontWeight="800"
-                      fontFamily="Inter, system-ui, sans-serif"
-                    >
-                      {getInitials(myEmployee.name)}
-                    </text>
-                  </svg>
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={handleDirectAvatarUpload}
+                />
+                <div
+                  className="empBentoAvatarCircle"
+                  onClick={() => avatarInputRef.current?.click()}
+                  title="Click to upload your profile picture"
+                  style={{ cursor: 'pointer', position: 'relative' }}
+                >
+                  {(myEmployee as any).avatarUrl ? (
+                    <img
+                      src={(myEmployee as any).avatarUrl}
+                      alt={myEmployee.name}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  ) : (
+                    <svg viewBox="0 0 120 120" width="100%" height="100%">
+                      <defs>
+                        <linearGradient id="empAvBg" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#dbeafe" />
+                          <stop offset="100%" stopColor="#bfdbfe" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="120" height="120" fill="url(#empAvBg)" />
+                      <circle cx="60" cy="44" r="21" fill="#1e3a8a" opacity="0.88" />
+                      <path d="M22 114 C22 83 98 83 98 114 Z" fill="#2563eb" />
+                      <text
+                        x="60"
+                        y="51"
+                        textAnchor="middle"
+                        fill="#ffffff"
+                        fontSize="16"
+                        fontWeight="800"
+                        fontFamily="Inter, system-ui, sans-serif"
+                      >
+                        {getInitials(myEmployee.name)}
+                      </text>
+                    </svg>
+                  )}
                 </div>
                 <button
                   type="button"
                   className="empBentoAvatarEditBtn"
-                  onClick={() => switchTab('ess')}
-                  title="Edit / View Staff Profile"
+                  onClick={() => window.dispatchEvent(new CustomEvent('arg-open-account-settings'))}
+                  title="Open Account Settings to update your info & photo"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
@@ -958,7 +1024,8 @@ export const HrDashboardTab: React.FC<Props> = ({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    color: isClockedIn ? '#16a34a' : '#475569'
+                    color: isClockedIn ? '#16a34a' : '#dc2626',
+                    fontWeight: 700
                   }}
                 >
                   <span
@@ -966,20 +1033,36 @@ export const HrDashboardTab: React.FC<Props> = ({
                       width: '8px',
                       height: '8px',
                       borderRadius: '50%',
-                      background: isClockedIn ? '#16a34a' : '#94a3b8'
+                      background: isClockedIn ? '#16a34a' : '#dc2626'
                     }}
                   />
                   {isClockedIn
-                    ? `Clocked In${myTodayAttendance?.checkIn ? ` (In at ${myTodayAttendance.checkIn})` : ''}`
+                    ? `Clocked In${myTodayAttendance?.checkIn ? ` · Checked in at ${myTodayAttendance.checkIn}` : ''}`
                     : isShiftCompleted
-                    ? `Clocked Out${myTodayAttendance?.checkOut ? ` (Out at ${myTodayAttendance.checkOut})` : ''}`
+                    ? `Clocked Out${myTodayAttendance?.checkOut ? ` · Checked out at ${myTodayAttendance.checkOut}` : ''}`
                     : 'Clocked Out'}
                 </span>
                 <div className="empBentoClockDigits">
-                  {shortWeekday}, {(clockTime || '07:15:32 AM').toLowerCase()}
+                  {shortWeekday},{' '}
+                  {(isClockedIn && myTodayAttendance?.checkIn
+                    ? myTodayAttendance.checkIn
+                    : isShiftCompleted && myTodayAttendance?.checkOut
+                    ? myTodayAttendance.checkOut
+                    : clockTime || '07:15:32 AM'
+                  ).toLowerCase()}
                 </div>
                 <div className="empBentoClockSub">
-                  <span>27 November 2026 - </span>
+                  <span>
+                    27 November 2026
+                    {myTodayAttendance?.checkIn
+                      ? ` · In: ${myTodayAttendance.checkIn}${
+                          myTodayAttendance.checkOut && myTodayAttendance.checkOut !== '--:--'
+                            ? ` · Out: ${myTodayAttendance.checkOut}`
+                            : ''
+                        }`
+                      : ''}{' '}
+                    -{' '}
+                  </span>
                   <button
                     type="button"
                     className="empBentoTextLink"
@@ -1005,7 +1088,7 @@ export const HrDashboardTab: React.FC<Props> = ({
             {/* 2. ANNOUNCEMENTS CARD */}
             <section className="empBentoCard empBentoAnnouncementsCard">
               <div className="empBentoSectionHeader">
-                <Sparkles size={17} className="empBentoHeaderIcon" />
+                <Bell size={17} className="empBentoHeaderIcon" />
                 <h4>Announcements</h4>
               </div>
 

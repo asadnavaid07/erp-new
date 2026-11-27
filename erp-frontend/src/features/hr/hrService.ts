@@ -1324,6 +1324,29 @@ export const hrService = {
   },
 
   getAttendance: (): AttendanceRecord[] => loadOrSeed(KEY_ATTENDANCE, INITIAL_ATTENDANCE),
+  getUserProfileOverrides: (): Record<string, Partial<Employee> & { avatarUrl?: string }> => {
+    try {
+      const raw = localStorage.getItem('arg_hr_user_profiles_v1');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  },
+  getUserProfileOverride: (key: string): (Partial<Employee> & { avatarUrl?: string }) => {
+    const all = hrService.getUserProfileOverrides();
+    return all[key] || all['default'] || {};
+  },
+  saveUserProfileOverride: (key: string, patch: Partial<Employee> & { avatarUrl?: string }): void => {
+    try {
+      const all = hrService.getUserProfileOverrides();
+      all[key] = { ...(all[key] || {}), ...patch };
+      all['default'] = { ...(all['default'] || {}), ...patch };
+      localStorage.setItem('arg_hr_user_profiles_v1', JSON.stringify(all));
+      window.dispatchEvent(new CustomEvent('arg-profile-updated', { detail: { key, profile: all[key] } }));
+    } catch (e) {
+      console.error('Failed to save user profile override', e);
+    }
+  },
   getPunchOverrides: (): Record<string, Partial<AttendanceRecord>> => {
     try {
       const raw = localStorage.getItem('arg_hr_punch_overrides_v1');
@@ -1336,8 +1359,11 @@ export const hrService = {
     try {
       const all = hrService.getPunchOverrides();
       const key = `${employeeId}_${dateStr}`;
-      all[key] = { ...(all[key] || {}), ...patch, employeeId, date: dateStr };
+      const merged = { ...(all[key] || {}), ...patch, employeeId, date: dateStr };
+      all[key] = merged;
+      all[`latest_${dateStr}`] = merged;
       localStorage.setItem('arg_hr_punch_overrides_v1', JSON.stringify(all));
+      window.dispatchEvent(new CustomEvent('arg-attendance-updated', { detail: merged }));
     } catch (e) {
       console.error('Failed to save punch override', e);
     }
@@ -1346,14 +1372,16 @@ export const hrService = {
     const overrides = hrService.getPunchOverrides();
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
     const key = `${employeeId}_${today}`;
-    const patch = overrides[key];
+    const patch = overrides[key] || overrides[`latest_${today}`];
     if (!patch) return records;
 
     let matched = false;
     const updated = records.map(r => {
       const isSameUser =
         r.employeeId === employeeId ||
-        (employeeName && r.employeeName.toLowerCase() === employeeName.toLowerCase());
+        r.employeeId === patch.employeeId ||
+        (employeeName && r.employeeName.toLowerCase().includes(employeeName.toLowerCase())) ||
+        (patch.employeeName && r.employeeName.toLowerCase() === patch.employeeName.toLowerCase());
       if (r.date === today && isSameUser) {
         matched = true;
         return {

@@ -19,7 +19,6 @@ import {
   HelpCircle,
   Save,
   X,
-  Sparkles,
   Award,
   Calendar,
   AlertOctagon,

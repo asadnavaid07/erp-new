@@ -30,7 +30,6 @@ import {
   RefreshCw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Trash2,
   TrendingDown,
   TrendingUp,
