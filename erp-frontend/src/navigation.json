@@ -76,6 +76,11 @@
         "kind": "DocType"
       },
       {
+        "label": "CFO Financial Review",
+        "target": "Approval Engine",
+        "kind": "Workspace"
+      },
+      {
         "label": "Approvals & Sign-offs",
         "target": "Approval Engine",
         "kind": "Workspace"
@@ -87,11 +92,6 @@
       },
       {
         "label": "Procurement Sourcing",
-        "target": "Approval Engine",
-        "kind": "Workspace"
-      },
-      {
-        "label": "CFO Financial Review",
         "target": "Approval Engine",
         "kind": "Workspace"
       },
