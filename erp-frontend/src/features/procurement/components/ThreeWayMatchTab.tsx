@@ -248,9 +248,9 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
   const openPaymentModal = (match: ThreeWayMatch) => {
     setSelectedMatchForPayment(match);
     setBeneficiaryTitle(match.supplier_name);
-    // Approximate invoice amount or calculate from items
     const invAmt = match.items.reduce((acc, it) => acc + (it.invoice_qty * it.invoice_rate), 0);
-    setAmountToPay(invAmt * 1.18); // including tax
+    const invTax = Number(match.tax_variance) > 0 ? Number(match.tax_variance) : Math.round(invAmt * 0.18 * 100) / 100;
+    setAmountToPay(Math.round((invAmt + invTax) * 100) / 100);
     setShowPaymentModal(true);
   };
 
@@ -965,6 +965,31 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
                   </table>
                 </div>
               </div>
+
+              {/* Live Accepted Value & GST Summary */}
+              {matchItems.length > 0 && (() => {
+                const netVal = matchItems.reduce((acc, it) => acc + (it.invoice_qty * it.invoice_rate), 0);
+                const gstVal = Math.round(netVal * 0.18 * 100) / 100;
+                const totalPayable = Math.round((netVal + gstVal) * 100) / 100;
+                const totalVar = matchItems.reduce((acc, it) => acc + (Number(it.variance_amount) || 0), 0);
+                return (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', background: totalVar === 0 ? '#f0fdf4' : '#fef2f2', padding: '12px 16px', borderRadius: '8px', border: `1px solid ${totalVar === 0 ? '#bbf7d0' : '#fecaca'}`, fontSize: '13px' }}>
+                    <div>
+                      <span style={{ color: '#475569' }}>Accepted Value Matched (incl. 18% GST): </span>
+                      <strong style={{ color: '#059669', fontSize: '15px' }}>PKR {totalPayable.toLocaleString()}</strong>
+                      <span style={{ color: '#64748b', fontSize: '12px', marginLeft: '8px' }}>
+                        (Net: PKR {netVal.toLocaleString()} + Tax: PKR {gstVal.toLocaleString()})
+                      </span>
+                    </div>
+                    <div>
+                      <span style={{ color: '#475569' }}>Variance: </span>
+                      <strong style={{ color: totalVar === 0 ? '#059669' : '#dc2626' }}>
+                        PKR {totalVar.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {totalVar === 0 ? '(Zero-Variance Match)' : ''}
+                      </strong>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Form Buttons */}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>

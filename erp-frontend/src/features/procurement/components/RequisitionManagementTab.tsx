@@ -246,7 +246,7 @@ export const RequisitionManagementTab: React.FC<Props> = ({
     const payload: RequisitionCreatePayload = {
       company: company || 'ARG Textiles Lahore',
       department,
-      requester_user_id: 1,
+      requester_user_id: currentUser?.id || 1,
       requester_name: requesterName,
       item_description: itemDescription,
       detailed_specifications: specifications,

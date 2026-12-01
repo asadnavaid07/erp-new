@@ -978,8 +978,24 @@ export const ComplianceReportTab: React.FC<Props> = ({
                   }}>
                     Clause 15.1 Audit
                   </span>
-                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>
-                    Digital Signatures & Action Audit Dossier: <span style={{ color: '#123f91' }}>{selectedReq?.file_number || searchReqId}</span>
+                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span>Digital Signatures & Action Audit Dossier: <span style={{ color: '#123f91' }}>{selectedReq?.file_number || searchReqId}</span></span>
+                    {selectedReq && (selectedReq.approval_status === 'Payment Released' || (selectedReq.current_stage || '').includes('Stage 9') || (selectedReq.current_stage || '').includes('Completed')) && (
+                      <span style={{
+                        padding: '3px 10px',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        background: '#dcfce7',
+                        color: '#15803d',
+                        border: '1px solid #86efac',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}>
+                        <BadgeCheck size={14} color="#15803d" /> ✓ Stage 9: Completed & Payment Released
+                      </span>
+                    )}
                   </h3>
                 </div>
                 <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>
@@ -1098,7 +1114,7 @@ export const ComplianceReportTab: React.FC<Props> = ({
                   <span style={{
                     fontWeight: 700,
                     fontSize: '12px',
-                    color: selectedReq.approval_status === 'Approved' ? '#16a34a' : selectedReq.approval_status === 'Rejected' ? '#dc2626' : '#d97706'
+                    color: (selectedReq.approval_status === 'Approved' || selectedReq.approval_status === 'Payment Released') ? '#16a34a' : selectedReq.approval_status === 'Rejected' ? '#dc2626' : '#d97706'
                   }}>
                     ✓ {selectedReq.actions?.length || 0} Recorded Clearances / Actions
                   </span>
@@ -1134,11 +1150,12 @@ export const ComplianceReportTab: React.FC<Props> = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {selectedReq.actions.map((act, index) => {
                   const rawType = (act.action_type || '').toUpperCase().trim();
-                  const isApproved = rawType === 'APPROVED' || rawType === 'APPROVE' || rawType.includes('FORWARD') || rawType === 'PASS' || rawType === 'PASSED' || rawType === 'VERIFIED';
+                  const prevStatus = (act.previous_status || '').toUpperCase().trim();
                   const isRejected = rawType === 'REJECT' || rawType === 'REJECTED';
                   const isReturned = rawType === 'RETURN' || rawType === 'RETURNED';
-                  const isResubmitted = rawType === 'RESUBMIT' || rawType === 'RESUBMITTED';
+                  const isResubmitted = rawType === 'RESUBMIT' || rawType === 'RESUBMITTED' || ((rawType === 'APPROVE' || rawType === 'APPROVED' || rawType.includes('FORWARD')) && prevStatus === 'RETURNED');
                   const isSubmitted = rawType === 'SUBMIT_DEMAND' || rawType === 'SUBMIT' || rawType === 'SAVE_DRAFT';
+                  const isApproved = !isResubmitted && (rawType === 'APPROVED' || rawType === 'APPROVE' || rawType.includes('FORWARD') || rawType === 'PASS' || rawType === 'PASSED' || rawType === 'VERIFIED');
 
                   return (
                     <div

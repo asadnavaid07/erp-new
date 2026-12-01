@@ -814,64 +814,43 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
                     Linked Requisition File:
                   </label>
-                  {(() => {
-                    const currentReq = (requisitions || []).find(r => r.id === selectedReqId);
-                    if (currentReq) {
-                      return (
-                        <div style={{
-                          width: '100%',
-                          padding: '8px 12px',
-                          fontSize: '13px',
-                          background: '#f8fafc',
-                          border: '1px solid #cbd5e1',
-                          borderRadius: '6px',
-                          color: '#0f172a',
-                          fontWeight: 600,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          boxSizing: 'border-box',
-                          minHeight: '38px'
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            <FileText size={15} color="#123f91" style={{ flexShrink: 0 }} />
-                            <span style={{ color: '#123f91', fontWeight: 700 }}>{currentReq.file_number}</span>
-                            <span style={{ color: '#64748b' }}>– {currentReq.department}</span>
-                          </div>
-                          <span style={{
-                            fontSize: '10px',
-                            fontWeight: 700,
-                            background: '#e0f2fe',
-                            color: '#0369a1',
-                            padding: '2px 7px',
-                            borderRadius: '4px',
-                            textTransform: 'uppercase',
-                            flexShrink: 0
-                          }}>
-                            Stage 3
-                          </span>
-                        </div>
-                      );
-                    }
-                    return (
-                      <div style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        fontSize: '13px',
-                        background: '#f8fafc',
-                        border: '1px solid #cbd5e1',
-                        borderRadius: '6px',
-                        color: '#64748b',
-                        fontStyle: 'italic',
-                        boxSizing: 'border-box',
-                        minHeight: '38px',
-                        display: 'flex',
-                        alignItems: 'center'
-                      }}>
-                        Standalone Sourcing
-                      </div>
-                    );
-                  })()}
+                  <select
+                    value={selectedReqId || ''}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val) {
+                        handleSelectRequisition(val);
+                      } else {
+                        setSelectedReqId(undefined);
+                      }
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '8px 10px',
+                      fontSize: '13px',
+                      background: '#ffffff',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '6px',
+                      color: '#0f172a',
+                      fontWeight: 600,
+                      minHeight: '38px'
+                    }}
+                  >
+                    <option value="">-- Standalone Sourcing --</option>
+                    {stage3Reqs.map(r => (
+                      <option key={r.id} value={r.id}>
+                        {r.file_number} – {r.department} ({parseBusinessPurpose(r.business_purpose).itemDetails || 'Stage 3'})
+                      </option>
+                    ))}
+                    {selectedReqId && !stage3Reqs.some(r => r.id === selectedReqId) && (() => {
+                      const sel = (requisitions || []).find(r => r.id === selectedReqId);
+                      return sel ? (
+                        <option key={sel.id} value={sel.id}>
+                          {sel.file_number} – {sel.department} ({sel.current_stage})
+                        </option>
+                      ) : null;
+                    })()}
+                  </select>
                 </div>
 
                 <div>

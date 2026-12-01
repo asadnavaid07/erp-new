@@ -260,7 +260,9 @@ export const ProcurementWorkspace: React.FC<Props> = ({
       case 'PROCUREMENT':
         return [
           { key: 'comparative', label: 'Price Quotes & Sourcing', icon: Scale },
+          { key: 'approvals', label: 'Approvals & Sign-offs', icon: FileCheck2 },
           { key: 'orders', label: 'Purchase Orders (PO)', icon: ShoppingBag },
+          { key: 'requisitions', label: 'Purchase Requests', icon: FileText },
           { key: 'vendors', label: 'Registered Suppliers', icon: Users },
           { key: 'inventory', label: 'Central Stores & Inventory', icon: Boxes },
           { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck },

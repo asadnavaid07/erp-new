@@ -775,6 +775,28 @@ export const PurchaseOrderTab: React.FC<Props> = ({
                 />
               </div>
 
+              {/* Financial Summary */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '20px', alignItems: 'center', background: '#f8fafc', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px', fontSize: '13px' }}>
+                <div>
+                  <span style={{ color: '#64748b' }}>Net Subtotal: </span>
+                  <strong style={{ color: '#0f172a' }}>
+                    PKR {poItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.rate) || 0)), 0).toLocaleString()}
+                  </strong>
+                </div>
+                <div>
+                  <span style={{ color: '#64748b' }}>Tax / GST: </span>
+                  <strong style={{ color: '#0f172a' }}>
+                    PKR {poItems.reduce((s, it) => s + (Number(it.tax) || 0), 0).toLocaleString()}
+                  </strong>
+                </div>
+                <div style={{ fontSize: '14px', color: '#123f91' }}>
+                  <span>Grand Total (incl. Tax): </span>
+                  <strong>
+                    PKR {poItems.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.rate) || 0)) + (Number(it.tax) || 0), 0).toLocaleString()}
+                  </strong>
+                </div>
+              </div>
+
               {/* Modal Actions */}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
                 <button

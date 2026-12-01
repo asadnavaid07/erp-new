@@ -370,9 +370,12 @@ def create_purchase_requisition(
     """
     Submits or drafts Form 1 Purchase Requisition per ARG-SOP-PRC-001 Clause 5.2.
     """
-    total_existing = db.query(ARGApprovalFile).count()
+    idx = db.query(ARGApprovalFile).count() + 1
     current_year = datetime.utcnow().year
-    file_number = f"REQ-{current_year}-{total_existing + 1:04d}"
+    file_number = f"REQ-{current_year}-{idx:04d}"
+    while db.query(ARGApprovalFile).filter(ARGApprovalFile.file_number == file_number).first():
+        idx += 1
+        file_number = f"REQ-{current_year}-{idx:04d}"
 
     if payload.is_draft:
         status = "Draft"
@@ -1100,8 +1103,8 @@ def create_comparative_statement(
             app_file.related_rfq = cs.rfq_reference
             rec_item = next((it for it in payload.items if it.supplier_name == rec_supplier_name), payload.items[0] if payload.items else None)
             if rec_item:
-                app_file.estimated_amount = float(rec_item.total_amount)
-            app_file.current_stage = "Stage 4: Finance Officer / CFO Review"
+                app_file.estimated_amount = float(rec_item.total_amount) + float(rec_item.taxes or 0)
+            app_file.current_stage = "Stage 4: CFO Review"
             app_file.approval_status = "Pending Approval"
 
             short_uuid = uuid.uuid4().hex[:6].upper()
@@ -1999,10 +2002,17 @@ def perform_three_way_match(
     db.commit()
     db.refresh(match_rec)
 
+    po_record = db.query(BuyingRecord).filter(
+        BuyingRecord.identity == payload.purchase_order_reference,
+        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])
+    ).first()
+    app_file_id = (po_record.data or {}).get("approval_file_id") if po_record else None
+
     # Audit Trail
     log_audit_event(
         db=db,
         company=payload.company,
+        approval_file_id=app_file_id,
         reference_doctype="ARG Three-Way Match",
         reference_document=match_number,
         event_type="THREE_WAY_MATCH_VERIFIED",
@@ -2102,6 +2112,7 @@ def release_procurement_payment(
         BuyingRecord.identity == payload.po_number,
         BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])
     ).first()
+    app_file_id = None
     if po_record:
         po_record.state = "Paid"
         po_data = dict(po_record.data or {})
@@ -2131,6 +2142,7 @@ def release_procurement_payment(
     log_audit_event(
         db=db,
         company=match_rec.company,
+        approval_file_id=app_file_id,
         reference_doctype="Payment Voucher",
         reference_document=voucher_number,
         event_type="PAYMENT_RELEASED",
@@ -2484,12 +2496,14 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
         ))
 
     # Stage 5: Purchase Order Management (Clause 8.4)
-    po = db.query(BuyingRecord).filter(
-        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"]),
-        BuyingRecord.title.like(f"%{req.file_number}%")
-    ).first()
+    all_pos = db.query(BuyingRecord).filter(
+        BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])
+    ).order_by(BuyingRecord.id.desc()).all()
+    po = None
+    if req.related_purchase_order:
+        po = next((p for p in all_pos if p.identity == req.related_purchase_order), None)
     if not po:
-        po = db.query(BuyingRecord).filter(BuyingRecord.kind.in_(["purchase-order", "Purchase Order"])).order_by(BuyingRecord.id.desc()).first()
+        po = next((p for p in all_pos if (p.data or {}).get("approval_file_id") == req.id), None)
 
     if po:
         stages.append(LifecycleStageTrace(
@@ -2497,14 +2511,14 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
             stage_name="Purchase Order Issuance (Stage 8 Gate)",
             status="Completed" if po.state in ["Issued", "Closed", "Received", "Paid", "Completed", "Partially Received"] else (po.state or "Completed"),
             completed_at=po.created_at,
-            actor="Director Procurement",
-            reference_doc=po.title,
+            actor=(po.data or {}).get("issued_by") or (po.data or {}).get("officer_name") or "Director Procurement",
+            reference_doc=po.identity,
             sop_clause="Clause 8.4 & Clause 10",
             details={
-                "po_number": po.title,
-                "supplier": (po.data or {}).get("supplier", "Approved Supplier"),
-                "amount": float((po.data or {}).get("grand_total") or (po.data or {}).get("total") or 0.0),
-                "approval_gate": "Stage 8 PO Release Gate Passed"
+                "po_number": po.identity,
+                "supplier": (po.data or {}).get("supplier_name") or (po.data or {}).get("supplier") or "Approved Supplier",
+                "amount": float((po.data or {}).get("grand_total") or (po.data or {}).get("total_amount") or 0.0),
+                "approval_gate": "Stage 8 PO Release Gate Passed" if po.state != "Draft" else "Draft PO Created"
             }
         ))
     else:
@@ -2517,25 +2531,35 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
         ))
 
     # Stage 6: Goods Receipt Note (GRN Form 8) / SCC
-    grn = db.query(BuyingRecord).filter(BuyingRecord.kind.in_(["purchase-receipt", "Purchase Receipt"])).order_by(BuyingRecord.id.desc()).first()
+    all_grns = db.query(BuyingRecord).filter(
+        BuyingRecord.kind.in_(["purchase-receipt", "Purchase Receipt"])
+    ).order_by(BuyingRecord.id.desc()).all()
+    grn = None
+    if po:
+        grn = next((g for g in all_grns if (g.data or {}).get("po_number") == po.identity or (g.data or {}).get("po_id") == po.id), None)
+
     if grn:
+        grn_data = grn.data or {}
+        rejected_qty = grn_data.get("total_rejected_qty", 0)
+        accepted_qty = grn_data.get("total_accepted_qty", 0)
         stages.append(LifecycleStageTrace(
             stage_number=6,
             stage_name="Goods Receipt & Joint Inspection (Form 8)",
             status="Completed",
             completed_at=grn.created_at,
-            actor=(grn.data or {}).get("store_officer_name") or "Store In-Charge & Tech Inspector",
-            reference_doc=grn.title,
+            actor=grn_data.get("store_officer_name") or "Store In-Charge & Tech Inspector",
+            reference_doc=grn.identity,
             sop_clause="Clause 8.2 & Clause 11",
             details={
-                "grn_number": grn.title,
-                "supplier_invoice_number": (grn.data or {}).get("supplier_invoice_number"),
-                "invoice_document_url": (grn.data or {}).get("invoice_document_url"),
-                "invoice_document_name": (grn.data or {}).get("invoice_document_name"),
-                "delivery_challan_number": (grn.data or {}).get("delivery_challan_number"),
-                "joint_inspection_passed": True,
-                "damaged_qty_rejected": 0,
-                "status": "Accepted into Central Stores"
+                "grn_number": grn.identity,
+                "supplier_invoice_number": grn_data.get("supplier_invoice_number"),
+                "invoice_document_url": grn_data.get("invoice_document_url"),
+                "invoice_document_name": grn_data.get("invoice_document_name"),
+                "delivery_challan_number": grn_data.get("delivery_challan_number"),
+                "joint_inspection_passed": bool(grn_data.get("joint_inspection_passed", True)),
+                "accepted_qty": accepted_qty,
+                "damaged_qty_rejected": rejected_qty,
+                "status": grn.state or "Accepted"
             }
         ))
     else:
@@ -2548,7 +2572,11 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
         ))
 
     # Stage 7: Three-Way Match (Form 9)
-    twm = db.query(ARGThreeWayMatch).order_by(ARGThreeWayMatch.id.desc()).first()
+    twm = None
+    if po:
+        twm = db.query(ARGThreeWayMatch).filter(
+            ARGThreeWayMatch.purchase_order_reference == po.identity
+        ).order_by(ARGThreeWayMatch.id.desc()).first()
     twm_status = twm.match_status if twm else None
     if twm:
         stages.append(LifecycleStageTrace(
@@ -2575,23 +2603,33 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
         ))
 
     # Stage 8: Payment Disbursement & Bank Title Verification (Clause 6.2)
-    pv_no = "PV-2026-0042"
-    bank_title_matched = True
-    stages.append(LifecycleStageTrace(
-        stage_number=8,
-        stage_name="Payment Voucher & Bank Title Verification",
-        status="Completed",
-        completed_at=datetime.utcnow(),
-        actor="CFO & Treasury In-Charge",
-        reference_doc=pv_no,
-        sop_clause="Clause 6.2 (Strict Title Match)",
-        details={
-            "payment_voucher": pv_no,
-            "bank_title_verified": True,
-            "third_party_payment": "BLOCKED (Clause 6.2 Strict Enforcement)",
-            "beneficiary_account": "Verified Supplier Title"
-        }
-    ))
+    pv_no = (po.data or {}).get("payment_voucher") if po else None
+    bank_title_matched = bool(pv_no)
+    if pv_no:
+        stages.append(LifecycleStageTrace(
+            stage_number=8,
+            stage_name="Payment Voucher & Bank Title Verification",
+            status="Completed",
+            completed_at=datetime.utcnow(),
+            actor="CFO & Treasury In-Charge",
+            reference_doc=pv_no,
+            sop_clause="Clause 6.2 (Strict Title Match)",
+            details={
+                "payment_voucher": pv_no,
+                "paid_amount": (po.data or {}).get("paid_amount"),
+                "bank_title_verified": True,
+                "third_party_payment": "BLOCKED (Clause 6.2 Strict Enforcement)",
+                "beneficiary_account": (po.data or {}).get("supplier_name") or "Verified Supplier Title"
+            }
+        ))
+    else:
+        stages.append(LifecycleStageTrace(
+            stage_number=8,
+            stage_name="Payment Voucher & Bank Title Verification",
+            status="Pending",
+            sop_clause="Clause 6.2 (Strict Title Match)",
+            details={"status": "Awaiting Three-Way Match & Payment Disbursement"}
+        ))
 
     # Stage 9: Inventory Ledger / Fixed Asset Capitalisation
     latest_asset = db.query(Asset).order_by(Asset.id.desc()).first()

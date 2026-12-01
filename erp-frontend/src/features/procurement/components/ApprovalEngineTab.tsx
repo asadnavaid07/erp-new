@@ -89,11 +89,29 @@ interface Props {
   initialStageFilter?: string;
 }
 
+const PERSONA_ALLOWED_STAGES: Record<string, string[]> = {
+  ADMIN: ['Stage 2', 'Stage 7'],
+  PROCUREMENT: ['Stage 3', 'Stage 8'],
+  FINANCE: ['Stage 4', 'Stage 6'],
+  HIGHER_MGMT: ['Stage 5']
+};
+
+const STAGE_LABELS: Record<string, string> = {
+  MY_STAGES: 'All My Stages',
+  All: 'All Stages',
+  'Stage 2': 'Stage 2: Admin Gatekeeping',
+  'Stage 3': 'Stage 3: Procurement Sourcing',
+  'Stage 4': 'Stage 4: CFO Financial Review',
+  'Stage 5': 'Stage 5: Executive Board Approval',
+  'Stage 6': 'Stage 6: Finance Funds Lock',
+  'Stage 7': 'Stage 7: Admin Completeness Audit',
+  'Stage 8': 'Stage 8: Ready for Purchase Order',
+  'Stage 9': 'Stage 9: Completed Files'
+};
+
 function defaultStageForPersona(persona?: string): string {
-  if (persona === 'FINANCE') return 'Stage 6';
+  if (persona === 'FINANCE' || persona === 'ADMIN' || persona === 'PROCUREMENT') return 'MY_STAGES';
   if (persona === 'HIGHER_MGMT') return 'Stage 5';
-  if (persona === 'ADMIN') return 'Stage 2';
-  if (persona === 'PROCUREMENT') return 'Stage 3';
   return 'All';
 }
 
@@ -164,12 +182,16 @@ export const ApprovalEngineTab: React.FC<Props> = ({
 
   const loadApprovalsData = async () => {
     setLoading(true);
-    const filter = stageFilter === 'All' ? undefined : stageFilter;
+    const filter = (stageFilter === 'All' || stageFilter === 'MY_STAGES') ? undefined : stageFilter;
     const [files, delgs] = await Promise.all([
       fetchPendingApprovals(filter),
       fetchApprovalDelegations()
     ]);
-    setPendingFiles(files);
+    const allowedStages = persona ? PERSONA_ALLOWED_STAGES[persona] : undefined;
+    const scopedFiles = (stageFilter === 'MY_STAGES' && allowedStages)
+      ? (files || []).filter(f => allowedStages.some(st => (f?.current_stage || '').includes(st)))
+      : (files || []);
+    setPendingFiles(scopedFiles);
     setDelegations(delgs);
     setLoading(false);
   };
@@ -307,7 +329,7 @@ export const ApprovalEngineTab: React.FC<Props> = ({
     setSubmittingAction(true);
     const payload: ApprovalActionPayload = {
       action: selectedAction,
-      action_by_user_id: 99,
+      action_by_user_id: currentUser?.id || 99,
       action_by_name: approverName,
       approver_role: approverRole,
       comments: comments.trim() || undefined,
@@ -414,7 +436,17 @@ export const ApprovalEngineTab: React.FC<Props> = ({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
             <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#152b43', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FileCheck2 size={20} color="#123f91" /> {stageFilter === 'All' ? 'Approvals & Sign-off Centre' : ({
+              <FileCheck2 size={20} color="#123f91" /> {stageFilter === 'All'
+                ? 'Approvals & Sign-off Centre'
+                : stageFilter === 'MY_STAGES'
+                ? (persona === 'FINANCE'
+                  ? 'CFO Scrutiny & Funds Reservation'
+                  : persona === 'ADMIN'
+                  ? 'Admin Review & Approvals'
+                  : persona === 'PROCUREMENT'
+                  ? 'Procurement Approvals & Sourcing'
+                  : 'Approvals & Sign-off Centre')
+                : ({
                 'Stage 2': 'Admin Gatekeeping',
                 'Stage 3': 'Procurement Sourcing',
                 'Stage 4': 'CFO Financial Review',
@@ -426,7 +458,7 @@ export const ApprovalEngineTab: React.FC<Props> = ({
               } as Record<string, string>)[stageFilter] || 'Approvals & Sign-off Centre'}
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64778d' }}>
-              {stageFilter === 'All'
+              {(stageFilter === 'All' || stageFilter === 'MY_STAGES')
                 ? 'Review pending purchase files, verify requirements, and grant digital sign-offs for your department.'
                 : `Review purchase files in ${stageFilter} and complete the actions authorized for your role.`}
             </p>
@@ -452,6 +484,40 @@ export const ApprovalEngineTab: React.FC<Props> = ({
             </button>
           </div>
         </div>
+
+        {/* Stage Switcher Pills */}
+        {(() => {
+          const allowed = persona ? PERSONA_ALLOWED_STAGES[persona] : undefined;
+          const stageOptions = allowed && allowed.length > 1
+            ? ['MY_STAGES', ...allowed]
+            : allowed
+            ? allowed
+            : ['All', 'Stage 2', 'Stage 3', 'Stage 4', 'Stage 5', 'Stage 6', 'Stage 7', 'Stage 8', 'Stage 9'];
+          return (
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderTop: '1px solid #eef3f8', paddingTop: '12px' }}>
+              {stageOptions.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStageFilter(st)}
+                  style={{
+                    padding: '6px 13px',
+                    borderRadius: '20px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    border: 'none',
+                    cursor: 'pointer',
+                    background: stageFilter === st ? '#123f91' : '#f1f5f9',
+                    color: stageFilter === st ? '#ffffff' : '#475569',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  {STAGE_LABELS[st] || st}
+                </button>
+              ))}
+            </div>
+          );
+        })()}
 
       </div>
 
@@ -648,7 +714,7 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                                 whiteSpace: 'nowrap'
                               }}
                             >
-                              <CheckCircle2 size={13} /> Action ({(file?.current_stage || '').includes('Stage 2') ? 'Form 2' : (file?.current_stage || '').includes('Stage 4') ? 'Form 4' : (file?.current_stage || '').includes('Stage 6') ? 'Form 6' : (file?.current_stage || '').includes('Stage 7') ? 'Form 7' : (file?.current_stage || '').includes('Stage 8') ? 'Form 8' : (file?.current_stage || '').includes('Stage 9') ? 'Archived' : 'Act'})
+                              <CheckCircle2 size={13} /> Action ({(file?.current_stage || '').includes('Stage 2') ? 'Form 2' : (file?.current_stage || '').includes('Stage 3') ? 'Form 3' : (file?.current_stage || '').includes('Stage 4') ? 'Form 4' : (file?.current_stage || '').includes('Stage 6') ? 'Form 6' : (file?.current_stage || '').includes('Stage 7') ? 'Form 7' : (file?.current_stage || '').includes('Stage 8') ? 'Form 8' : (file?.current_stage || '').includes('Stage 9') ? 'Archived' : 'Act'})
                             </button>
                           )}
                         </div>
@@ -2078,6 +2144,9 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                   <option value="Stage 2: Admin Department">Stage 2: Admin Department</option>
                   <option value="Stage 3: Procurement Department">Stage 3: Procurement Department</option>
                   <option value="Stage 4: CFO Review">Stage 4: CFO Review</option>
+                  <option value="Stage 5: Higher Management">Stage 5: Higher Management (CEO)</option>
+                  <option value="Stage 6: Reverse to Finance">Stage 6: Reverse to Finance</option>
+                  <option value="Stage 7: Reverse to Admin">Stage 7: Reverse to Admin</option>
                 </select>
               </div>
             )}
@@ -2148,6 +2217,8 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                   ? 'Processing Action...'
                   : selectedAction === 'APPROVE' && (actionModalFile?.current_stage || '').includes('Stage 2')
                   ? 'Approve & Forward to Procurement (Form 2)'
+                  : selectedAction === 'APPROVE' && (actionModalFile?.current_stage || '').includes('Stage 3')
+                  ? 'Approve & Forward to CFO'
                   : selectedAction === 'APPROVE' && (actionModalFile?.current_stage || '').includes('Stage 6')
                   ? 'Lock Funds & Issue Form 6'
                   : selectedAction === 'APPROVE' && (actionModalFile?.current_stage || '').includes('Stage 4')
