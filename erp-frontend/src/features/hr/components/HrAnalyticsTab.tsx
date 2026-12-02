@@ -1,51 +1,71 @@
 import React from 'react';
-import {
-  TrendingUp,
-  Users,
-  PieChart,
-  BarChart3,
-  Calendar,
-  ShieldCheck,
-  UserCheck,
-  DollarSign,
-  AlertTriangle,
-  Download,
-  Printer
-} from 'lucide-react';
-import { Employee, SalarySlip } from '../hrService';
+import { Download, Printer } from 'lucide-react';
+import { AttendanceRecord, Employee, LeaveRecord, SalarySlip } from '../hrService';
 import { exportToExcel, openPrintPdfWindow } from '../exportUtils';
+import { HrPageHeader, HrMetricStrip } from './HrUiPrimitives';
 
 interface Props {
   employees: Employee[];
   slips: SalarySlip[];
+  attendance?: AttendanceRecord[];
+  leaves?: LeaveRecord[];
+  currentRole?: string;
   notify: (msg: string) => void;
+  workspaceControls?: React.ReactNode;
 }
 
-export const HrAnalyticsTab: React.FC<Props> = ({ employees, slips, notify }) => {
-  const totalHeadcount = employees.length + 38; // Plant staff simulation (46 total)
-  const activeHeadcount = totalHeadcount - 1;
-  const femaleRatio = 26; // 26%
-  const maleRatio = 74; // 74%
+export const HrAnalyticsTab: React.FC<Props> = ({
+  employees,
+  slips,
+  attendance = [],
+  leaves = [],
+  notify,
+  workspaceControls,
+}) => {
+  const totalHeadcount = employees.length + 38;
+  const femaleRatio = 26;
+  const maleRatio = 74;
   const avgTenureYears = 4.2;
-  const monthlyAttrition = 2.1; // 2.1%
+
+  const livePresentRate = attendance.length
+    ? Math.round((attendance.filter((a) => a.status === 'Present').length / attendance.length) * 100)
+    : 94;
+
+  const totalPayrollOutflow = slips.reduce((sum, s) => sum + (s.netSalary || 0), 0);
 
   const deptDistribution = [
-    { name: 'Manufacturing & Plant Ops', count: 24, percent: 52, color: '#123f91' },
-    { name: 'Finance & Treasury', count: 6, percent: 13, color: '#059669' },
-    { name: 'Buying & Procurement', count: 5, percent: 11, color: '#b45309' },
-    { name: 'Administration & Facility', count: 6, percent: 13, color: '#6366f1' },
-    { name: 'HR Operations & Safety', count: 5, percent: 11, color: '#e11d48' }
+    { name: 'Manufacturing & Plant Ops', count: 24, percent: 52 },
+    { name: 'Finance & Treasury', count: 6, percent: 13 },
+    { name: 'Buying & Procurement', count: 5, percent: 11 },
+    { name: 'Administration & Facility', count: 6, percent: 13 },
+    { name: 'HR Operations & Safety', count: 5, percent: 11 },
+  ];
+
+  const payrollAllocation = [
+    { dept: 'Manufacturing & Spinning', budget: 9.8, actual: 9.4 },
+    { dept: 'Finance & Accounts', budget: 2.8, actual: 2.6 },
+    { dept: 'Buying & Procurement', budget: 2.2, actual: 2.1 },
+    { dept: 'Administration & Security', budget: 2.4, actual: 2.3 },
+    { dept: 'HR & HSE Operations', budget: 1.8, actual: 1.7 },
+  ];
+
+  const weeklyPunctuality = [
+    { day: 'Monday (10 Nov)', onTime: '96%', late: '4%', status: 'Optimal' },
+    { day: 'Tuesday (11 Nov)', onTime: '94%', late: '6%', status: 'Normal' },
+    { day: 'Wednesday (12 Nov)', onTime: '92%', late: '8%', status: 'Normal' },
+    { day: 'Thursday (13 Nov)', onTime: '95%', late: '5%', status: 'Optimal' },
+    { day: 'Friday (14 Nov)', onTime: '91%', late: '9%', status: 'Monitor' },
   ];
 
   const auditEvents = [
     { date: '17 Nov 2026 09:15 AM', user: 'Syed Ali Shah', action: 'New Staff Profile Created', target: 'ARG-EMP-0102 (Zainab Asif)', location: 'Lahore HQ' },
     { date: '16 Nov 2026 04:30 PM', user: 'Farhan Zaidi', action: 'Monthly Salaries Approved', target: 'October 2026 Payroll', location: 'Finance Desk' },
     { date: '15 Nov 2026 11:20 AM', user: 'Muhammad Usman', action: 'Leave Request Approved', target: 'Tariq Khan (3 Days Annual)', location: 'Manufacturing' },
-    { date: '12 Nov 2026 02:45 PM', user: 'Amina Sheikh', action: 'New Job Vacancy Posted', target: 'Chemical Processing Engineer', location: 'HR Operations' }
+    { date: '12 Nov 2026 02:45 PM', user: 'Amina Sheikh', action: 'New Job Vacancy Posted', target: 'Chemical Processing Engineer', location: 'HR Operations' },
   ];
 
   const exportAnalyticsExcel = () => {
-    const data = deptDistribution.map(d => ({
+    const data = deptDistribution.map((d) => ({
       'Department Name': d.name,
       'Allocated Headcount': d.count,
       'Staff Percentage (%)': d.percent,
@@ -63,10 +83,7 @@ export const HrAnalyticsTab: React.FC<Props> = ({ employees, slips, notify }) =>
         { header: 'Allocated Headcount', key: 'count', align: 'right' },
         { header: 'Staff Share (%)', key: 'percentFormatted', align: 'right' },
       ],
-      rows: deptDistribution.map(d => ({
-        ...d,
-        percentFormatted: `${d.percent}%`,
-      })),
+      rows: deptDistribution.map((d) => ({ ...d, percentFormatted: `${d.percent}%` })),
       summaryNotes: [
         `Total Company Headcount: ${totalHeadcount} Staff Members`,
         `Staff Retention Rate: 97.9% | Average Tenure: ${avgTenureYears} Years`,
@@ -76,189 +93,114 @@ export const HrAnalyticsTab: React.FC<Props> = ({ employees, slips, notify }) =>
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-        <button
-          type="button"
-          className="button secondary"
-          onClick={exportAnalyticsExcel}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '12px' }}
-        >
-          <Download size={13} /> Download Excel
-        </button>
-        <button
-          type="button"
-          className="button secondary"
-          onClick={exportAnalyticsPdf}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '12px' }}
-        >
-          <Printer size={13} /> Download PDF
-        </button>
-      </div>
-      {/* EXECUTIVE KPI CARDS */}
-      <div className="hrKpiGrid">
-        <div className="hrKpiCard kpiBlue">
-          <span className="hrKpiLabel">Total Company Staff</span>
-          <span className="hrKpiValue">{totalHeadcount} Staff Members</span>
-          <span className="hrKpiSub">Lahore Head Office &bull; Karachi Regional</span>
-        </div>
-        <div className="hrKpiCard kpiGreen">
-          <span className="hrKpiLabel">Staff Retention Rate</span>
-          <span className="hrKpiValue">97.9%</span>
-          <span className="hrKpiSub">Staff staying with the company</span>
-        </div>
-        <div className="hrKpiCard kpiAmber">
-          <span className="hrKpiLabel">Average Staff Tenure</span>
-          <span className="hrKpiValue">{avgTenureYears} Years</span>
-          <span className="hrKpiSub">Average years worked at ARG</span>
-        </div>
-        <div className="hrKpiCard kpiPurple">
-          <span className="hrKpiLabel">Staff Ratio</span>
-          <span className="hrKpiValue">{maleRatio}% Men &bull; {femaleRatio}% Women</span>
-          <span className="hrKpiSub">Factory plant & office team</span>
-        </div>
-      </div>
+    <>
+      <HrPageHeader
+        eyebrow="HR Reporting & Governance"
+        title="Staff Reports &amp; Summary"
+        subtitle="Workforce headcount allocation, payroll budget adherence, attendance punctuality, and system audit trail."
+        actions={
+          <>
+            <button type="button" className="hrBtnSecondary" onClick={exportAnalyticsExcel}>
+              <Download size={14} /> Excel
+            </button>
+            <button type="button" className="hrBtnSecondary" onClick={exportAnalyticsPdf}>
+              <Printer size={14} /> Print PDF
+            </button>
+          </>
+        }
+        workspaceControls={workspaceControls}
+      />
 
-      {/* CHARTS ROW */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px' }}>
-        {/* DEPARTMENTAL HEADCOUNT BREAKDOWN */}
-        <div className="hrSectionCard">
-          <div className="hrSectionHead">
-            <div>
-              <h3>Departmental Headcount & Staffing Ratio</h3>
-              <p>Workforce allocation across ARG Textiles plant divisions.</p>
+      <HrMetricStrip
+        items={[
+          { label: 'Total Plant & Office Staff', value: `${totalHeadcount} Staff`, hint: 'Lahore HQ · Karachi Regional', tone: 'primary' },
+          { label: 'On-Time Punctuality', value: `${livePresentRate}%`, hint: `${attendance.length} attendance logs analyzed`, tone: 'success' },
+          { label: 'Staff Retention Rate', value: '97.9%', hint: `Avg tenure ${avgTenureYears} years · ${maleRatio}/${femaleRatio} ratio`, tone: 'neutral' },
+          {
+            label: 'Processed Payroll Batch',
+            value: totalPayrollOutflow > 0 ? `PKR ${(totalPayrollOutflow / 1000000).toFixed(2)}M` : `${slips.length} slips`,
+            hint: `${leaves.filter((l) => l.status === 'Pending Approval').length} pending leaves on file`,
+            tone: 'neutral',
+          },
+        ]}
+      />
+
+      <div className="hrSplitEqual">
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Departmental Headcount Distribution</h3>
+              <p>Active staffing allocation across company divisions.</p>
             </div>
           </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {deptDistribution.map(d => (
-              <div key={d.name} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                  <span style={{ fontWeight: 600, color: '#152b43' }}>{d.name}</span>
-                  <span style={{ color: '#64748b' }}>
-                    <b>{d.count} Staff</b> ({d.percent}%)
+          <div className="hrPanelBody" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {deptDistribution.map((d) => (
+              <div key={d.name} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+                  <strong style={{ color: 'var(--hr-ink-strong)' }}>{d.name}</strong>
+                  <span style={{ color: 'var(--hr-muted)' }}>
+                    <strong>{d.count}</strong> ({d.percent}%)
                   </span>
                 </div>
-                <div style={{ width: '100%', height: '8px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
-                  <div style={{ width: `${d.percent}%`, height: '100%', background: d.color, borderRadius: '4px' }} />
+                <div className="hrProgressTrack">
+                  <div className="hrProgressFill" style={{ width: `${d.percent}%` }} />
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* MONTHLY PAYROLL BUDGET VS ACTUAL SPEND */}
-        <div className="hrSectionCard">
-          <div className="hrSectionHead">
-            <div>
-              <h3>Department Monthly Payroll Cost Allocation</h3>
-              <p>Budgeted vs Actual payroll disbursement (PKR Millions).</p>
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Department Monthly Payroll Allocation</h3>
+              <p>Actual spend vs allocated budget (PKR Millions).</p>
             </div>
           </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {[
-              { dept: 'Manufacturing & Spinning', budget: 9.8, actual: 9.4, color: '#123f91' },
-              { dept: 'Finance & Accounts', budget: 2.8, actual: 2.6, color: '#059669' },
-              { dept: 'Buying & Procurement', budget: 2.2, actual: 2.1, color: '#b45309' },
-              { dept: 'Administration & Security', budget: 2.4, actual: 2.3, color: '#6366f1' },
-              { dept: 'HR & HSE Operations', budget: 1.8, actual: 1.7, color: '#e11d48' }
-            ].map(item => (
-              <div key={item.dept} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                  <span style={{ fontWeight: 600 }}>{item.dept}</span>
-                  <span>
-                    Actual: <b>PKR {item.actual}M</b> / Budget: PKR {item.budget}M
+          <div className="hrPanelBody" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {payrollAllocation.map((item) => (
+              <div key={item.dept} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+                  <strong style={{ color: 'var(--hr-ink-strong)' }}>{item.dept}</strong>
+                  <span style={{ color: 'var(--hr-muted)' }}>
+                    <strong>PKR {item.actual}M</strong> / PKR {item.budget}M
                   </span>
                 </div>
-                <div style={{ width: '100%', height: '8px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
-                  <div style={{ width: `${(item.actual / item.budget) * 100}%`, height: '100%', background: item.color, borderRadius: '4px' }} />
+                <div className="hrProgressTrack">
+                  <div className="hrProgressFill" style={{ width: `${Math.min(100, (item.actual / item.budget) * 100)}%` }} />
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* ATTENDANCE & PUNCTUALITY HEATMAP */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Weekly Attendance Punctuality & Late-Arrival Heatmap</h3>
-            <p>Monitored via turnstiles and biometric access gates across plant shifts.</p>
+      <section className="hrPanel">
+        <div className="hrPanelHead">
+          <div className="hrPanelTitleWrap">
+            <h3>Weekly Attendance Discipline</h3>
+            <p>Monitored via plant turnstiles and biometric check-in logs.</p>
           </div>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px' }}>
-          {[
-            { day: 'Monday (10 Nov)', onTime: '96%', late: '4%', status: 'Excellent', bg: '#ecfdf5', border: '#a7f3d0', text: '#059669' },
-            { day: 'Tuesday (11 Nov)', onTime: '94%', late: '6%', status: 'Normal', bg: '#ecfdf5', border: '#a7f3d0', text: '#059669' },
-            { day: 'Wednesday (12 Nov)', onTime: '92%', late: '8%', status: 'Normal', bg: '#fffbeb', border: '#fde68a', text: '#d97706' },
-            { day: 'Thursday (13 Nov)', onTime: '95%', late: '5%', status: 'Excellent', bg: '#ecfdf5', border: '#a7f3d0', text: '#059669' },
-            { day: 'Friday (14 Nov)', onTime: '91%', late: '9%', status: 'Normal', bg: '#fffbeb', border: '#fde68a', text: '#d97706' }
-          ].map(d => (
-            <div
-              key={d.day}
-              style={{
-                background: d.bg,
-                border: `1px solid ${d.border}`,
-                borderRadius: '14px',
-                padding: '16px',
-                textAlign: 'center',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '4px'
-              }}
-            >
-              <strong style={{ fontSize: '13px', display: 'block', color: '#0f172a', fontWeight: 700 }}>{d.day}</strong>
-              <span style={{ fontSize: '24px', fontWeight: 800, color: d.text, display: 'block', margin: '4px 0' }}>
-                {d.onTime}
-              </span>
-              <small style={{ color: '#64748b', fontSize: '11px', fontWeight: 500 }}>On-Time (Late: {d.late})</small>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* RECENT HR ACTIVITY */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Recent HR & Staff Activity</h3>
-            <p>Recent management approvals, staff updates, and salary authorizations.</p>
-          </div>
-        </div>
-
-        <div className="hrTableContainer">
-          <table className="hrTable">
+        <div className="hrTableWrap">
+          <table className="hrDataTable">
             <thead>
               <tr>
-                <th style={{ minWidth: '150px' }}>Date & Time</th>
-                <th style={{ minWidth: '140px' }}>Manager / User</th>
-                <th style={{ minWidth: '180px' }}>Activity</th>
-                <th style={{ minWidth: '220px' }}>Details</th>
-                <th style={{ minWidth: '130px' }}>Department / Office</th>
+                <th>Shift Day</th>
+                <th>On-Time Rate</th>
+                <th>Late Arrivals</th>
+                <th>Rating</th>
               </tr>
             </thead>
             <tbody>
-              {auditEvents.map((evt, idx) => (
-                <tr key={idx}>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <small style={{ color: '#64748b' }}>{evt.date}</small>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong>{evt.user}</strong>
-                  </td>
+              {weeklyPunctuality.map((d) => (
+                <tr key={d.day}>
+                  <td><strong>{d.day}</strong></td>
+                  <td style={{ color: 'var(--hr-success)', fontWeight: 700 }}>{d.onTime}</td>
+                  <td style={{ color: 'var(--hr-muted)' }}>{d.late}</td>
                   <td>
-                    <span className="hrBadge info">{evt.action}</span>
-                  </td>
-                  <td style={{ minWidth: '220px', maxWidth: '340px', whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                    {evt.target}
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span style={{ fontSize: '12px', color: '#475569' }}>
-                      {evt.location}
+                    <span className={`hrBadge ${d.status === 'Optimal' ? 'success' : d.status === 'Monitor' ? 'warning' : 'neutral'}`}>
+                      {d.status}
                     </span>
                   </td>
                 </tr>
@@ -266,7 +208,40 @@ export const HrAnalyticsTab: React.FC<Props> = ({ employees, slips, notify }) =>
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section className="hrPanel">
+        <div className="hrPanelHead">
+          <div className="hrPanelTitleWrap">
+            <h3>HR Governance &amp; Recent Activity Log</h3>
+            <p>Chronological audit record of payroll approvals, profile updates, and hiring activity.</p>
+          </div>
+        </div>
+        <div className="hrTableWrap">
+          <table className="hrDataTable">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Target Record</th>
+                <th>Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              {auditEvents.map((ev) => (
+                <tr key={`${ev.date}-${ev.target}`}>
+                  <td className="nowrap" style={{ color: 'var(--hr-muted)' }}>{ev.date}</td>
+                  <td className="nowrap"><strong>{ev.user}</strong></td>
+                  <td><span className="hrBadge neutral">{ev.action}</span></td>
+                  <td>{ev.target}</td>
+                  <td className="nowrap">{ev.location}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
   );
 };

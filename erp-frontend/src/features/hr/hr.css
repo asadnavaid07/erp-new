@@ -1,1332 +1,765 @@
 /* ============================================================
-   ARG ERP — Human Resources & Payroll Portal (HRMS)
-   Matching ERP design system (slate colors, crisp cards, badges)
+   ARG ENTERPRISE HRMS — COHESIVE ENTERPRISE STYLESHEET
+   Matched to ERP Sidebar Theme (Warm Ivory, Gold & ARG Navy / Dark Obsidian & Gold)
    ============================================================ */
 
 .hrWorkspace {
-  padding: 24px;
-  max-width: 1440px;
-  margin: 0 auto;
+  --hr-surface: #ffffff;
+  --hr-surface-alt: #fbf8ed;
+  --hr-surface-ivory: #f5f1e5;
+  --hr-surface-hover: #fffdf7;
+  --hr-border: #dccb9b;
+  --hr-border-subtle: #ede6cf;
+  --hr-ink: #2c3e55;
+  --hr-ink-strong: #152b43;
+  --hr-muted: #617287;
+  --hr-primary: var(--blue, #123f91);
+  --hr-primary-deep: var(--deep, #082a62);
+  --hr-primary-soft: #e7eff8;
+  --hr-gold: #c99e39;
+  --hr-gold-ink: #8a681d;
+  --hr-gold-soft: #fbf7ea;
+  --hr-success: #16845d;
+  --hr-success-soft: #e4f4ed;
+  --hr-warning: #8a681d;
+  --hr-warning-soft: #fbf7ea;
+  --hr-danger: #b42318;
+  --hr-danger-soft: #fef2f2;
+  --hr-radius: 9px;
+
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-/* ---- Welcome / Role Banner ---- */
-.hrWelcomeBanner {
-  background: #ffffff;
-  border: 1px solid #dbe5f0;
-  border-left: 4px solid #123f91;
-  border-radius: 12px;
-  padding: 18px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-.hrWelcomeBanner .hrRoleTag {
-  display: inline-block;
-  background: #123f91;
-  color: #fff;
-  padding: 2px 10px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-.hrWelcomeBanner h3 {
-  margin: 0 0 2px 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: #152b43;
-}
-.hrWelcomeBanner p {
-  margin: 0;
-  font-size: 13px;
-  color: #64778d;
-  line-height: 1.4;
-}
-
-/* ---- Header Card ---- */
-.hrPageHeader {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  padding: 22px 26px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
   gap: 16px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  padding-bottom: 32px;
+  min-width: 0;
+  color: var(--hr-ink);
+  font-family: 'DM Sans', Inter, system-ui, -apple-system, sans-serif;
 }
-.hrPortalBadge {
-  background: #fbf7ea;
-  color: #805f12;
-  border: 1px solid #dccb9b;
+
+.theme-dark .hrWorkspace {
+  --hr-surface: #1a1915;
+  --hr-surface-alt: #23211a;
+  --hr-surface-ivory: #1d1a12;
+  --hr-surface-hover: #262218;
+  --hr-border: #473b22;
+  --hr-border-subtle: #393428;
+  --hr-ink: #e5dcc7;
+  --hr-ink-strong: #f4eddb;
+  --hr-muted: #b6aa8d;
+  --hr-primary: #e4bd5c;
+  --hr-primary-deep: #bd9333;
+  --hr-primary-soft: rgba(212, 170, 75, 0.16);
+  --hr-gold: #e4bd5c;
+  --hr-gold-ink: #f0d27f;
+  --hr-gold-soft: rgba(212, 170, 75, 0.14);
+  --hr-success: #79d2a6;
+  --hr-success-soft: rgba(23, 61, 49, 0.72);
+  --hr-warning: #f1cb70;
+  --hr-warning-soft: rgba(73, 55, 25, 0.72);
+  --hr-danger: #ff9ca5;
+  --hr-danger-soft: rgba(72, 39, 43, 0.72);
+}
+
+/* ============================================================
+   1. PAGE HEADER BAR & CONTEXTUAL SUB-NAVIGATION
+   ============================================================ */
+.hrHeaderBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--hr-border);
+}
+
+.hrHeaderTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hrHeaderEyebrow {
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 20px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hr-gold-ink);
 }
-.hrHeaderMeta {
-  font-size: 12px;
-  color: #64748b;
-  font-weight: 500;
-}
-.hrPageHeader h2 {
-  margin: 6px 0 0 0;
-  font-size: 22px;
-  font-weight: 750;
-  color: #0f172a;
-  letter-spacing: -0.3px;
-}
-.hrPageHeader p {
-  margin: 4px 0 0 0;
-  font-size: 13px;
-  color: #64748b;
-  line-height: 1.45;
-}
-.hrHeaderActions {
+
+.hrHeaderTitleRow {
   display: flex;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-/* ---- KPI Metric Cards ---- */
-.hrKpiGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
+.hrHeaderBar h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--hr-ink-strong);
 }
-.hrKpiCard {
-  background: #ffffff;
-  padding: 18px 22px;
-  border-radius: 16px;
-  border: 1px solid var(--line, #d3e4ec);
-  border-top: 3px solid var(--accent, #b18a4a);
-  box-shadow: var(--shadow, 0 2px 10px rgba(0, 0, 0, 0.03));
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.hrKpiCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
-}
-.hrKpiLabel {
-  font-size: 11px;
-  color: var(--muted, #64778d);
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  display: block;
-}
-.hrKpiValue {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--ink, #152b43);
-  margin-top: 6px;
-  display: block;
-  letter-spacing: -0.5px;
-}
-.hrKpiSub {
-  font-size: 12px;
-  color: var(--muted, #64778d);
-  display: block;
-  margin-top: 3px;
-}
-.hrKpiCard.kpiBlue { --accent: #123f91; }
-.hrKpiCard.kpiBlue .hrKpiValue { color: #152b43; }
-.hrKpiCard.kpiGreen { --accent: #16845d; }
-.hrKpiCard.kpiGreen .hrKpiValue { color: #16845d; }
-.hrKpiCard.kpiAmber { --accent: #b18a4a; }
-.hrKpiCard.kpiAmber .hrKpiValue { color: #805f12; }
-.hrKpiCard.kpiPurple { --accent: #64778d; }
-.hrKpiCard.kpiPurple .hrKpiValue { color: #152b43; }
-.hrKpiCard.kpiRose { --accent: #b73842; }
-.hrKpiCard.kpiRose .hrKpiValue { color: #9f1239; }
 
-/* ---- Section Panels ---- */
-.hrSectionCard {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  padding: 22px 24px;
+.hrHeaderSubtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--hr-muted);
+}
+
+.hrHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hrWorkspaceControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--hr-border);
+}
+
+.hrSubNavRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--hr-border);
+}
+
+.hrSubNavTabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hrSubNavBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--hr-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.hrSubNavBtn:hover {
+  color: var(--hr-ink-strong);
+  background: var(--hr-surface-alt);
+}
+
+.hrSubNavBtn.active {
+  color: var(--hr-primary);
+  background: var(--hr-surface-hover);
+  border-bottom-color: var(--hr-gold);
+  font-weight: 700;
+}
+
+.hrSubNavCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--hr-surface-ivory);
+  border: 1px solid var(--hr-border);
+  color: var(--hr-ink);
+}
+
+.hrSubNavBtn.active .hrSubNavCount {
+  background: var(--hr-primary-soft);
+  border-color: var(--hr-gold);
+  color: var(--hr-primary);
+}
+
+.hrSubNavRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+/* ============================================================
+   2. COMPACT SUMMARY METRIC STRIP
+   ============================================================ */
+.hrMetricStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  border-radius: var(--hr-radius);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(18, 56, 98, 0.04);
+}
+
+.hrMetricCell {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-}
-.hrSectionHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #f1f5f9;
-}
-.hrSectionHead h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 750;
-  color: #0f172a;
-}
-.hrSectionHead p {
-  margin: 2px 0 0 0;
-  font-size: 12px;
-  color: #64748b;
+  gap: 3px;
+  padding: 12px 16px;
+  border-right: 1px solid var(--hr-border-subtle);
+  min-width: 0;
 }
 
-/* ---- Tables ---- */
+.hrMetricCell:last-child {
+  border-right: 0;
+}
+
+.hrMetricStrip.isCompact .hrMetricCell {
+  padding: 10px 14px;
+}
+
+.hrMetricLabel {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--hr-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hrMetricValue {
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--hr-ink-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hrMetricCell.tone-primary .hrMetricValue { color: var(--hr-primary); }
+.hrMetricCell.tone-success .hrMetricValue { color: var(--hr-success); }
+.hrMetricCell.tone-warning .hrMetricValue { color: var(--hr-gold-ink); }
+.hrMetricCell.tone-danger .hrMetricValue { color: var(--hr-danger); }
+
+.hrMetricHint {
+  font-size: 11px;
+  color: var(--hr-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================================
+   3. BUTTONS, INPUTS & FILTER TOOLBARS
+   ============================================================ */
+.hrBtnPrimary,
+.hrBtnSecondary,
+.hrBtnGhost,
+.hrBtnDanger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.hrBtnPrimary {
+  background: var(--hr-primary);
+  border: 1px solid var(--hr-primary);
+  color: #ffffff;
+}
+
+.theme-dark .hrBtnPrimary {
+  color: #16140f;
+}
+
+.hrBtnPrimary:hover:not(:disabled) {
+  background: var(--hr-primary-deep);
+  border-color: var(--hr-primary-deep);
+}
+
+.hrBtnSecondary {
+  background: var(--hr-surface-hover);
+  border: 1px solid var(--hr-border);
+  color: var(--hr-ink-strong);
+}
+
+.hrBtnSecondary:hover:not(:disabled) {
+  background: var(--hr-surface-alt);
+  border-color: var(--hr-gold);
+  color: var(--hr-primary);
+}
+
+.hrBtnGhost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--hr-ink);
+  padding: 0 10px;
+}
+
+.hrBtnGhost:hover:not(:disabled) {
+  background: var(--hr-surface-alt);
+  border-color: var(--hr-border-subtle);
+}
+
+.hrBtnDanger {
+  background: var(--hr-danger-soft);
+  border: 1px solid rgba(180, 35, 24, 0.28);
+  color: var(--hr-danger);
+}
+
+.hrBtnDanger:hover:not(:disabled) {
+  background: var(--hr-danger);
+  border-color: var(--hr-danger);
+  color: #ffffff;
+}
+
+.hrBtnSm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.hrBtnIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 7px;
+  background: var(--hr-surface-hover);
+  border: 1px solid var(--hr-border);
+  color: var(--hr-gold-ink);
+  cursor: pointer;
+}
+
+.hrBtnIcon:hover {
+  color: var(--hr-primary);
+  border-color: var(--hr-gold);
+  background: var(--hr-surface-alt);
+}
+
+.hrBtnPrimary:disabled,
+.hrBtnSecondary:disabled,
+.hrBtnGhost:disabled,
+.hrBtnDanger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hrInput,
+.hrSelectCompact {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--hr-border);
+  background: var(--hr-surface);
+  color: var(--hr-ink-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+
+.hrInput:focus,
+.hrSelectCompact:focus {
+  border-color: var(--hr-gold);
+}
+
+.hrSearchField {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 220px;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.hrSearchField svg {
+  position: absolute;
+  left: 10px;
+  color: var(--hr-muted);
+  pointer-events: none;
+}
+
+.hrSearchField input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 31px;
+  border-radius: 7px;
+  border: 1px solid var(--hr-border);
+  background: var(--hr-surface);
+  color: var(--hr-ink-strong);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.hrSearchField input:focus {
+  border-color: var(--hr-gold);
+}
+
+.hrFilterToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  background: var(--hr-surface-alt);
+  border-bottom: 1px solid var(--hr-border-subtle);
+}
+
+.hrFilterLeft,
+.hrFilterRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hrFilterLeft {
+  flex: 1;
+  min-width: 220px;
+}
+
+/* ============================================================
+   4. PANELS, SPLIT GRIDS & TABLES
+   ============================================================ */
+.hrPanel {
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  border-radius: var(--hr-radius);
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(18, 56, 98, 0.04);
+}
+
+.hrPanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hr-border-subtle);
+  background: var(--hr-surface-hover);
+}
+
+.hrPanelTitleWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hrPanelHead h3,
+.hrPanelHead h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+.hrPanelHead p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hr-muted);
+}
+
+.hrPanelBody {
+  padding: 16px;
+}
+
+.hrSplit2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.hrSplitEqual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.hrTableWrap,
 .hrTableContainer {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
-.hrTable {
+.hrTable,
+.hrDataTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
   text-align: left;
-  table-layout: auto;
 }
 
-.hrTable thead th {
-  background: #f8fafc;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e2e8f0;
+.hrTable thead th,
+.hrDataTable thead th {
+  background: var(--hr-surface-ivory);
+  padding: 9px 14px;
   font-size: 11px;
   font-weight: 700;
-  color: #475569;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  height: auto !important;
-  white-space: nowrap !important;
-  vertical-align: middle;
+  letter-spacing: 0.04em;
+  color: var(--hr-ink-strong);
+  border-bottom: 1px solid var(--hr-border);
+  white-space: nowrap;
 }
 
-/* Explicitly reset global.css 35px override on first-child th/td */
 .hrTable th:first-child,
 .hrTable td:first-child,
 .hrTable thead th:first-child,
-.hrTable tbody td:first-child {
+.hrTable tbody td:first-child,
+.hrDataTable th:first-child,
+.hrDataTable td:first-child {
   width: auto !important;
-  min-width: unset;
-  padding-left: 16px !important;
+  min-width: 0 !important;
+  padding-left: 16px;
 }
 
-.hrTable tbody tr {
-  border-bottom: 1px solid #f1f5f9;
-  transition: background 0.15s ease;
-  height: auto !important;
+.hrTable tbody tr,
+.hrDataTable tbody tr {
+  border-bottom: 1px solid var(--hr-border-subtle);
+  transition: background 0.12s ease;
 }
 
-.hrTable tbody tr:hover {
-  background: #f8fafc;
+.hrTable tbody tr:last-child,
+.hrDataTable tbody tr:last-child {
+  border-bottom: 0;
 }
 
-.hrTable tbody td {
-  padding: 13px 16px;
+.hrTable tbody tr:hover,
+.hrDataTable tbody tr:hover {
+  background: var(--hr-surface-alt);
+}
+
+.hrTable tbody td,
+.hrDataTable tbody td {
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--hr-ink);
   vertical-align: middle;
-  color: #1e293b;
-  height: auto !important;
-  white-space: normal !important;
-  word-break: normal;
-  overflow-wrap: break-word;
 }
 
-.hrTable tbody td.nowrap,
-.hrTable th.nowrap {
-  white-space: nowrap !important;
+.hrTable td.nowrap,
+.hrTable th.nowrap,
+.hrDataTable td.nowrap,
+.hrDataTable th.nowrap {
+  white-space: nowrap;
 }
 
-/* ---- Badges ---- */
+.hrTable td.num,
+.hrTable th.num,
+.hrDataTable td.num,
+.hrDataTable th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hrPaginationBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-top: 1px solid var(--hr-border-subtle);
+  background: var(--hr-surface-alt);
+  font-size: 12px;
+  color: var(--hr-muted);
+}
+
+.hrPaginationControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hrPaginationBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hrPaginationPage {
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hr-ink);
+}
+
+.hrEmptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 20px;
+  gap: 6px;
+  color: var(--hr-muted);
+}
+
+.hrEmptyState strong {
+  font-size: 13.5px;
+  color: var(--hr-ink-strong);
+}
+
+.hrEmptyState p {
+  margin: 0;
+  font-size: 12.5px;
+  max-width: 420px;
+}
+
+.hrEmptyAction {
+  margin-top: 8px;
+}
+
+/* ============================================================
+   5. STATUS BADGES, AVATARS & SEGMENTED CONTROLS
+   ============================================================ */
 .hrBadge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
-  border-radius: 20px;
+  padding: 2px 8px;
+  border-radius: 6px;
   font-size: 11px;
-  font-weight: 650;
-  white-space: nowrap !important;
-  flex-shrink: 0;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
 }
-.hrBadge.success {
-  background: #ecfdf5;
-  color: #059669;
-}
-.hrBadge.warning {
-  background: #fffbeb;
-  color: #d97706;
-}
-.hrBadge.danger {
-  background: #fef2f2;
-  color: #dc2626;
-}
-.hrBadge.info {
-  background: #fbf7ea;
-  color: #805f12;
-}
+
+.hrBadge.success { background: var(--hr-success-soft); color: var(--hr-success); }
+.hrBadge.warning { background: var(--hr-gold-soft); border: 1px solid var(--hr-border); color: var(--hr-gold-ink); }
+.hrBadge.danger  { background: var(--hr-danger-soft);  color: var(--hr-danger); }
+.hrBadge.info    { background: var(--hr-primary-soft); color: var(--hr-primary); }
 .hrBadge.neutral {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--hr-surface-alt);
+  border: 1px solid var(--hr-border-subtle);
+  color: var(--hr-muted);
 }
 
-/* ---- Avatars ---- */
 .hrAvatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: #152b43;
-  color: #f5e7bf;
-  font-size: 13px;
-  font-weight: 700;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: var(--hr-surface-ivory);
+  border: 1px solid var(--hr-border);
+  color: var(--hr-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
-/* ---- Check-In Panel Widget ---- */
-.hrPunchWidget {
-  background: #ffffff;
-  color: var(--ink, #152b43);
-  border: 1px solid var(--line, #d3e4ec);
-  border-left: 4px solid #c99e39;
-  border-radius: 16px;
-  padding: 22px 26px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-  box-shadow: var(--shadow, 0 5px 18px rgba(18, 56, 98, 0.06));
-  position: relative;
-  overflow: hidden;
-}
-.hrPunchClock {
-  font-size: 30px;
-  font-weight: 800;
-  color: var(--ink, #152b43);
-  letter-spacing: 0.5px;
-  font-variant-numeric: tabular-nums;
-  margin-top: 4px;
-}
-.hrPunchBtn {
-  background: var(--blue, #123f91);
-  color: #ffffff;
-  border: none;
-  padding: 11px 22px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(18, 63, 145, 0.18);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s ease;
-}
-.hrPunchBtn:hover {
-  transform: translateY(-1px);
-  background: #0b2e6f;
-}
-.hrPunchBtn.punchedIn {
-  background: #b73842;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(183, 56, 66, 0.22);
-}
-.hrPunchBtn.punchedIn:hover {
-  background: #9f2d36;
-}
-
-/* ---- Org Chart Tree ---- */
-.hrOrgTree {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  padding: 20px 0;
-  overflow-x: auto;
-}
-.hrOrgNode {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-top: 3px solid #2563eb;
-  border-radius: 12px;
-  padding: 14px 20px;
-  text-align: center;
-  min-width: 190px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.hrOrgNode:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-}
-.hrOrgNode strong {
-  display: block;
-  font-size: 13px;
-  color: #0f172a;
-}
-.hrOrgNode small {
-  display: block;
-  font-size: 11px;
-  color: #64748b;
-  margin-top: 2px;
-}
-.hrOrgLevel {
-  display: flex;
-  justify-content: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-/* ---- ATS Pipeline Kanban ---- */
-.hrKanban {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 16px;
-  overflow-x: auto;
-  padding-bottom: 8px;
-}
-.hrKanbanCol {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.hrKanbanColHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 750;
-  color: #1e293b;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #cbd5e1;
-}
-.hrKanbanCard {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.hrKanbanCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-}
-.hrKanbanCard h4 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-/* ---- Salary Slip Modal Preview ---- */
-.hrPayslipPaper {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  padding: 32px;
-  border-radius: 16px;
-  max-width: 720px;
-  margin: 0 auto;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #0f172a;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-}
-.hrPayslipHeader {
-  border-bottom: 2px solid #2563eb;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-.hrPayslipHeader h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #1e3a8a;
-  font-weight: 750;
-}
-.hrPayslipGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin: 20px 0;
-}
-.hrPayslipBox {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.hrPayslipBoxHead {
-  background: #f8fafc;
-  padding: 10px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  border-bottom: 1px solid #e2e8f0;
-  color: #334155;
-}
-.hrPayslipRow {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 14px;
-  font-size: 12px;
-  border-bottom: 1px solid #f8fafc;
-}
-.hrPayslipRow.total {
-  background: #f8fafc;
-  font-weight: 700;
-  border-top: 1px solid #e2e8f0;
-}
-.hrPayslipNet {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 16px 20px;
-  border-radius: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-}
-.hrPayslipNet strong {
-  font-size: 20px;
-  color: #1e3a8a;
-  font-weight: 800;
-}
-
-/* ---- Segmented Controls & Directory Cards ---- */
 .hrSegmentedControl {
   display: inline-flex;
   align-items: center;
-  background: #f1f5f9;
-  padding: 4px;
-  border-radius: 12px;
-  gap: 3px;
-  border: 1px solid #e2e8f0;
+  background: var(--hr-surface-ivory);
+  padding: 3px;
+  border-radius: 8px;
+  gap: 2px;
+  border: 1px solid var(--hr-border);
 }
+
 .hrTabBtn {
-  border: none;
-  background: transparent;
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-}
-.hrTabBtn:hover {
-  color: #0f172a;
-  background: rgba(255, 255, 255, 0.6);
-}
-.hrTabBtn.active {
-  background: #ffffff;
-  color: #1e3a8a;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  font-weight: 700;
-}
-
-.empCard {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  cursor: pointer;
-}
-.empCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
-  border-color: #cbd5e1;
-}
-
-/* ---- Modals ---- */
-.hrModalOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(5px);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.hrModalContent {
-  background: #ffffff;
-  border-radius: 18px;
-  max-width: 620px;
-  width: 100%;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  display: flex;
-  flex-direction: column;
-  border: 1px solid #e2e8f0;
-}
-.hrModalHeader {
-  padding: 20px 24px;
-  border-bottom: 1px solid #f1f5f9;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.hrModalHeader h3 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 750;
-  color: #0f172a;
-}
-.hrModalBody {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.hrModalFooter {
-  padding: 18px 24px;
-  border-top: 1px solid #f1f5f9;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  background: #f8fafc;
-  border-radius: 0 0 18px 18px;
-}
-
-.hrUnifiedDashboard {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.hrDashboardHero {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding: 24px 26px;
-  border: 1px solid #dbe5f0;
-  border-radius: 14px;
-  background: linear-gradient(118deg, #ffffff 0%, #f5f8fd 72%, #eef4fb 100%);
-}
-.hrDashboardEyebrow {
-  display: block;
-  color: #547096;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 1.1px;
-}
-.hrDashboardHero h3 {
-  margin: 7px 0 4px;
-  color: #142b47;
-  font-size: 23px;
-  font-weight: 700;
-}
-.hrDashboardHero p {
-  margin: 0;
-  color: #64778d;
-  font-size: 13px;
-}
-.hrDashboardHeroActions,
-.hrDashboardQuickLinks {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.hrDashboardHeroActions button,
-.hrDashboardQuickLinks button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 11px;
-  color: #23466f;
-  background: #ffffff;
-  border: 1px solid #d5e0ec;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-}
-.hrDashboardHeroActions button:hover,
-.hrDashboardQuickLinks button:hover {
-  border-color: #8aa6c9;
-  background: #f8fbff;
-}
-.hrDashboardMetrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 13px;
-}
-.hrDashboardMetric {
-  min-width: 0;
-  padding: 16px 17px 15px;
-  background: #ffffff;
-  border: 1px solid #dfe7f0;
-  border-radius: 12px;
-  box-shadow: 0 2px 7px rgba(23, 45, 72, 0.035);
-}
-.hrDashboardMetricTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  color: #64778d;
-  font-size: 11px;
-  font-weight: 650;
-}
-.hrDashboardMetricIcon {
-  display: grid;
-  place-items: center;
-  width: 31px;
-  height: 31px;
-  border-radius: 9px;
-  color: var(--metric-color, #123f91);
-  background: var(--metric-bg, #edf3fc);
-}
-.hrDashboardMetric strong {
-  display: block;
-  margin-top: 10px;
-  color: #152b43;
-  font-size: 24px;
-  line-height: 1.2;
-  font-weight: 720;
-}
-.hrDashboardMetric small {
-  display: block;
-  min-height: 16px;
-  margin-top: 5px;
-  color: #8290a2;
-  font-size: 11px;
-}
-.hrDashboardMetric.blue { --metric-color: #2455a0; --metric-bg: #edf3fc; }
-.hrDashboardMetric.green { --metric-color: #168462; --metric-bg: #eaf7f1; }
-.hrDashboardMetric.amber { --metric-color: #bd7813; --metric-bg: #fff5e4; }
-.hrDashboardMetric.violet { --metric-color: #7750ac; --metric-bg: #f3effa; }
-.hrDashboardMetric.rose { --metric-color: #b44c63; --metric-bg: #fff0f2; }
-.hrDashboardLowerGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);
-  gap: 16px;
-}
-.hrDashboardPanel {
-  min-width: 0;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #dfe7f0;
-  border-radius: 12px;
-}
-.hrDashboardPanelHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 17px 19px;
-  color: #547096;
-  border-bottom: 1px solid #edf1f6;
-}
-.hrDashboardPanelHead h4 {
-  margin: 0;
-  color: #1b3048;
-  font-size: 14px;
-}
-.hrDashboardPanelHead p {
-  margin: 4px 0 0;
-  color: #8290a2;
-  font-size: 11px;
-}
-.hrDashboardActivityList {
-  padding: 4px 18px;
-}
-.hrDashboardActivity {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 58px;
-  border-bottom: 1px solid #f0f3f7;
-  color: #71839a;
-}
-.hrDashboardActivity:last-child { border-bottom: 0; }
-.hrDashboardActivity > div { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
-.hrDashboardActivity strong { overflow: hidden; color: #293f59; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.hrDashboardActivity span { color: #8492a3; font-size: 11px; }
-.hrDashboardActivity button,
-.hrDashboardTextLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 2px;
-  color: #2455a0;
   border: 0;
   background: transparent;
-  font-size: 11px;
-  font-weight: 650;
-  cursor: pointer;
-}
-.hrDashboardEmpty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 92px;
-  padding: 18px;
-  color: #8492a3;
-  font-size: 12px;
-  text-align: center;
-}
-.hrDashboardPayPanel { display: flex; flex-direction: column; }
-.hrDashboardPayAmount { padding: 21px 19px 2px; color: #1b3048; font-size: 25px; }
-.hrDashboardPayPanel > span { padding: 0 19px; color: #8492a3; font-size: 11px; }
-.hrDashboardPayPanel .hrDashboardTextLink { align-self: flex-start; margin: 10px 17px 4px; }
-.hrDashboardPayFoot { display: grid; gap: 7px; margin: auto 17px 17px; padding: 12px; color: #667b93; background: #f7f9fc; border-radius: 8px; font-size: 11px; }
-.hrDashboardTableWrap { overflow-x: auto; }
-.hrDashboardTable { min-width: 730px; }
-.hrDashboardCount { display: inline-grid; place-items: center; min-width: 23px; height: 23px; padding: 0 6px; color: #355678; background: #f0f4f8; border-radius: 7px; font-size: 11px; font-weight: 650; }
-.hrDashboardNoRows { padding: 25px !important; color: #8290a2 !important; text-align: center; }
-.hrDashboardQuickLinks { padding: 13px 17px; border-top: 1px solid #edf1f6; }
-
-@media (max-width: 760px) {
-  .hrDashboardLowerGrid { grid-template-columns: 1fr; }
-  .hrDashboardHero { align-items: flex-start; padding: 20px; }
-  .hrDashboardHero h3 { font-size: 20px; }
-  .hrDashboardMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hrDashboardMetric { padding: 13px; }
-  .hrDashboardMetric strong { font-size: 20px; }
-}
-
-/* Form inputs inside HR */
-.hrFormGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.hrFormGroup label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #334155;
-}
-.hrFormGroup input,
-.hrFormGroup select,
-.hrFormGroup textarea {
-  padding: 8px 12px;
+  padding: 5px 11px;
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  font-size: 13px;
-  color: #0f172a;
-  outline: none;
-  background: #fff;
-}
-.hrFormGroup input:focus,
-.hrFormGroup select:focus,
-.hrFormGroup textarea:focus {
-  border-color: #123f91;
-  box-shadow: 0 0 0 2px rgba(18, 63, 145, 0.15);
-}
-.hrFormRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-/* Dark Theme overrides for HR */
-.theme-dark .hrWorkspace {
-  color: #e9e1ce;
-}
-.theme-dark .hrWelcomeBanner {
-  background: #1a1915;
-  border-color: #393428;
-  border-left: 4px solid #e4bd5c;
-}
-.theme-dark .hrWelcomeBanner h3 {
-  color: #f3eddf;
-}
-.theme-dark .hrWelcomeBanner p {
-  color: #b2a88f;
-}
-.theme-dark .hrWelcomeBanner .hrRoleTag {
-  background: #2a2416;
-  border: 1px solid #574720;
-  color: #f0cd6d;
-}
-
-.theme-dark .hrPageHeader {
-  background: #1a1915;
-  border-color: #393428;
-}
-.theme-dark .hrPageHeader h2 {
-  color: #f3eddf;
-}
-.theme-dark .hrPageHeader p,
-.theme-dark .hrPageHeader .hrHeaderMeta {
-  color: #b2a88f;
-}
-.theme-dark .hrPageHeader .hrPortalBadge {
-  background: #2a2416;
-  border: 1px solid #574720;
-  color: #f0cd6d;
-}
-
-.theme-dark .hrTabStrip {
-  border-bottom-color: #393428;
-}
-.theme-dark .hrTabBtn {
-  color: #b2a88f;
-}
-.theme-dark .hrTabBtn:hover {
-  color: #f3eddf;
-  background: #25231c;
-}
-.theme-dark .hrTabBtn.active {
-  color: #f0cd6d;
-  border-bottom-color: #f0cd6d;
-}
-.theme-dark .hrTabBtn:not(.active) .hrTabBadge {
-  background: #201e18;
-  color: #b2a88f;
-  border-color: #393428;
-}
-
-/* KPI Cards */
-.theme-dark .hrKpiCard {
-  background: #1a1915;
-  border-color: #393428;
-}
-.theme-dark .hrKpiCard .hrKpiLabel {
-  color: #b2a88f;
-}
-.theme-dark .hrKpiCard .hrKpiValue {
-  color: #f3eddf;
-}
-.theme-dark .hrKpiCard .hrKpiSub {
-  color: #8e8673;
-}
-.theme-dark .hrKpiCard.kpiBlue {
-  border-top-color: #e4bd5c;
-}
-.theme-dark .hrKpiCard.kpiBlue .hrKpiValue {
-  color: #f0cd6d;
-}
-.theme-dark .hrKpiCard.kpiGreen {
-  border-top-color: #10b981;
-}
-.theme-dark .hrKpiCard.kpiGreen .hrKpiValue {
-  color: #34d399;
-}
-.theme-dark .hrKpiCard.kpiAmber {
-  border-top-color: #f59e0b;
-}
-.theme-dark .hrKpiCard.kpiAmber .hrKpiValue {
-  color: #fbbf24;
-}
-.theme-dark .hrKpiCard.kpiPurple {
-  border-top-color: #a855f7;
-}
-.theme-dark .hrKpiCard.kpiPurple .hrKpiValue {
-  color: #c084fc;
-}
-.theme-dark .hrKpiCard.kpiRose {
-  border-top-color: #f43f5e;
-}
-.theme-dark .hrKpiCard.kpiRose .hrKpiValue {
-  color: #fb7185;
-}
-
-/* Section Cards & Toolbars */
-.theme-dark .hrSectionCard {
-  background: #1a1915;
-  border-color: #393428;
-}
-.theme-dark .hrSectionHead {
-  border-bottom-color: #393428;
-}
-.theme-dark .hrSectionHead h3 {
-  color: #f3eddf;
-}
-.theme-dark .hrSectionHead p {
-  color: #b2a88f;
-}
-.theme-dark .hrToolbar {
-  background: #1a1915;
-  border-color: #393428;
-}
-.theme-dark .hrSearchInputWrap svg {
-  color: #b2a88f;
-}
-.theme-dark .hrSearchInput {
-  background: #201e18;
-  border-color: #494131;
-  color: #f3eddf;
-}
-.theme-dark .hrSearchInput::placeholder {
-  color: #78716c;
-}
-.theme-dark .hrSelectFilter {
-  background: #201e18;
-  border-color: #494131;
-  color: #e5dcc7;
-}
-
-/* Tables */
-.theme-dark .hrTableContainer {
-  background: #1a1915;
-  border-color: #393428;
-}
-.theme-dark .hrTable thead th {
-  background: #23211a;
-  color: #d0c6ae;
-  border-color: #3a362c;
-}
-.theme-dark .hrTable tbody tr {
-  border-color: #2e2b23;
-}
-.theme-dark .hrTable tbody tr:hover {
-  background: #25231c;
-}
-.theme-dark .hrTable tbody td {
-  color: #d4cbb7;
-}
-
-/* Modals */
-.theme-dark .hrModal {
-  background: #1a1915;
-  border: 1px solid #393428;
-  color: #f3eddf;
-  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.7);
-}
-.theme-dark .hrModalHead h3 {
-  color: #f3eddf;
-}
-.theme-dark .hrModalClose {
-  border-color: #393428;
-  color: #b2a88f;
-}
-.theme-dark .hrModalClose:hover {
-  background: #25231c;
-  color: #f3eddf;
-}
-.theme-dark .hrFormRow label {
-  color: #b2a88f;
-}
-.theme-dark .hrFormRow input,
-.theme-dark .hrFormRow select,
-.theme-dark .hrFormRow textarea {
-  background: #201e18;
-  border-color: #494131;
-  color: #f3eddf;
-}
-.theme-dark .hrModalFooter {
-  border-top-color: #393428;
-}
-
-/* Company Policy Component Styles */
-.policyHeroCard {
-  background: linear-gradient(135deg, #0b1a30 0%, #173868 60%, #1e457f 100%);
-  color: #ffffff;
-  border-radius: 14px;
-  padding: 30px 32px;
-  box-shadow: 0 8px 30px rgba(11, 26, 48, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  position: relative;
-  overflow: hidden;
-}
-.theme-dark .policyHeroCard {
-  background: linear-gradient(135deg, #18150f 0%, #252015 60%, #2f2717 100%);
-  border: 1px solid #473a21;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
-}
-.policyDocBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(228, 189, 92, 0.18);
-  border: 1px solid rgba(228, 189, 92, 0.4);
-  color: #f4d078;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-.policyMetaGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-}
-.theme-dark .policyMetaGrid {
-  border-top-color: #473a21;
-}
-.policyMetaItem small {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.65);
-  margin-bottom: 3px;
-}
-.theme-dark .policyMetaItem small {
-  color: #a89f88;
-}
-.policyMetaItem span {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  color: #ffffff;
-}
-.theme-dark .policyMetaItem span {
-  color: #f3eddf;
-}
-
-.policySectionCard {
-  background: #ffffff;
-  border: 1px solid #dbe5f0;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(21, 43, 67, 0.04);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.theme-dark .policySectionCard {
-  background: #1a1915;
-  border-color: #393428;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-}
-.policySectionHead {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #eef3f8;
-}
-.theme-dark .policySectionHead {
-  border-bottom-color: #393428;
-}
-.policySectionNum {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #123f91;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.theme-dark .policySectionNum {
-  background: #2a2416;
-  border: 1px solid #574720;
-  color: #f0cd6d;
-}
-.policyRuleItem {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 14px 16px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin-bottom: 10px;
-}
-.theme-dark .policyRuleItem {
-  background: #201e18;
-  border-color: #393428;
-}
-.policyRuleNum {
+  color: var(--hr-ink);
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #123f91;
-  color: #fff;
-  font-size: 11px;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.hrTabBtn:hover {
+  color: var(--hr-primary);
+}
+
+.hrTabBtn.active {
+  background: var(--hr-surface-hover);
+  color: var(--hr-primary);
+  box-shadow: inset 2px 0 var(--hr-gold), 0 1px 2px rgba(15, 23, 42, 0.08);
   font-weight: 700;
-  flex-shrink: 0;
-  margin-top: 1px;
 }
-.theme-dark .policyRuleNum {
-  background: #473a21;
-  color: #f0cd6d;
-}
-.policyRuleText b {
-  color: #0f172a;
-  font-size: 13px;
-}
-.theme-dark .policyRuleText b {
-  color: #f3eddf;
-}
-.policyRuleText p {
-  margin: 3px 0 0 0;
-  color: #475569;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.theme-dark .policyRuleText p {
-  color: #b2a88f;
-}
-
-.policyZeroToleranceBox {
-  background: linear-gradient(135deg, #fff1f2 0%, #fee2e2 100%);
-  border: 1px solid #fecdd3;
-  border-left: 5px solid #e11d48;
-  border-radius: 10px;
-  padding: 20px 22px;
-  margin-top: 14px;
-}
-.theme-dark .policyZeroToleranceBox {
-  background: linear-gradient(135deg, #2b1419 0%, #201114 100%);
-  border-color: #5c202b;
-  border-left-color: #f43f5e;
-}
-.policyComplaintCallout {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 10px;
-  padding: 16px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 16px;
-  flex-wrap: wrap;
-}
-.theme-dark .policyComplaintCallout {
-  background: #122419;
-  border-color: #1f5434;
-}
-
-/* Dark Theme overrides for Payslip Modal */
-.theme-dark .hrPayslipPaper {
-  background: #1a1915;
-  border-color: #393428;
-  color: #e9e1ce;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-.theme-dark .hrPayslipHeader {
-  border-bottom-color: #f0cd6d;
-}
-.theme-dark .hrPayslipHeader h2 {
-  color: #f0cd6d;
-}
-.theme-dark .hrPayslipHeader h3 {
-  color: #f3eddf;
-}
-.theme-dark .hrPayslipBox {
-  border-color: #393428;
-}
-.theme-dark .hrPayslipBoxHead {
-  background: #25231c;
-  border-bottom-color: #393428;
-  color: #f0cd6d;
-}
-.theme-dark .hrPayslipRow {
-  border-bottom-color: #201e18;
-  color: #b2a88f;
-}
-.theme-dark .hrPayslipRow strong {
-  color: #f3eddf;
-}
-.theme-dark .hrPayslipRow.total {
-  background: #201e18;
-  border-top-color: #393428;
-}
-.theme-dark .hrPayslipNet {
-  background: #162238;
-  border-color: #1e3a8a;
-}
-.theme-dark .hrPayslipNet strong {
-  color: #60a5fa;
-}
-.theme-dark .hrPayslipNet span {
-  color: #93c5fd !important;
-}
-.theme-dark .hrPayslipNet small {
-  color: #94a3b8 !important;
-}
-
 
 /* ============================================================
-   MODERN DRIBBBLE-STYLE HR MANAGEMENT DASHBOARD (XongoLab Reference)
+   6. WORKFORCE DASHBOARD WITH CHARTS & VISUALIZATIONS
+   (Matched to Sidebar Theme: Ivory, Gold & ARG Navy)
    ============================================================ */
-
 .hrmDashboard {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
   width: 100%;
 }
 
-/* 1. Hero Header Banner (Matched to ARG ERP Warm Ivory & Navy Theme) */
 .hrmHeroBanner {
-  background: linear-gradient(135deg, #fbf9f2 0%, #ffffff 100%);
-  border: 1px solid #dccb9b;
-  border-left: 4px solid #c99e39;
-  border-radius: 18px;
-  padding: 22px 26px;
-  color: var(--ink, #152b43);
+  background: linear-gradient(135deg, var(--hr-surface-alt) 0%, var(--hr-surface) 100%);
+  border: 1px solid var(--hr-border);
+  border-left: 4px solid var(--hr-gold);
+  border-radius: var(--hr-radius);
+  padding: 16px 20px;
+  color: var(--hr-ink-strong);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 20px;
-  box-shadow: var(--shadow, 0 5px 18px rgba(18, 56, 98, 0.06));
-  position: relative;
-  overflow: hidden;
-}
-
-.hrmHeroBanner::before,
-.hrmHeroBanner::after {
-  display: none;
+  gap: 16px;
 }
 
 .hrmHeroLeft {
   display: flex;
   align-items: center;
-  gap: 18px;
-  position: relative;
-  z-index: 1;
+  gap: 14px;
+  min-width: 0;
 }
 
 .hrmHeroAvatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: #152b43;
-  border: 2px solid #c99e39;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--hr-ink-strong);
+  border: 2px solid var(--hr-gold);
   display: grid;
   place-items: center;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 700;
   color: #f5e7bf;
   flex-shrink: 0;
@@ -1334,31 +767,27 @@
 
 .hrmHeroText h2 {
   margin: 0;
-  font-size: 21px;
+  font-size: 18.5px;
   font-weight: 750;
-  color: var(--ink, #152b43);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  color: var(--hr-ink-strong);
 }
 
 .hrmHeroText p {
-  margin: 4px 0 0 0;
-  font-size: 13px;
-  color: var(--muted, #64778d);
-  max-width: 540px;
-  line-height: 1.45;
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--hr-muted);
+  max-width: 520px;
 }
 
 .hrmHeroMetaPill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #fbf7ea;
-  color: #805f12;
-  border: 1px solid #dccb9b;
-  padding: 3px 10px;
-  border-radius: 20px;
+  background: var(--hr-gold-soft);
+  color: var(--hr-gold-ink);
+  border: 1px solid var(--hr-border);
+  padding: 2px 9px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
   margin-top: 6px;
@@ -1367,29 +796,26 @@
 .hrmHeroRight {
   display: flex;
   align-items: center;
-  gap: 12px;
-  position: relative;
-  z-index: 1;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .hrmClockCard {
-  background: #f8fafc;
-  border: 1px solid var(--line, #d3e4ec);
-  padding: 9px 15px;
-  border-radius: 12px;
+  background: var(--hr-surface-ivory);
+  border: 1px solid var(--hr-border);
+  padding: 7px 13px;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 1px;
 }
 
 .hrmClockTime {
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.5px;
-  color: var(--ink, #152b43);
+  color: var(--hr-ink-strong);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1399,210 +825,165 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #16845d;
-  box-shadow: 0 0 0 3px rgba(22, 132, 93, 0.2);
+  background: var(--hr-success);
+  box-shadow: 0 0 0 3px rgba(22, 132, 93, 0.18);
 }
 
 .hrmClockDate {
   font-size: 11px;
-  color: var(--muted, #64778d);
+  color: var(--hr-muted);
   font-weight: 500;
 }
 
-.hrmHeroActionBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 15px;
-  border-radius: 10px;
-  background: var(--blue, #123f91);
-  color: #ffffff;
-  border: 1px solid var(--blue, #123f91);
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.hrmHeroActionBtn:hover {
-  background: #0b2e6f;
-}
-
-.hrmHeroActionBtn.secondary {
-  background: #ffffff;
-  color: var(--ink, #152b43);
-  border: 1px solid var(--line, #d3e4ec);
-}
-
-.hrmHeroActionBtn.secondary:hover {
-  background: #fbf8ed;
-  border-color: #c99e39;
-}
-
-/* 2. Top Metric KPI Grid */
+/* Executive KPI Grid */
 .hrmStatsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-@media (max-width: 1024px) {
-  .hrmStatsGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 640px) {
-  .hrmStatsGrid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .hrmStatCard {
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 18px 20px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius);
+  padding: 15px 17px;
+  border: 1px solid var(--hr-border);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  gap: 10px;
+  transition: border-color 0.15s ease;
 }
 
 .hrmStatCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+  border-color: var(--hr-gold);
 }
 
 .hrmStatHead {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .hrmStatIconBox {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
-  transition: transform 0.2s;
+  background: var(--hr-surface-ivory);
+  border: 1px solid var(--hr-border-subtle);
+  color: var(--hr-primary);
 }
 
-.hrmStatIconBox.blue { background: #eff6ff; color: #2563eb; }
-.hrmStatIconBox.emerald { background: #ecfdf5; color: #059669; }
-.hrmStatIconBox.amber { background: #fffbeb; color: #d97706; }
-.hrmStatIconBox.purple { background: #f5f3ff; color: #7c3aed; }
+.hrmStatIconBox.emerald { color: var(--hr-success); background: var(--hr-success-soft); }
+.hrmStatIconBox.amber { color: var(--hr-gold-ink); background: var(--hr-gold-soft); }
+.hrmStatIconBox.navy { color: var(--hr-primary); background: var(--hr-primary-soft); }
 
 .hrmStatTag {
   font-size: 11px;
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
-.hrmStatTag.trendUp { background: #ecfdf5; color: #059669; }
-.hrmStatTag.trendNeutral { background: #f1f5f9; color: #475569; }
-.hrmStatTag.trendWarning { background: #fffbeb; color: #b45309; }
+.hrmStatTag.trendUp { background: var(--hr-success-soft); color: var(--hr-success); }
+.hrmStatTag.trendNeutral { background: var(--hr-surface-alt); border: 1px solid var(--hr-border-subtle); color: var(--hr-muted); }
+.hrmStatTag.trendWarning { background: var(--hr-gold-soft); border: 1px solid var(--hr-border); color: var(--hr-gold-ink); }
 
 .hrmStatBody h3 {
   margin: 0;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 750;
-  color: #0f172a;
-  letter-spacing: -0.5px;
+  color: var(--hr-ink-strong);
+  letter-spacing: -0.4px;
   line-height: 1.1;
 }
 
 .hrmStatBody .hrmStatLabel {
-  margin-top: 5px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--hr-muted);
   display: block;
 }
 
 .hrmStatFoot {
-  padding-top: 10px;
-  border-top: 1px solid #f1f5f9;
-  font-size: 12px;
-  color: #64748b;
+  padding-top: 9px;
+  border-top: 1px solid var(--hr-border-subtle);
+  font-size: 11.5px;
+  color: var(--hr-muted);
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-/* 3. Hero Attendance Center & Analytics Section */
+/* 3-Column Visual Analytics Grid (Punch Card + Donut Chart + Weekly Bar Chart) */
 .hrmAttendanceGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
 }
 
-@media (max-width: 1200px) {
-  .hrmAttendanceGrid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-@media (max-width: 800px) {
-  .hrmAttendanceGrid {
-    grid-template-columns: 1fr;
-  }
+.hrmPunchCard,
+.hrmDonutCard,
+.hrmWeeklyCard,
+.hrmCard {
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius);
+  border: 1px solid var(--hr-border);
+  box-shadow: 0 2px 8px rgba(18, 56, 98, 0.04);
 }
 
-/* Punch Card */
-.hrmPunchCard {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+.hrmPunchCard,
+.hrmDonutCard,
+.hrmWeeklyCard {
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 
 .hrmPunchHead {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 8px;
 }
 
 .hrmPunchHeadTitle h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--hr-ink-strong);
 }
 
 .hrmPunchHeadTitle p {
-  margin: 2px 0 0 0;
-  font-size: 11px;
-  color: #64748b;
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--hr-muted);
 }
 
 .hrmLiveTimerWrap {
   text-align: center;
-  padding: 14px 0;
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  padding: 12px;
+  background: var(--hr-surface-alt);
+  border-radius: 8px;
+  border: 1px solid var(--hr-border);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .hrmLiveTimeDigits {
-  font-size: 28px;
+  font-size: 25px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--hr-ink-strong);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 }
 
 .hrmLiveTimeStatus {
@@ -1612,17 +993,11 @@
   font-size: 11px;
   font-weight: 600;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: 999px;
 }
 
-.hrmLiveTimeStatus.in {
-  background: #ecfdf5;
-  color: #059669;
-}
-.hrmLiveTimeStatus.out {
-  background: #fef2f2;
-  color: #dc2626;
-}
+.hrmLiveTimeStatus.in { background: var(--hr-success-soft); color: var(--hr-success); }
+.hrmLiveTimeStatus.out { background: var(--hr-danger-soft); color: var(--hr-danger); }
 
 .hrmShiftProgressWrap {
   display: flex;
@@ -1633,75 +1008,23 @@
 .hrmShiftProgressLabels {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 11.5px;
+  color: var(--hr-muted);
 }
 
 .hrmShiftProgressBar {
-  height: 8px;
-  background: #e2e8f0;
-  border-radius: 4px;
+  height: 7px;
+  background: var(--hr-surface-ivory);
+  border: 1px solid var(--hr-border-subtle);
+  border-radius: 999px;
   overflow: hidden;
-  position: relative;
 }
 
 .hrmShiftProgressFill {
   height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--hr-primary) 0%, var(--hr-gold) 100%);
   transition: width 0.4s ease;
-}
-
-.hrmPunchActions {
-  display: flex;
-  gap: 10px;
-}
-
-.hrmPunchBtn {
-  flex: 1;
-  padding: 11px 16px;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.2s ease;
-}
-
-.hrmPunchBtn.checkIn {
-  background: #059669;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
-}
-.hrmPunchBtn.checkIn:hover {
-  background: #047857;
-  transform: translateY(-1px);
-}
-
-.hrmPunchBtn.checkOut {
-  background: #dc2626;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
-}
-.hrmPunchBtn.checkOut:hover {
-  background: #b91c1c;
-  transform: translateY(-1px);
-}
-
-/* Donut Chart Card */
-.hrmDonutCard {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
 }
 
 .hrmDonutVisualWrap {
@@ -1709,7 +1032,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  height: 155px;
+  height: 152px;
 }
 
 .hrmDonutCenterText {
@@ -1721,16 +1044,16 @@
 }
 
 .hrmDonutCenterNumber {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--hr-ink-strong);
   line-height: 1;
 }
 
 .hrmDonutCenterLabel {
   font-size: 10px;
-  font-weight: 600;
-  color: #64748b;
+  font-weight: 700;
+  color: var(--hr-muted);
   text-transform: uppercase;
   margin-top: 2px;
 }
@@ -1738,17 +1061,17 @@
 .hrmDonutLegend {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 7px 10px;
   padding-top: 10px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--hr-border-subtle);
 }
 
 .hrmLegendItem {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
-  color: #475569;
+  font-size: 11.5px;
+  color: var(--hr-ink);
 }
 
 .hrmLegendDot {
@@ -1758,25 +1081,14 @@
   flex-shrink: 0;
 }
 
-/* Weekly Trend Card */
-.hrmWeeklyCard {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
+/* Weekly Trend Bar Chart */
 .hrmBarChartWrap {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   height: 150px;
-  padding-top: 14px;
-  gap: 6px;
+  padding: 12px 6px 0;
+  gap: 8px;
 }
 
 .hrmBarCol {
@@ -1784,261 +1096,51 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 100%;
   justify-content: flex-end;
 }
 
 .hrmBarPill {
   width: 100%;
-  max-width: 32px;
-  border-radius: 7px 7px 3px 3px;
-  transition: all 0.3s ease;
+  max-width: 30px;
+  border-radius: 6px 6px 2px 2px;
+  transition: transform 0.2s ease, filter 0.2s ease;
   cursor: pointer;
 }
 
 .hrmBarPill:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.08);
   transform: scaleY(1.03);
 }
 
 .hrmBarLabel {
   font-size: 11px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--hr-muted);
 }
 
 .hrmBarPct {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: #1e3a8a;
-  margin-bottom: 2px;
+  color: var(--hr-ink-strong);
 }
 
-/* 4. Lower Operations Split */
+/* Lower Operations Grid */
 .hrmLowerGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1.15fr);
-  gap: 18px;
-}
-
-@media (max-width: 1024px) {
-  .hrmLowerGrid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.hrmCard {
-  background: #ffffff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.hrmCardHead {
-  padding: 16px 20px;
-  border-bottom: 1px solid #f1f5f9;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.hrmCardTitle h4 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.hrmCardTitle p {
-  margin: 2px 0 0 0;
-  font-size: 11px;
-  color: #64748b;
-}
-
-.hrmSearchFilterWrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.hrmSearchInput {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 12px;
-}
-
-.hrmSearchInput input {
-  border: none;
-  background: transparent;
-  outline: none;
-  font-size: 12px;
-  width: 130px;
-  color: #0f172a;
-}
-
-.hrmTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.hrmTable th {
-  background: #f8fafc;
-  color: #475569;
-  font-weight: 600;
-  text-align: left;
-  padding: 11px 16px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.hrmTable td {
-  padding: 12px 16px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #1e293b;
-  vertical-align: middle;
-}
-
-.hrmTable tr:hover td {
-  background: #f8fafc;
-}
-
-.hrmEmpCell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.hrmAvatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 12px;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.hrmEmpDetails strong {
-  display: block;
-  font-size: 12px;
-  color: #0f172a;
-}
-
-.hrmEmpDetails span {
-  font-size: 11px;
-  color: #64748b;
-}
-
-.hrmBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.hrmBadge.present { background: #ecfdf5; color: #059669; }
-.hrmBadge.late { background: #fffbeb; color: #d97706; }
-.hrmBadge.leave { background: #f5f3ff; color: #7c3aed; }
-.hrmBadge.absent { background: #fef2f2; color: #dc2626; }
-
-/* Pending Approvals Card */
-.hrmApprovalList {
-  display: flex;
-  flex-direction: column;
-}
-
-.hrmApprovalItem {
-  padding: 14px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.hrmApprovalTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.hrmApprovalActionBtns {
-  display: flex;
-  gap: 8px;
-}
-
-.hrmActionBtn {
-  padding: 5px 11px;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 650;
-  border: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: all 0.15s;
-}
-
-.hrmActionBtn.approve {
-  background: #ecfdf5;
-  color: #059669;
-}
-.hrmActionBtn.approve:hover {
-  background: #d1fae5;
-}
-
-.hrmActionBtn.reject {
-  background: #fef2f2;
-  color: #dc2626;
-}
-.hrmActionBtn.reject:hover {
-  background: #fee2e2;
-}
-
-/* Holidays List */
-.hrmHolidaysList {
-  padding: 12px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.hrmHolidayItem {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: #f8fafc;
-  border: 1px solid #f1f5f9;
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
 }
 
 .hrmHolidayDateBox {
   width: 40px;
   height: 40px;
-  border-radius: 8px;
-  background: #eff6ff;
-  color: #2563eb;
+  border-radius: 7px;
+  background: var(--hr-surface-ivory);
+  border: 1px solid var(--hr-border);
+  color: var(--hr-primary);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2047,1480 +1149,932 @@
   flex-shrink: 0;
 }
 
-.hrmHolidayDateBox span:first-child {
-  font-size: 13px;
-  line-height: 1;
-}
-
-.hrmHolidayDateBox span:last-child {
-  font-size: 9px;
-  text-transform: uppercase;
-}
-
-/* Dark Theme Overrides */
-.theme-dark .hrmHeroBanner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1e3a8a 100%);
-  border: 1px solid #334155;
-}
-.theme-dark .hrmStatCard,
-.theme-dark .hrmPunchCard,
-.theme-dark .hrmDonutCard,
-.theme-dark .hrmWeeklyCard,
-.theme-dark .hrmCard {
-  background: #1e293b;
-  border-color: #334155;
-}
-.theme-dark .hrmStatBody h3,
-.theme-dark .hrmPunchHeadTitle h4,
-.theme-dark .hrmDonutCenterNumber,
-.theme-dark .hrmCardTitle h4,
-.theme-dark .hrmTable td,
-.theme-dark .hrmEmpDetails strong,
-.theme-dark .hrmLiveTimeDigits {
-  color: #f8fafc;
-}
-.theme-dark .hrmLiveTimerWrap {
-  background: #0f172a;
-  border-color: #334155;
-}
-.theme-dark .hrmTable th {
-  background: #0f172a;
-  color: #94a3b8;
-  border-bottom-color: #334155;
-}
-.theme-dark .hrmTable td,
-.theme-dark .hrmApprovalItem,
-.theme-dark .hrmCardHead,
-.theme-dark .hrmStatFoot,
-.theme-dark .hrmDonutLegend {
-  border-color: #334155;
-}
-.theme-dark .hrmTable tr:hover td {
-  background: #334155;
-}
-.theme-dark .hrmSearchInput {
-  background: #0f172a;
-  border-color: #334155;
-  color: #f8fafc;
-}
-.theme-dark .hrmSearchInput input {
-  color: #f8fafc;
-}
-.theme-dark .hrmHolidayItem {
-  background: #0f172a;
-  border-color: #334155;
-}
-.theme-dark .hrmBarPct {
-  color: #93c5fd;
-}
-
-/* Universal Sub-Screen Dark Theme Overrides */
-.theme-dark .hrPageHeader,
-.theme-dark .hrSectionCard,
-.theme-dark .hrKpiCard,
-.theme-dark .hrTableContainer,
-.theme-dark .hrModalContent,
-.theme-dark .hrKanbanCard,
-.theme-dark .hrOrgNode {
-  background: #1e293b;
-  border-color: #334155;
-}
-.theme-dark .hrPageHeader h2,
-.theme-dark .hrSectionHead h3,
-.theme-dark .hrKpiValue,
-.theme-dark .hrModalHeader h3,
-.theme-dark .hrKanbanCard h4,
-.theme-dark .hrOrgNode strong,
-.theme-dark .hrTable tbody td {
-  color: #f8fafc;
-}
-.theme-dark .hrTable thead th,
-.theme-dark .hrKanbanCol {
-  background: #0f172a;
-  border-color: #334155;
-  color: #94a3b8;
-}
-.theme-dark .hrTable tbody tr:hover td {
-  background: #334155;
-}
-.theme-dark .hrTable tbody td,
-.theme-dark .hrSectionHead,
-.theme-dark .hrModalHeader,
-.theme-dark .hrModalFooter {
-  border-color: #334155;
-}
-.theme-dark .hrModalFooter {
-  background: #0f172a;
-}
-.theme-dark .hrFormInput,
-.theme-dark .hrFormSelect,
-.theme-dark .hrFormTextarea {
-  background: #0f172a;
-  border-color: #334155;
-  color: #f8fafc;
-}
+.hrmHolidayDateBox span:first-child { font-size: 13px; line-height: 1; }
+.hrmHolidayDateBox span:last-child  { font-size: 9.5px; text-transform: uppercase; color: var(--hr-gold-ink); }
 
 /* ============================================================
-   ARG ERP — Official Company Policies & Code of Conduct
-   Clean, modern documentation reader (Dribbble styled)
+   7. STAFF PERSONAL OVERVIEW DASHBOARD
    ============================================================ */
+.hrDashIdentityBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--hr-surface-alt) 0%, var(--hr-surface) 100%);
+  border: 1px solid var(--hr-border);
+  border-left: 4px solid var(--hr-gold);
+  border-radius: var(--hr-radius);
+}
 
-.policyHeroCard {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1e3a8a 100%);
-  border-radius: 18px;
-  padding: 26px 30px;
+.hrDashUser {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hrAvatarUploadBox {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.hrAvatarCircleBtn {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  border: 1.5px solid var(--hr-gold);
+  background: var(--hr-surface-ivory);
+  color: var(--hr-primary);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.hrAvatarCircleBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hrAvatarHoverMask {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
   color: #ffffff;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+  font-size: 10px;
+  font-weight: 600;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  position: relative;
-  overflow: hidden;
-}
-.policyDocBadge {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: #2563eb;
-  color: #ffffff;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  justify-content: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
-.policyMetaGrid {
+
+.hrAvatarCircleBtn:hover .hrAvatarHoverMask {
+  opacity: 1;
+}
+
+.hrAvatarEditBtn {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  color: var(--hr-gold-ink);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  place-items: center;
+  cursor: pointer;
 }
-.policyMetaItem {
+
+.hrAvatarEditBtn:hover {
+  border-color: var(--hr-gold);
+  color: var(--hr-primary);
+}
+
+.hrDashUserInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hrDashUserInfo strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+.hrDashUserInfo span {
+  font-size: 12.5px;
+  color: var(--hr-muted);
+}
+
+.hrDashUserMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--hr-gold-ink);
+}
+
+.hrPunchControl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-left: 16px;
+  border-left: 1px solid var(--hr-border);
+}
+
+.hrPunchReadout {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.policyMetaItem small {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.7);
+
+.hrPunchReadout span {
+  font-size: 11px;
   font-weight: 600;
-}
-.policyMetaItem span {
-  font-size: 13px;
-  font-weight: 700;
-  color: #ffffff;
+  color: var(--hr-muted);
 }
 
-.policyToolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-  background: #ffffff;
-  padding: 14px 18px;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-}
-.policySearchWrap {
-  position: relative;
-  flex: 1;
-  min-width: 260px;
-  max-width: 480px;
-}
-.policySearchInput {
-  width: 100%;
-  padding: 9px 12px 9px 36px;
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  font-size: 13px;
-  background: #ffffff;
-  color: #0f172a;
-}
-.policySearchInput:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+.hrPunchReadout strong {
+  font-size: 17px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--hr-ink-strong);
 }
 
-.policySectionCard {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 24px 28px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+.hrDashGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.hrDashCol {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: border-color 0.15s ease;
-}
-.policySectionHead {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #f1f5f9;
-}
-.policySectionNum {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #1e3a8a;
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 800;
-  flex-shrink: 0;
-}
-
-.policyRulesGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 14px;
-}
-.policyRuleCard {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  transition: all 0.15s ease;
-}
-.policyRuleCard:hover {
-  background: #ffffff;
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  transform: translateY(-1px);
-}
-.policyRuleBadge {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-size: 12px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-.policyRuleContent {
-  flex: 1;
-}
-.policyRuleContent b {
-  display: block;
-  font-size: 13px;
-  color: #0f172a;
-  margin-bottom: 4px;
-}
-.policyRuleContent p {
-  margin: 0;
-  font-size: 12px;
-  color: #475569;
-  line-height: 1.5;
-}
-
-.policyZeroToleranceCard {
-  border-left: 4px solid #e11d48;
-  background: #fff5f5;
-  border-radius: 12px;
-  padding: 18px 22px;
-}
-.policyComplaintCallout {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  border-radius: 12px;
-  padding: 18px 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-/* Dark Theme Overrides for Policy Cards */
-.theme-dark .policyToolbar,
-.theme-dark .policySectionCard,
-.theme-dark .policyRuleCard {
-  background: #1e293b;
-  border-color: #334155;
-}
-.theme-dark .policySearchInput {
-  background: #0f172a;
-  border-color: #334155;
-  color: #f8fafc;
-}
-.theme-dark .policyRuleContent b {
-  color: #f8fafc;
-}
-.theme-dark .policyRuleContent p {
-  color: #94a3b8;
-}
-.theme-dark .policyRuleBadge {
-  background: #1e3a8a;
-  color: #93c5fd;
-}
-.theme-dark .policyZeroToleranceCard {
-  background: rgba(225, 29, 72, 0.1);
-}
-.theme-dark .policyComplaintCallout {
-  background: rgba(5, 150, 105, 0.1);
-  border-color: #065f46;
-}
-
-/* ============================================================
-   EMPLOYEE 3-COLUMN CONSOLIDATED BENTO DASHBOARD (ARG ERP Theme)
-   ============================================================ */
-
-.empBentoWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.empBentoAdminStrip {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: #ffffff;
-  border: 1px solid var(--line, #d3e4ec);
-  border-radius: 14px;
-  padding: 10px 18px;
-  box-shadow: var(--shadow, 0 2px 8px rgba(15, 23, 42, 0.03));
-}
-
-.empBentoPersonaSelect {
-  padding: 5px 10px;
-  border-radius: 8px;
-  border: 1px solid #dccb9b;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink, #152b43);
-  background: #fbf8ed;
-  cursor: pointer;
-}
-
-.empBentoGrid {
-  display: grid;
-  grid-template-columns: 285px minmax(360px, 1fr) 315px;
-  gap: 18px;
-  align-items: stretch;
-  background: transparent;
-  padding: 0;
-  border: none;
-}
-
-@media (max-width: 1200px) {
-  .empBentoGrid {
-    grid-template-columns: 280px 1fr;
-  }
-}
-
-@media (max-width: 860px) {
-  .empBentoGrid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.empBentoCol {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
   min-width: 0;
 }
 
-.empBentoCard {
-  background: #ffffff;
-  border-radius: 18px;
-  border: 1px solid var(--line, #d3e4ec);
-  padding: 22px;
-  box-shadow: var(--shadow, 0 5px 18px rgba(18, 56, 98, 0.06));
-}
-
-/* Profile Card (Left Top) */
-.empBentoProfileCard {
+.hrListGroup {
   display: flex;
   flex-direction: column;
+}
+
+.hrListRow {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--hr-border-subtle);
+}
+
+.hrListRow:last-child {
+  border-bottom: 0;
+}
+
+.hrListRowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.hrListRowMain strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hr-ink-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hrListRowMain span {
+  font-size: 12px;
+  color: var(--hr-muted);
+}
+
+.hrListRowActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hrQuotaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--hr-border-subtle);
+  background: var(--hr-surface-alt);
+}
+
+.hrQuotaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-right: 1px solid var(--hr-border-subtle);
+}
+
+.hrQuotaItem:last-child {
+  border-right: 0;
+}
+
+.hrQuotaItem span {
+  font-size: 11px;
+  color: var(--hr-gold-ink);
+  font-weight: 650;
+}
+
+.hrQuotaItem strong {
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--hr-ink-strong);
+}
+
+.hrQuotaItem small {
+  font-size: 11px;
+  color: var(--hr-muted);
+}
+
+/* Compact Calendar */
+.hrCalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.hrCalHeader strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+.hrCalWeekdays,
+.hrCalGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
   text-align: center;
 }
 
-.empBentoAvatarWrap {
-  position: relative;
-  width: 98px;
-  height: 98px;
+.hrCalWeekdays span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--hr-gold-ink);
+  padding: 4px 0;
+}
+
+.hrCalDay {
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--hr-ink);
+  border: 1px solid transparent;
+}
+
+.hrCalDay.empty {
+  color: transparent;
+}
+
+.hrCalDay.today {
+  background: var(--hr-primary);
+  color: #ffffff;
+  box-shadow: 0 0 0 1.5px var(--hr-gold);
+  font-weight: 700;
+}
+
+.theme-dark .hrCalDay.today {
+  color: #16140f;
+}
+
+.hrCalDay.event:not(.today) {
+  background: var(--hr-gold-soft);
+  border-color: var(--hr-border);
+  color: var(--hr-gold-ink);
+  font-weight: 700;
+}
+
+/* ============================================================
+   8. KEY-VALUE GRIDS, PROGRESS BARS, ORG TREE, KANBAN, DIRECTORY CARDS
+   ============================================================ */
+.hrKvGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 20px;
+}
+
+.hrKvItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hr-border-subtle);
+}
+
+.hrKvItem span {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--hr-gold-ink);
+}
+
+.hrKvItem strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hr-ink-strong);
+}
+
+.hrProgressTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hr-surface-ivory);
+  border: 1px solid var(--hr-border-subtle);
+  overflow: hidden;
+}
+
+.hrProgressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--hr-primary) 0%, var(--hr-gold) 100%);
+}
+
+.hrDirectoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+}
+
+.empCard {
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  border-radius: var(--hr-radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.empCard:hover {
+  border-color: var(--hr-gold);
+  background: var(--hr-surface-hover);
+}
+
+.hrOrgTree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 8px;
+  overflow-x: auto;
+}
+
+.hrOrgLevel {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hrOrgNode {
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  border-top: 3px solid var(--hr-gold);
+  border-radius: var(--hr-radius);
+  padding: 12px 16px;
+  text-align: center;
+  min-width: 185px;
+}
+
+.hrOrgNode strong {
+  display: block;
+  font-size: 13px;
+  color: var(--hr-ink-strong);
+}
+
+.hrOrgNode small {
+  display: block;
+  font-size: 11px;
+  color: var(--hr-muted);
+  margin-top: 2px;
+}
+
+.hrKanban {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.hrKanbanCol {
+  background: var(--hr-surface-alt);
+  border: 1px solid var(--hr-border);
+  border-radius: var(--hr-radius);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hrKanbanColHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hr-border);
+}
+
+.hrKanbanCard {
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  border-radius: 7px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hrKanbanCard h4 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+/* ============================================================
+   9. COMPANY POLICIES WORKSPACE (OFFICIAL DOCUMENT PORTAL)
+   ============================================================ */
+.hrPolicyLayout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.hrPolicyNav {
+  background: var(--hr-surface-ivory);
+  border: 1px solid var(--hr-border);
+  border-radius: var(--hr-radius);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 92px;
+}
+
+.hrPolicyNavTitle {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hr-gold-ink);
+  padding: 6px 10px 8px;
+}
+
+.hrPolicyNavBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--hr-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hrPolicyNavBtn:hover {
+  background: var(--hr-surface-hover);
+  color: var(--hr-primary);
+}
+
+.hrPolicyNavBtn.active {
+  background: var(--hr-surface-hover);
+  border-left-color: var(--hr-gold);
+  color: var(--hr-primary);
+  font-weight: 700;
+}
+
+.hrPolicyDocShell {
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  border-radius: var(--hr-radius);
+  overflow: hidden;
+}
+
+.hrPolicyDocBanner {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--hr-border);
+  background: var(--hr-surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hrPolicyDocBanner h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+.hrPolicyMetaLine {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--hr-muted);
+}
+
+.hrPolicyMetaLine strong {
+  color: var(--hr-ink-strong);
+  font-weight: 600;
+}
+
+.hrPolicySectionsWrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.hrPolicySectionBlock {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--hr-border-subtle);
+}
+
+.hrPolicySectionBlock:last-child {
+  border-bottom: 0;
+}
+
+.hrPolicySectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 12px;
 }
 
-.empBentoAvatarCircle {
-  width: 98px;
-  height: 98px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2.5px solid #c99e39;
-  box-shadow: 0 5px 14px rgba(21, 43, 67, 0.12);
-}
-
-.empBentoAvatarEditBtn {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #fbf8ed;
-  color: #8a681d;
-  border: 1px solid #dccb9b;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.empBentoAvatarEditBtn:hover {
-  transform: scale(1.08);
-  background: #f4efdf;
-  color: var(--ink, #152b43);
-}
-
-.empBentoProfileName {
+.hrPolicySectionHeader h3 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--ink, #152b43);
-  letter-spacing: -0.01em;
-}
-
-.empBentoProfileRole {
-  margin: 3px 0 14px;
-  font-size: 12.5px;
-  color: var(--muted, #64778d);
-  font-weight: 500;
-}
-
-.empBentoProfileTabs {
-  display: flex;
-  width: 100%;
-  border-bottom: 1px solid var(--line, #d3e4ec);
-  margin-bottom: 16px;
-}
-
-.empBentoProfileTab {
-  flex: 1;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: 8px 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted, #64778d);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.empBentoProfileTab.active {
-  color: var(--ink, #152b43);
-  border-bottom-color: #c99e39;
+  font-size: 14.5px;
   font-weight: 700;
+  color: var(--hr-ink-strong);
 }
 
-.empBentoProfileList {
-  width: 100%;
+.hrPolicyClauseList {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  text-align: left;
-  margin-bottom: 18px;
-}
-
-.empBentoProfileRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.empBentoProfileIcon {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #f5f2e8;
-  color: #8a681d;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.empBentoProfileMeta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.empBentoProfileMeta small {
-  font-size: 11px;
-  color: var(--muted, #64778d);
-  font-weight: 500;
-}
-
-.empBentoProfileMeta strong {
-  font-size: 13px;
-  color: var(--ink, #152b43);
-  font-weight: 650;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.empBentoOutlineBtn {
-  width: 100%;
-  padding: 10px 14px;
-  border-radius: 9px;
-  border: 1px solid #dccb9b;
-  background: #fbf8ed;
-  color: var(--ink, #152b43);
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.empBentoOutlineBtn:hover {
-  background: #f4efdf;
-  border-color: #c99e39;
-}
-
-/* Section Headers */
-.empBentoSectionHeader {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #edf1f7;
-}
-
-.empBentoHeaderIcon {
-  color: #b18a4a;
-  flex-shrink: 0;
-}
-
-.empBentoSectionHeader h4 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 750;
-  color: var(--ink, #152b43);
-}
-
-/* Leave Management Card (Left Bottom) */
-.empBentoLeaveCard {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.empBentoLeaveTree {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 18px;
-  flex: 1;
-}
-
-.empBentoLeaveRow {
-  display: flex;
-  align-items: center;
   gap: 10px;
 }
 
-.empBentoLeaveBadge {
-  min-width: 32px;
-  height: 28px;
-  padding: 0 8px;
+.hrPolicyClauseRow {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
   border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12.5px;
-  font-weight: 800;
-  flex-shrink: 0;
+  background: var(--hr-surface-alt);
+  border: 1px solid var(--hr-border-subtle);
 }
 
-.empBentoLeaveBadge.neutral {
-  background: #f1f5f9;
-  color: var(--ink, #152b43);
-}
-
-.empBentoLeaveBadge.primary {
-  background: #fbf7ea;
-  color: #805f12;
-  border: 1px solid #e5d8b0;
-}
-
-.empBentoLeaveBadge.soft {
-  background: #f8fafc;
-  color: var(--ink, #152b43);
-  border: 1px solid var(--line, #d3e4ec);
-}
-
-.empBentoLeaveLabel {
-  font-size: 13px;
-  color: #334155;
-  font-weight: 500;
-}
-
-.empBentoLeaveLabel.strong {
-  color: var(--ink, #152b43);
-  font-weight: 650;
-}
-
-.empBentoLeaveBranch {
-  margin-left: 15px;
-  padding-left: 18px;
-  border-left: 1.5px solid #dccb9b;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.empBentoLeaveBranchItem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  position: relative;
-}
-
-.empBentoBranchLine {
-  position: absolute;
-  left: -18px;
-  top: 50%;
-  width: 14px;
-  height: 1.5px;
-  background: #dccb9b;
-}
-
-/* Center Top Clock In/Out Card */
-.empBentoClockCard {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 24px;
-}
-
-.empBentoClockInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.empBentoClockLabel {
-  font-size: 12px;
-  font-weight: 650;
-  color: #334155;
-}
-
-.empBentoClockDigits {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--ink, #152b43);
-  letter-spacing: -0.02em;
-}
-
-.empBentoClockSub {
-  font-size: 12px;
-  color: var(--muted, #64778d);
-}
-
-.empBentoTextLink {
-  background: none;
-  border: none;
-  padding: 0;
-  color: #8a681d;
-  font-weight: 700;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.empBentoTextLink:hover {
-  text-decoration: underline;
-  color: var(--blue, #123f91);
-}
-
-.empBentoClockBtn {
-  padding: 12px 28px;
-  border-radius: 9px;
-  border: none;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #ffffff;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-}
-
-.empBentoClockBtn.clockIn {
-  background: var(--blue, #123f91);
-  box-shadow: 0 4px 12px rgba(18, 63, 145, 0.22);
-}
-
-.empBentoClockBtn.clockIn:hover {
-  background: #0b2e6f;
-}
-
-.empBentoClockBtn.clockOut {
-  background: #b73842;
-  box-shadow: 0 4px 12px rgba(183, 56, 66, 0.22);
-}
-
-.empBentoClockBtn.clockOut:hover {
-  background: #9f2d36;
-}
-
-/* Announcements Card (Center Middle) */
-.empBentoAnnouncementList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.empBentoAnnouncementItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 11px 14px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.empBentoAnnouncementItem:hover,
-.empBentoAnnouncementItem.active {
-  background: #f8f6ef;
-}
-
-.empBentoAnnouncementMain {
-  flex: 1;
-  min-width: 0;
-}
-
-.empBentoAnnouncementMain strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink, #152b43);
-  margin-bottom: 3px;
-}
-
-.empBentoAnnouncementMain p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--muted, #64778d);
-  line-height: 1.45;
-}
-
-.empBentoAnnouncementMeta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  flex-shrink: 0;
-  gap: 2px;
-}
-
-.empBentoAnnouncementDept {
+.hrPolicyClauseNum {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  color: var(--hr-gold-ink);
   font-size: 11.5px;
   font-weight: 700;
-  color: #8a681d;
-}
-
-.empBentoAnnouncementDate {
-  font-size: 11px;
-  color: var(--muted, #64778d);
-}
-
-/* Workplace & Quick Gallery Card (Center Bottom) */
-.empBentoGalleryCard {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.empBentoMiniPill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid #dccb9b;
-  background: #fbf8ed;
-  color: #805f12;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.empBentoMiniPill:hover {
-  background: #f4efdf;
-}
-
-.empBentoGalleryBody {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-}
-
-.empBentoGalleryArrow {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid #dccb9b;
-  background: #fbf8ed;
-  color: #805f12;
-  font-size: 13px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.15s ease;
-}
-
-.empBentoGalleryArrow:hover {
-  background: #f4efdf;
-  color: var(--ink, #152b43);
-}
-
-.empBentoGalleryGrid {
-  flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  place-items: center;
 }
 
-.empBentoGalleryTile {
-  position: relative;
-  height: 86px;
-  border-radius: 10px;
-  overflow: hidden;
-  cursor: pointer;
-  border: 1px solid var(--line, #d3e4ec);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.empBentoGalleryTile:hover {
-  transform: translateY(-2px);
-  border-color: #c99e39;
-  box-shadow: 0 6px 14px rgba(21, 43, 67, 0.14);
-}
-
-.empBentoTileArt {
-  width: 100%;
-  height: 100%;
+.hrPolicyClauseBody strong {
   display: block;
-}
-
-.empBentoTileOverlay {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 5px 8px;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(21, 43, 67, 0.88) 100%);
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-}
-
-.empBentoTileOverlay span {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: #e4ca83;
-  font-weight: 700;
-}
-
-.empBentoTileOverlay strong {
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Right Column Unified Calendar & Events Card */
-.empBentoRightCard {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.empBentoCalNav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-  padding: 0 4px;
-}
-
-.empBentoCalMonth {
   font-size: 13px;
-  font-weight: 750;
-  color: var(--ink, #152b43);
-}
-
-.empBentoCalArrow {
-  background: none;
-  border: none;
-  font-size: 18px;
-  color: var(--muted, #64778d);
-  cursor: pointer;
-  padding: 2px 8px;
-  border-radius: 6px;
-}
-
-.empBentoCalArrow:hover {
-  background: #fbf8ed;
-  color: var(--ink, #152b43);
-}
-
-.empBentoCalWeekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-  font-size: 11px;
-  color: var(--muted, #64778d);
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.empBentoCalGrid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-  text-align: center;
-}
-
-.empBentoCalDay {
-  height: 30px;
-  border-radius: 7px;
-  border: none;
-  background: transparent;
-  font-size: 12px;
-  font-weight: 600;
-  color: #334155;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.12s ease;
-}
-
-.empBentoCalDay:hover:not(.empty) {
-  background: #f8f6ef;
-}
-
-.empBentoCalDay.empty {
-  cursor: default;
-}
-
-.empBentoCalDay.today {
-  background: var(--ink, #152b43);
-  color: #f5e7bf;
-  font-weight: 800;
-  box-shadow: 0 3px 8px rgba(21, 43, 67, 0.22);
-}
-
-.empBentoCalDay.event {
-  background: #fbf7ea;
-  color: #805f12;
-  border: 1px solid #eadbb0;
   font-weight: 700;
+  color: var(--hr-ink-strong);
+  margin-bottom: 2px;
 }
 
-/* Upcoming Events List */
-.empBentoEventsList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.empBentoEventItem {
-  padding: 9px 12px;
-  border-radius: 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  transition: background 0.15s ease;
-}
-
-.empBentoEventItem.active,
-.empBentoEventItem:hover {
-  background: #f8f6ef;
-}
-
-.empBentoEventCategory {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.empBentoEventDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-.empBentoEventBottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.empBentoEventBottom strong {
+.hrPolicyClauseBody p {
+  margin: 0;
   font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink, #152b43);
+  line-height: 1.55;
+  color: var(--hr-ink);
 }
 
-.empBentoEventBottom span {
-  font-size: 11px;
-  color: var(--muted, #64778d);
-  font-weight: 600;
-  white-space: nowrap;
+.hrPolicyProse {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--hr-ink);
+}
+
+.hrPolicyCallout {
+  padding: 12px 14px;
+  border-radius: 6px;
+  border-left: 3px solid var(--hr-danger);
+  background: var(--hr-danger-soft);
+  color: var(--hr-ink-strong);
+  font-size: 12.5px;
+  line-height: 1.55;
 }
 
 /* ============================================================
-   ONE PAGE COMPANY POLICY BRIEF (Matched to ARG ERP Theme)
+   10. PAYSLIP MODAL PREVIEW & STANDARD HR MODALS
    ============================================================ */
+.hrPayslipPaper {
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  padding: 24px;
+  border-radius: var(--hr-radius);
+  max-width: 720px;
+  margin: 0 auto;
+  color: var(--hr-ink-strong);
+}
 
-.policyBriefCanvas {
-  background: linear-gradient(180deg, #f7f4ea 0%, #fbfaf5 220px, #ffffff 100%);
-  border-radius: 20px;
-  border: 1px solid #dccb9b;
-  padding: 32px 36px;
+.hrPayslipHeader {
+  border-bottom: 2px solid var(--hr-gold);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-  box-shadow: var(--shadow, 0 5px 18px rgba(18, 56, 98, 0.06));
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-@media (max-width: 768px) {
-  .policyBriefCanvas {
-    padding: 20px;
-  }
+.hrPayslipHeader h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--hr-ink-strong);
+  font-weight: 750;
 }
 
-.policyBriefHeader {
+.hrPayslipGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.hrPayslipBox {
+  border: 1px solid var(--hr-border);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.hrPayslipBoxHead {
+  background: var(--hr-surface-ivory);
+  padding: 8px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--hr-border);
+  color: var(--hr-ink-strong);
+}
+
+.hrPayslipRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--hr-border-subtle);
+}
+
+.hrPayslipRow.total {
+  background: var(--hr-surface-alt);
+  font-weight: 700;
+  border-top: 1px solid var(--hr-border);
+}
+
+.hrPayslipNet {
+  background: var(--hr-primary-soft);
+  border: 1px solid var(--hr-border);
+  padding: 12px 16px;
+  border-radius: 7px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
+  margin-top: 14px;
 }
 
-.policyBriefHeaderLeft {
-  flex: 1;
-  min-width: 300px;
-  max-width: 580px;
+.hrPayslipNet strong {
+  font-size: 18px;
+  color: var(--hr-primary);
+  font-weight: 750;
 }
 
-.policyBriefBrandRow {
+.hrModalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(3px);
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.policyBriefLogoCircle {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(201, 158, 57, 0.22);
-  display: inline-flex;
   align-items: center;
   justify-content: center;
+  z-index: 9999;
+  padding: 18px;
 }
 
-.policyBriefLogoInner {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #152b43;
-  border: 2px solid #c99e39;
-}
-
-.policyBriefCompanyName {
-  font-size: 13.5px;
-  font-weight: 750;
-  color: var(--ink, #152b43);
-}
-
-.policyBriefDocPill {
-  font-size: 11px;
-  font-weight: 700;
-  color: #805f12;
-  background: #fbf7ea;
-  border: 1px solid #dccb9b;
-  padding: 2px 10px;
-  border-radius: 999px;
-}
-
-.policyBriefTitle {
-  margin: 0 0 12px;
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--ink, #152b43);
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-}
-
-.policyBriefSubtitle {
-  margin: 0 0 16px;
-  font-size: 13.5px;
-  color: var(--muted, #64778d);
-  line-height: 1.6;
-  max-width: 490px;
-}
-
-.policyBriefActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.policyBriefBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 13px;
-  border-radius: 8px;
-  border: 1px solid #dccb9b;
-  background: #ffffff;
-  color: var(--ink, #152b43);
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-}
-
-.policyBriefBtn:hover {
-  border-color: #c99e39;
-  color: #805f12;
-  background: #fbf8ed;
-}
-
-.policyBriefBtn.primary {
-  background: var(--blue, #123f91);
-  color: #ffffff;
-  border-color: var(--blue, #123f91);
-}
-
-.policyBriefBtn.primary:hover {
-  background: #0b2e6f;
-}
-
-.policyBriefPersonaSelect {
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid #dccb9b;
-  background: #fbf8ed;
-  color: var(--ink, #152b43);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* Overlapping Tilted Photo Collage (Right Side of Policy Brief Header) */
-.policyBriefCollage {
-  position: relative;
-  width: 310px;
-  height: 195px;
-  flex-shrink: 0;
-}
-
-.policyBriefPhotoCard {
-  position: absolute;
-  width: 215px;
-  height: 124px;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 3px solid #ffffff;
-  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
-}
-
-.policyBriefPhotoCard.photoTop {
-  top: 0;
-  left: 0;
-  transform: rotate(-3.5deg);
-  z-index: 1;
-}
-
-.policyBriefPhotoCard.photoBottom {
-  bottom: 0;
-  right: 6px;
-  transform: rotate(4.5deg);
-  z-index: 2;
-}
-
-/* Metadata Field Strip (Screenshot 3 Split Input Boxes) */
-.policyBriefMetaBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.policyBriefFieldGroup {
-  display: inline-flex;
-  align-items: stretch;
-  background: #ffffff;
-  border: 1px solid #dccb9b;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
-}
-
-.policyBriefFieldLabel {
-  padding: 9px 14px;
-  font-size: 12.5px;
-  font-weight: 750;
-  color: var(--ink, #152b43);
-  background: #fbf8ed;
-  border-right: 1px solid #dccb9b;
-  white-space: nowrap;
-}
-
-.policyBriefFieldValue {
-  padding: 9px 16px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #475569;
-  background: #ffffff;
-  min-width: 110px;
-}
-
-.policyBriefSearchBox {
-  position: relative;
-  display: flex;
-  align-items: center;
-  background: #ffffff;
-  border: 1px solid #dccb9b;
-  border-radius: 8px;
-  padding: 0 10px;
-  min-width: 220px;
-  flex: 1;
-  max-width: 300px;
-}
-
-.policyBriefSearchIcon {
-  color: #8a681d;
-  flex-shrink: 0;
-}
-
-.policyBriefSearchBox input {
-  border: none;
-  background: transparent;
-  padding: 8px 8px;
-  font-size: 12.5px;
-  color: var(--ink, #152b43);
+.hrModalContent {
+  background: var(--hr-surface);
+  color: var(--hr-ink-strong);
+  border: 1px solid var(--hr-border);
+  border-radius: 10px;
   width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.24);
+  display: flex;
+  flex-direction: column;
 }
 
-.policyBriefSearchBox input:focus {
+.hrModalHeader {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--hr-border-subtle);
+  background: var(--hr-surface-hover);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.hrModalHeader h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--hr-ink-strong);
+}
+
+.hrModalBody {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hrModalFooter {
+  padding: 12px 18px;
+  border-top: 1px solid var(--hr-border-subtle);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  background: var(--hr-surface-alt);
+}
+
+.hrFormGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hrFormGroup label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hr-ink);
+}
+
+.hrFormGroup input,
+.hrFormGroup select,
+.hrFormGroup textarea {
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--hr-border);
+  font-size: 12.5px;
+  color: var(--hr-ink-strong);
+  background: var(--hr-surface);
   outline: none;
 }
 
-.policyBriefClearBtn {
-  background: none;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
+.hrFormGroup input:focus,
+.hrFormGroup select:focus,
+.hrFormGroup textarea:focus {
+  border-color: var(--hr-gold);
 }
 
-/* 2-Column Grid of ARG Warm Ivory/Slate Policy Brief Cards */
-.policyBriefGrid {
+.hrFormRow {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
-@media (max-width: 900px) {
-  .policyBriefGrid {
+.hrSpin {
+  animation: hrSpinAnim 0.8s linear infinite;
+}
+
+@keyframes hrSpinAnim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   11. RESPONSIVE & PRINT RULES
+   ============================================================ */
+@media (max-width: 1180px) {
+  .hrmStatsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hrmAttendanceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hrmLowerGrid {
     grid-template-columns: 1fr;
   }
 }
 
-.policyBriefCard {
-  background: #f6f4ec;
-  border: 1px solid #e3dac2;
-  border-radius: 16px;
-  padding: 20px 22px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+@media (max-width: 1100px) {
+  .hrDashGrid,
+  .hrSplit2,
+  .hrPolicyLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .hrPolicyNav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .hrPolicyNavBtn {
+    width: auto;
+    white-space: nowrap;
+  }
 }
 
-.policyBriefCard:hover {
-  transform: translateY(-2px);
-  border-color: #c99e39;
-  box-shadow: 0 8px 20px rgba(21, 43, 67, 0.07);
+@media (max-width: 760px) {
+  .hrmStatsGrid,
+  .hrmAttendanceGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .hrHeaderBar {
+    align-items: flex-start;
+  }
+
+  .hrWorkspaceControls {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .hrDashIdentityBar {
+    align-items: flex-start;
+  }
+
+  .hrPunchControl {
+    padding-left: 0;
+    border-left: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--hr-border-subtle);
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hrSplitEqual,
+  .hrPayslipGrid,
+  .hrFormRow,
+  .hrQuotaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .hrQuotaItem {
+    border-right: 0;
+    border-bottom: 1px solid var(--hr-border-subtle);
+  }
+
+  .hrQuotaItem:last-child {
+    border-bottom: 0;
+  }
 }
 
-.policyBriefCardIconCol {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  flex-shrink: 0;
-}
-
-.policyBriefCardIcon {
-  color: #8a681d;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.policyBriefCardIcon.numBadge {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: #152b43;
-  color: #f5e7bf;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.policyBriefCardMain {
-  flex: 1;
-  min-width: 0;
-}
-
-.policyBriefCardTitle {
-  margin: 0 0 10px 4px;
-  font-size: 15px;
-  font-weight: 750;
-  color: var(--ink, #152b43);
-}
-
-.policyBriefInnerBox {
-  background: #ffffff;
-  border: 1px solid #ebe5d5;
-  border-radius: 12px;
-  padding: 15px 18px;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
-}
-
-.policyBriefBulletList {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 12.5px;
-  color: #334155;
-  line-height: 1.55;
-}
-
-.policyBriefExpandWrap {
-  display: flex;
-  justify-content: center;
-  padding-top: 4px;
-}
-
-.policyBriefExpandBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  border: 1px solid #dccb9b;
-  background: #fbf8ed;
-  color: #805f12;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.policyBriefExpandBtn:hover {
-  background: #f4efdf;
-  border-color: #c99e39;
-}
-
-/* Dark Theme Support for Bento Dashboard & Policy Brief */
-.theme-dark .empBentoGrid {
-  background: #0f172a;
-  border-color: #334155;
-}
-.theme-dark .empBentoCard,
-.theme-dark .empBentoAdminStrip {
-  background: #1e293b;
-  border-color: #334155;
-}
-.theme-dark .empBentoProfileName,
-.theme-dark .empBentoProfileMeta strong,
-.theme-dark .empBentoSectionHeader h4,
-.theme-dark .empBentoClockDigits,
-.theme-dark .empBentoAnnouncementMain strong,
-.theme-dark .empBentoCalMonth,
-.theme-dark .empBentoEventBottom strong,
-.theme-dark .empBentoLeaveLabel.strong {
-  color: #f8fafc;
-}
-.theme-dark .empBentoAnnouncementItem:hover,
-.theme-dark .empBentoAnnouncementItem.active,
-.theme-dark .empBentoEventItem.active,
-.theme-dark .empBentoEventItem:hover {
-  background: #334155;
-}
-.theme-dark .empBentoCalDay {
-  color: #cbd5e1;
-}
-.theme-dark .policyBriefCanvas {
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  border-color: #334155;
-}
-.theme-dark .policyBriefTitle,
-.theme-dark .policyBriefCompanyName,
-.theme-dark .policyBriefCardTitle {
-  color: #f8fafc;
-}
-.theme-dark .policyBriefSubtitle {
-  color: #cbd5e1;
-}
-.theme-dark .policyBriefCard {
-  background: #1e293b;
-  border-color: #334155;
-}
-.theme-dark .policyBriefInnerBox {
-  background: #0f172a;
-}
-.theme-dark .policyBriefBulletList {
-  color: #cbd5e1;
+@media print {
+  .hrHeaderActions,
+  .hrSubNavRow,
+  .hrPolicyNav,
+  .hrFilterToolbar,
+  .hrPaginationBar,
+  .hrModalFooter {
+    display: none !important;
+  }
 }

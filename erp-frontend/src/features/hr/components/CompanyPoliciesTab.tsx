@@ -1,33 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Shield,
-  FileText,
   Search,
   Printer,
   Download,
   Edit3,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  Building2,
-  Users,
-  Eye,
-  Lock,
-  Camera,
-  Mail,
-  Send,
-  HelpCircle,
   Save,
   X,
-  Award,
-  Calendar,
-  AlertOctagon,
-  Scale
+  MessageSquare,
 } from 'lucide-react';
 import { CompanyPolicyDoc, hrService } from '../hrService';
 import { api } from '../../../services/api';
-
 import type { HrPersona } from '../HRWorkspace';
+import { HrPageHeader, HrEmptyState } from './HrUiPrimitives';
 
 interface Props {
   currentRole?: string;
@@ -36,28 +20,46 @@ interface Props {
   switchTab?: (tabKey: string) => void;
   setPersona?: (persona: HrPersona) => void;
   isSuperAdminUser?: boolean;
+  workspaceControls?: React.ReactNode;
 }
+
+type PolicySectionKey =
+  | 'all'
+  | 'overview'
+  | 'attendance'
+  | 'conduct'
+  | 'security'
+  | 'grievance'
+  | 'governance';
+
+const cleanPolicyText = (raw: string | undefined): string => {
+  if (!raw) return '';
+  return raw
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/^#+\s*/gm, '')
+    .trim();
+};
 
 export const CompanyPoliciesTab: React.FC<Props> = ({
   currentRole,
   notify,
   switchTab,
-  setPersona,
-  isSuperAdminUser
+  workspaceControls,
 }) => {
-  const isHR = ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'CEO', 'CFO', 'FINANCE_HEAD', 'SUPERADMIN'].includes(currentRole || '');
+  const isHR = ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'CEO', 'CFO', 'FINANCE_HEAD', 'SUPERADMIN'].includes(
+    currentRole || ''
+  );
 
   const [policy, setPolicy] = useState<CompanyPolicyDoc>(() => hrService.getCompanyPolicy());
-  const [, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<PolicySectionKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showDetailedRules, setShowDetailedRules] = useState(false);
 
   // Edit Mode (HR Only)
   const [editModal, setEditModal] = useState(false);
   const [editForm, setEditForm] = useState<CompanyPolicyDoc>(policy);
   const [saving, setSaving] = useState(false);
 
-  // Load from backend on mount
   useEffect(() => {
     let isMounted = true;
     const fetchPolicy = async () => {
@@ -66,12 +68,14 @@ export const CompanyPoliciesTab: React.FC<Props> = ({
         const res = await api<{ policy: CompanyPolicyDoc }>('/api/hr/policies');
         if (isMounted && res && res.policy) {
           setPolicy(res.policy);
+          setEditForm(res.policy);
           hrService.saveCompanyPolicy(res.policy);
         }
       } catch {
-        // Fall back to local storage policy
         if (isMounted) {
-          setPolicy(hrService.getCompanyPolicy());
+          const fallback = hrService.getCompanyPolicy();
+          setPolicy(fallback);
+          setEditForm(fallback);
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -88,15 +92,14 @@ export const CompanyPoliciesTab: React.FC<Props> = ({
       setSaving(true);
       const res = await api<{ ok: boolean; policy: CompanyPolicyDoc }>('/api/hr/policies', {
         method: 'PUT',
-        body: JSON.stringify(editForm)
+        body: JSON.stringify(editForm),
       });
       const saved = res.policy || editForm;
       setPolicy(saved);
       hrService.saveCompanyPolicy(saved);
       setEditModal(false);
       notify('Company Policy updated and published successfully.');
-    } catch (err) {
-      // Local fallback save
+    } catch {
       setPolicy(editForm);
       hrService.saveCompanyPolicy(editForm);
       setEditModal(false);
@@ -128,21 +131,21 @@ Status:           ${policy.status} (v${policy.version})
 ${policy.purpose}
 
 2. CORE RULES & RESPONSIBILITIES
-${policy.coreRules.map(r => `${r.id}. ${r.title}: ${r.description}`).join('\n\n')}
+${policy.coreRules.map((r) => `${r.id}. ${r.title}: ${r.description}`).join('\n\n')}
 
 ADDITIONAL RESPONSIBILITIES:
 - Mentors: ${policy.additionalResponsibilities.mentors}
 - Interns (Mentees): ${policy.additionalResponsibilities.interns}
 - HR and Management: ${policy.additionalResponsibilities.hrManagement}
 
-3. INTERNSHIP PERFORMANCE EVALUATION
+3. PERFORMANCE EVALUATION
 ${policy.evaluation}
 
 4. ZERO-TOLERANCE POLICY – ANTI-DISCRIMINATION, ANTI-BULLYING & ANTI-HARASSMENT
 ${policy.zeroTolerance.statement}
 
 Prohibited Conduct:
-${policy.zeroTolerance.prohibitions.map(p => `• ${p}`).join('\n')}
+${policy.zeroTolerance.prohibitions.map((p) => `• ${p}`).join('\n')}
 
 Confidential Reporting Mechanism:
 ${policy.zeroTolerance.confidentialReporting}
@@ -151,7 +154,7 @@ ${policy.zeroTolerance.confidentialReporting}
 ${policy.disciplinaryMeasures.statement}
 
 Disciplinary Actions:
-${policy.disciplinaryMeasures.actions.map(a => `• ${a}`).join('\n')}
+${policy.disciplinaryMeasures.actions.map((a) => `• ${a}`).join('\n')}
 Note: ${policy.disciplinaryMeasures.approvalNote}
 
 6. PROGRAMME DURATION
@@ -178,7 +181,7 @@ Head Office:      ${policy.contactInfo.headOffice}
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `ARG_Policy_Doc_002_Office_Conduct_${new Date().toISOString().split('T')[0]}.txt`;
+    link.download = `ARG_Company_Policy_${policy.docNumber || '002'}_${new Date().toISOString().split('T')[0]}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -186,113 +189,93 @@ Head Office:      ${policy.contactInfo.headOffice}
     notify('Official Policy Document downloaded.');
   };
 
-  // Filter core rules based on search
-  const filteredRules = useMemo(() => {
-    if (!searchQuery.trim()) return policy.coreRules;
-    const q = searchQuery.toLowerCase();
-    return policy.coreRules.filter(
-      r => r.title.toLowerCase().includes(q) || r.description.toLowerCase().includes(q)
-    );
-  }, [policy.coreRules, searchQuery]);
+  // Group real coreRules by topic cleanly
+  const groupedRules = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch = (text: string) => !q || text.toLowerCase().includes(q);
 
-  // 6 Core Brief Cards (matching Screenshot 3 "One Page Company Policy Brief: Key Workplace Policies")
-  const briefCards = useMemo(() => [
-    {
-      id: 'attendance-leave',
-      title: 'Attendance and Leave Policy',
-      icon: Calendar,
-      bullets: [
-        'Official working hours are 10:00 AM – 07:00 PM with mandatory daily biometric check-in and check-out.',
-        'Employees receive annual, casual, and medical paid leave days; leave requests must be submitted through the HR portal.'
-      ]
-    },
-    {
-      id: 'diversity-inclusion',
-      title: 'Diversity & Inclusion Policy',
-      icon: Users,
-      bullets: [
-        'Equal opportunities and objective KPI evaluation for all qualified employees, interns, and mentees.',
-        'Foster mutual respect, inclusion, and workplace dignity with zero tolerance for discrimination or harassment.'
-      ]
-    },
-    {
-      id: 'workplace-conduct',
-      title: 'Workplace Conduct Policy',
-      icon: Shield,
-      bullets: [
-        'Maintain professionalism, formal dress code, and respect across all company premises at all times.',
-        'Follow ethics, confidentiality, and company guidelines; refrain from office gossip or unauthorized mobile phone use.'
-      ]
-    },
-    {
-      id: 'insurance-benefits',
-      title: 'Insurance & Benefits Policy',
-      icon: CheckCircle2,
-      bullets: [
-        'Comprehensive medical, accidental coverage, and statutory social security benefits for eligible employees.',
-        'Interest-free salary advance facility and optional dependent healthcare plans available company-wide.'
-      ]
-    },
-    {
-      id: 'grievance-policy',
-      title: 'Grievance Policy',
-      icon: FileText,
-      bullets: [
-        `Report workplace concerns, bullying, or misconduct confidentially through official HR channels (${policy.contactInfo.email}).`,
-        'Fair, impartial investigations ensure timely issue resolution with strict non-retaliation protection.'
-      ]
-    },
-    {
-      id: 'roles-responsibility',
-      title: 'Roles and Responsibility',
-      icon: Award,
-      bullets: [
-        'Support recruitment, structured mentorship, performance evaluation, and active employee engagement.',
-        'Ensure full compliance with organizational HR policies, IT cybersecurity, and 24/7 CCTV premises security.'
-      ]
-    }
-  ], [policy.contactInfo.email]);
+    const filterRules = (ids: number[], keywordPattern: RegExp) =>
+      (policy.coreRules || []).filter((rule) => {
+        const belongsToGroup = ids.includes(rule.id) || keywordPattern.test(`${rule.title} ${rule.description}`);
+        return belongsToGroup && matchesSearch(`${rule.title} ${rule.description}`);
+      });
 
-  const filteredBriefCards = useMemo(() => {
-    if (!searchQuery.trim()) return briefCards;
-    const q = searchQuery.toLowerCase();
-    return briefCards.filter(
-      c => c.title.toLowerCase().includes(q) || c.bullets.some(b => b.toLowerCase().includes(q))
+    const attendanceRules = filterRules([5, 6], /attendance|working hours|punctual|schedule/i);
+    const conductRules = filterRules([1, 2, 3, 4, 7, 9], /discipline|gossip|respect|duties|dress|appearance|workstation/i);
+    const securityRules = filterRules([8, 10, 11], /resources|confidential|recording|visitor|property/i);
+    const grievanceRules = filterRules([12, 13], /complaint|harassment|discrimination|bullying/i);
+
+    const assignedIds = new Set([
+      ...attendanceRules.map((r) => r.id),
+      ...conductRules.map((r) => r.id),
+      ...securityRules.map((r) => r.id),
+      ...grievanceRules.map((r) => r.id),
+    ]);
+    const otherRules = (policy.coreRules || []).filter(
+      (r) => !assignedIds.has(r.id) && matchesSearch(`${r.title} ${r.description}`)
     );
-  }, [briefCards, searchQuery]);
+
+    return {
+      attendanceRules,
+      conductRules: [...conductRules, ...otherRules],
+      securityRules,
+      grievanceRules,
+      overviewMatches: matchesSearch(`${policy.purpose} ${policy.applicableTo} ${policy.issuedBy}`),
+      securityMatches: securityRules.length > 0 || matchesSearch(policy.cctvSurveillance || ''),
+      grievanceMatches:
+        grievanceRules.length > 0 ||
+        matchesSearch(`${policy.zeroTolerance?.statement} ${policy.zeroTolerance?.confidentialReporting}`),
+      governanceMatches: matchesSearch(
+        `${policy.evaluation} ${policy.additionalResponsibilities?.mentors} ${policy.additionalResponsibilities?.interns} ${policy.disciplinaryMeasures?.statement} ${policy.rightOfTermination}`
+      ),
+    };
+  }, [policy, searchQuery]);
+
+  const categories: { id: PolicySectionKey; label: string; visible: boolean }[] = [
+    { id: 'all', label: 'All Policy Sections', visible: true },
+    { id: 'overview', label: 'Purpose & Scope', visible: groupedRules.overviewMatches },
+    { id: 'attendance', label: 'Attendance & Working Hours', visible: groupedRules.attendanceRules.length > 0 },
+    { id: 'conduct', label: 'Conduct, Hierarchy & Dress Code', visible: groupedRules.conductRules.length > 0 },
+    { id: 'security', label: 'Confidentiality, IT & Security', visible: groupedRules.securityMatches },
+    { id: 'grievance', label: 'Anti-Harassment & Grievances', visible: groupedRules.grievanceMatches },
+    { id: 'governance', label: 'Responsibilities, Terms & Discipline', visible: groupedRules.governanceMatches },
+  ];
+
+  const visibleCategories = categories.filter((c) => c.visible);
+  const showSection = (key: Exclude<PolicySectionKey, 'all'>) =>
+    activeCategory === 'all' || activeCategory === key;
+
+  const hasAnySearchResults =
+    groupedRules.overviewMatches ||
+    groupedRules.attendanceRules.length > 0 ||
+    groupedRules.conductRules.length > 0 ||
+    groupedRules.securityMatches ||
+    groupedRules.grievanceMatches ||
+    groupedRules.governanceMatches;
 
   return (
-    <div className="policyBriefCanvas">
-      {/* 1. UNIFIED ONE-PAGE BRIEF HEADER (Matching Screenshot 3 — No stacked dark/white bars!) */}
-      <div className="policyBriefHeader">
-        <div className="policyBriefHeaderLeft">
-          {/* Company Logo & Doc Badge Row */}
-          <div className="policyBriefBrandRow">
-            <span className="policyBriefLogoCircle">
-              <span className="policyBriefLogoInner" />
-            </span>
-            <span className="policyBriefCompanyName">Al-Rahim Group (ARG)</span>
-            <span className="policyBriefDocPill">
-              {policy.docCode} &middot; v{policy.version}
-            </span>
-          </div>
-
-          <h1 className="policyBriefTitle">
-            One Page Company Policy Brief:
-            <br />
-            Key Workplace Policies
-          </h1>
-
-          <p className="policyBriefSubtitle">
-            Essential company guidelines covering attendance, conduct, benefits, compliance, and employee responsibilities.
-          </p>
-
-          {/* Compact Utility Actions */}
-          <div className="policyBriefActions">
+    <>
+      <HrPageHeader
+        eyebrow={policy.company || 'Corporate Governance'}
+        title="Company Policies"
+        subtitle="View company policies, workplace guidelines, and employee regulations."
+        actions={
+          <>
+            {switchTab && (
+              <button type="button" className="hrBtnSecondary" onClick={() => switchTab('ess')}>
+                <MessageSquare size={14} /> Report Concern
+              </button>
+            )}
+            <button type="button" className="hrBtnSecondary" onClick={handleDownload}>
+              <Download size={14} /> Download
+            </button>
+            <button type="button" className="hrBtnSecondary" onClick={handlePrint}>
+              <Printer size={14} /> Print
+            </button>
             {isHR && (
               <button
                 type="button"
-                className="policyBriefBtn primary"
+                className="hrBtnPrimary"
                 onClick={() => {
                   setEditForm(policy);
                   setEditModal(true);
@@ -301,251 +284,284 @@ Head Office:      ${policy.contactInfo.headOffice}
                 <Edit3 size={14} /> Edit Policy
               </button>
             )}
-            <button type="button" className="policyBriefBtn" onClick={handlePrint}>
-              <Printer size={14} /> Print Brief
+          </>
+        }
+        workspaceControls={workspaceControls}
+      />
+
+      <div className="hrPolicyLayout">
+        {/* LEFT NAVIGATION INDEX */}
+        <aside className="hrPolicyNav" aria-label="Policy Categories">
+          <div className="hrPolicyNavTitle">Policy Categories</div>
+          {visibleCategories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className={`hrPolicyNavBtn ${activeCategory === cat.id ? 'active' : ''}`}
+              onClick={() => setActiveCategory(cat.id)}
+            >
+              <span>{cat.label}</span>
             </button>
-            <button type="button" className="policyBriefBtn" onClick={handleDownload}>
-              <Download size={14} /> Download Policy
-            </button>
-            {switchTab && (
-              <button
-                type="button"
-                className="policyBriefBtn"
-                onClick={() => switchTab('ess')}
-              >
-                <Send size={14} /> HR Helpdesk
-              </button>
-            )}
-            {isSuperAdminUser && setPersona && (
-              <select
-                value={currentRole}
-                onChange={e => {
-                  setPersona(e.target.value as HrPersona);
-                  notify(`Switched preview view to ${e.target.value}`);
-                }}
-                className="policyBriefPersonaSelect"
-                aria-label="Preview view as role"
-              >
-                <option value="SUPERADMIN">View as: Admin</option>
-                <option value="EMPLOYEE">View as: Employee</option>
-                <option value="HR_OFFICER">View as: HR Officer</option>
-                <option value="DEPT_HEAD">View as: Dept Head</option>
-                <option value="FINANCE">View as: CFO</option>
-                <option value="CEO">View as: CEO</option>
-              </select>
-            )}
-          </div>
-        </div>
-
-        {/* Right Angled Overlapping Photo Collage (ARG Warm Ivory/Gold & Slate Theme) */}
-        <div className="policyBriefCollage" aria-hidden="true">
-          {/* Top tilted photo card: Team Collaboration Meeting */}
-          <div className="policyBriefPhotoCard photoTop">
-            <svg viewBox="0 0 240 140" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="officeRoom" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#f5f1e5" />
-                  <stop offset="100%" stopColor="#e5dec9" />
-                </linearGradient>
-              </defs>
-              <rect width="240" height="140" fill="url(#officeRoom)" />
-              {/* Window panels */}
-              <rect x="14" y="12" width="65" height="65" rx="4" fill="#ffffff" stroke="#d8ceb3" strokeWidth="1.5" />
-              <rect x="88" y="12" width="65" height="65" rx="4" fill="#ffffff" stroke="#d8ceb3" strokeWidth="1.5" />
-              <rect x="165" y="14" width="60" height="58" rx="4" fill="#152b43" />
-              <rect x="172" y="22" width="46" height="6" rx="2" fill="#e4ca83" />
-              <rect x="172" y="34" width="34" height="4" rx="2" fill="#94a3b8" />
-              <rect x="172" y="43" width="40" height="4" rx="2" fill="#94a3b8" />
-              {/* Team members around meeting table */}
-              <circle cx="52" cy="66" r="11" fill="#334155" />
-              <path d="M34 106 C34 84 70 84 70 106 Z" fill="#475569" />
-              <circle cx="96" cy="60" r="12" fill="#152b43" />
-              <path d="M76 106 C76 82 116 82 116 106 Z" fill="#b18a4a" />
-              <circle cx="140" cy="64" r="11" fill="#1e293b" />
-              <path d="M122 106 C122 84 158 84 158 106 Z" fill="#334155" />
-              <circle cx="184" cy="70" r="11" fill="#475569" />
-              <path d="M166 108 C166 86 202 86 202 108 Z" fill="#64748b" />
-              {/* Conference table */}
-              <rect x="20" y="102" width="200" height="38" rx="6" fill="#ffffff" stroke="#d8ceb3" strokeWidth="2" />
-              <rect x="75" y="92" width="26" height="16" rx="2" fill="#152b43" />
-              <rect x="135" y="94" width="22" height="14" rx="2" fill="#c99e39" />
-            </svg>
-          </div>
-
-          {/* Bottom tilted photo card: ARG Corporate Headquarters Building */}
-          <div className="policyBriefPhotoCard photoBottom">
-            <svg viewBox="0 0 240 140" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="skyBlue" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#eaf6fb" />
-                  <stop offset="50%" stopColor="#d3e4ec" />
-                  <stop offset="100%" stopColor="#94a3b8" />
-                </linearGradient>
-                <linearGradient id="glassTower" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#152b43" />
-                  <stop offset="100%" stopColor="#1e3a5f" />
-                </linearGradient>
-              </defs>
-              <rect width="240" height="140" fill="url(#skyBlue)" />
-              {/* Perspective corporate building */}
-              <polygon points="35,140 95,14 155,34 175,140" fill="url(#glassTower)" />
-              <polygon points="155,34 215,65 225,140 175,140" fill="#0f172a" opacity="0.9" />
-              {/* Gold & architectural glass grid lines */}
-              <line x1="95" y1="14" x2="75" y2="140" stroke="#e4ca83" strokeWidth="1.5" opacity="0.55" />
-              <line x1="115" y1="21" x2="110" y2="140" stroke="#e4ca83" strokeWidth="1.5" opacity="0.55" />
-              <line x1="135" y1="28" x2="142" y2="140" stroke="#e4ca83" strokeWidth="1.5" opacity="0.55" />
-              <line x1="155" y1="34" x2="175" y2="140" stroke="#f5e7bf" strokeWidth="2" opacity="0.8" />
-              <line x1="72" y1="45" x2="195" y2="68" stroke="#cbd5e1" strokeWidth="1.2" opacity="0.45" />
-              <line x1="60" y1="75" x2="205" y2="95" stroke="#cbd5e1" strokeWidth="1.2" opacity="0.45" />
-              <line x1="48" y1="105" x2="215" y2="120" stroke="#cbd5e1" strokeWidth="1.2" opacity="0.45" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. METADATA FIELD STRIP (Matching Screenshot 3's exact split-pill boxes) */}
-      <div className="policyBriefMetaBar">
-        <div className="policyBriefFieldGroup">
-          <span className="policyBriefFieldLabel">Human Resource Manager :</span>
-          <span className="policyBriefFieldValue">{policy.issuedBy || 'HR Department, Al-Rahim Group'}</span>
-        </div>
-
-        <div className="policyBriefFieldGroup">
-          <span className="policyBriefFieldLabel">Date :</span>
-          <span className="policyBriefFieldValue">{policy.effectiveDate || '01-07-26'}</span>
-        </div>
-
-        <div className="policyBriefSearchBox">
-          <Search size={14} className="policyBriefSearchIcon" />
-          <input
-            type="text"
-            placeholder="Filter policies or rules..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-          />
-          {searchQuery && (
-            <button type="button" onClick={() => setSearchQuery('')} className="policyBriefClearBtn">
-              <X size={13} />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 3. 2-COLUMN GRID OF SOFT PERIWINKLE POLICY BRIEF CARDS (Matching Screenshot 3) */}
-      <div className="policyBriefGrid">
-        {filteredBriefCards.map(card => {
-          const IconComponent = card.icon;
-          return (
-            <article key={card.id} className="policyBriefCard">
-              <div className="policyBriefCardIconCol">
-                <span className="policyBriefCardIcon">
-                  <IconComponent size={22} />
-                </span>
-              </div>
-
-              <div className="policyBriefCardMain">
-                <h3 className="policyBriefCardTitle">{card.title}</h3>
-                <div className="policyBriefInnerBox">
-                  <ul className="policyBriefBulletList">
-                    {card.bullets.map((b, i) => (
-                      <li key={i}>{b}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {/* 4. EXPANDABLE / FILTERED DETAILED 13 CORE RULES & ZERO-TOLERANCE CLAUSES */}
-      <div className="policyBriefExpandWrap">
-        <button
-          type="button"
-          className="policyBriefExpandBtn"
-          onClick={() => setShowDetailedRules(v => !v)}
-        >
-          <Shield size={15} />
-          <span>
-            {showDetailedRules || searchQuery.trim()
-              ? 'Hide Full 13 Detailed Clauses & Zero-Tolerance Annex'
-              : `View All ${policy.coreRules.length} Detailed Policy Clauses & Zero-Tolerance Annex`}
-          </span>
-        </button>
-      </div>
-
-      {(showDetailedRules || Boolean(searchQuery.trim())) && (
-        <div className="policyBriefGrid" style={{ marginTop: '4px' }}>
-          {filteredRules.map(rule => (
-            <article key={rule.id} className="policyBriefCard">
-              <div className="policyBriefCardIconCol">
-                <span className="policyBriefCardIcon numBadge">{rule.id}</span>
-              </div>
-              <div className="policyBriefCardMain">
-                <h3 className="policyBriefCardTitle">{rule.title}</h3>
-                <div className="policyBriefInnerBox">
-                  <ul className="policyBriefBulletList">
-                    <li>{rule.description}</li>
-                  </ul>
-                </div>
-              </div>
-            </article>
           ))}
+        </aside>
 
-          {/* Zero Tolerance & Disciplinary Summary Card in the same soft-blue card style */}
-          <article className="policyBriefCard">
-            <div className="policyBriefCardIconCol">
-              <span className="policyBriefCardIcon" style={{ color: '#e11d48' }}>
-                <AlertOctagon size={22} />
-              </span>
-            </div>
-            <div className="policyBriefCardMain">
-              <h3 className="policyBriefCardTitle">Zero-Tolerance & Prohibited Conduct</h3>
-              <div className="policyBriefInnerBox">
-                <ul className="policyBriefBulletList">
-                  {policy.zeroTolerance.prohibitions.slice(0, 3).map((p, idx) => (
-                    <li key={idx}>{p}</li>
-                  ))}
-                </ul>
+        {/* RIGHT OFFICIAL POLICY DOCUMENT VIEW */}
+        <main className="hrPolicyDocShell">
+          <div className="hrPolicyDocBanner">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+              <div style={{ minWidth: 0, flex: '1 1 320px' }}>
+                <h2>{cleanPolicyText(policy.title)}</h2>
+                <div className="hrPolicyMetaLine" style={{ marginTop: 6 }}>
+                  <span>Ref: <strong>{policy.docCode}</strong></span>
+                  <span>Version: <strong>{policy.version}</strong></span>
+                  <span>Effective: <strong>{policy.effectiveDate}</strong></span>
+                  <span>Review Date: <strong>{policy.reviewDate}</strong></span>
+                  <span className="hrBadge success">{policy.status}</span>
+                </div>
+              </div>
+
+              <div className="hrSearchField" style={{ maxWidth: 280 }}>
+                <Search size={14} />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search rules or keywords..."
+                  aria-label="Search company policy clauses"
+                />
               </div>
             </div>
-          </article>
+          </div>
 
-          {/* CCTV & Official Contact Card in the same soft-blue card style */}
-          <article className="policyBriefCard">
-            <div className="policyBriefCardIconCol">
-              <span className="policyBriefCardIcon">
-                <Camera size={22} />
-              </span>
+          {loading ? (
+            <div style={{ padding: 32, textAlign: 'center', color: 'var(--hr-muted)' }}>
+              Loading policy handbook…
             </div>
-            <div className="policyBriefCardMain">
-              <h3 className="policyBriefCardTitle">CCTV Security & HR Reporting Desk</h3>
-              <div className="policyBriefInnerBox">
-                <ul className="policyBriefBulletList">
-                  <li>{policy.cctvSurveillance}</li>
-                  <li>
-                    Official HR Contact: <strong>{policy.contactInfo.email}</strong> &middot; {policy.contactInfo.headOffice}
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </article>
-        </div>
-      )}
+          ) : !hasAnySearchResults ? (
+            <HrEmptyState
+              title="No matching policy clauses found"
+              description={`No sections match "${searchQuery}". Try clearing the search filter.`}
+              action={
+                <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => setSearchQuery('')}>
+                  Clear Search
+                </button>
+              }
+            />
+          ) : (
+            <div className="hrPolicySectionsWrap">
+              {showSection('overview') && groupedRules.overviewMatches && (
+                <section className="hrPolicySectionBlock">
+                  <div className="hrPolicySectionHeader">
+                    <h3>1. Purpose &amp; Scope</h3>
+                    <span className="hrBadge neutral">{policy.issuedBy}</span>
+                  </div>
+                  <p className="hrPolicyProse">{cleanPolicyText(policy.purpose)}</p>
+                  <div className="hrKvGrid" style={{ marginTop: 14 }}>
+                    <div className="hrKvItem">
+                      <span>Applicable To</span>
+                      <strong>{cleanPolicyText(policy.applicableTo)}</strong>
+                    </div>
+                    <div className="hrKvItem">
+                      <span>Issuing Authority</span>
+                      <strong>{cleanPolicyText(policy.issuedBy)}</strong>
+                    </div>
+                  </div>
+                </section>
+              )}
 
-      {/* 10. EDIT POLICY MODAL (HR ONLY) */}
+              {showSection('attendance') && groupedRules.attendanceRules.length > 0 && (
+                <section className="hrPolicySectionBlock">
+                  <div className="hrPolicySectionHeader">
+                    <h3>2. Attendance &amp; Working Hours</h3>
+                  </div>
+                  <div className="hrPolicyClauseList">
+                    {groupedRules.attendanceRules.map((rule) => (
+                      <div key={rule.id} className="hrPolicyClauseRow">
+                        <span className="hrPolicyClauseNum">{rule.id}</span>
+                        <div className="hrPolicyClauseBody">
+                          <strong>{cleanPolicyText(rule.title)}</strong>
+                          <p>{cleanPolicyText(rule.description)}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {showSection('conduct') && groupedRules.conductRules.length > 0 && (
+                <section className="hrPolicySectionBlock">
+                  <div className="hrPolicySectionHeader">
+                    <h3>3. Workplace Conduct, Hierarchy &amp; Dress Code</h3>
+                  </div>
+                  <div className="hrPolicyClauseList">
+                    {groupedRules.conductRules.map((rule) => (
+                      <div key={rule.id} className="hrPolicyClauseRow">
+                        <span className="hrPolicyClauseNum">{rule.id}</span>
+                        <div className="hrPolicyClauseBody">
+                          <strong>{cleanPolicyText(rule.title)}</strong>
+                          <p>{cleanPolicyText(rule.description)}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {showSection('security') && groupedRules.securityMatches && (
+                <section className="hrPolicySectionBlock">
+                  <div className="hrPolicySectionHeader">
+                    <h3>4. IT Resources, Confidentiality &amp; Facility Security</h3>
+                  </div>
+                  <div className="hrPolicyClauseList">
+                    {groupedRules.securityRules.map((rule) => (
+                      <div key={rule.id} className="hrPolicyClauseRow">
+                        <span className="hrPolicyClauseNum">{rule.id}</span>
+                        <div className="hrPolicyClauseBody">
+                          <strong>{cleanPolicyText(rule.title)}</strong>
+                          <p>{cleanPolicyText(rule.description)}</p>
+                        </div>
+                      </div>
+                    ))}
+                    {policy.cctvSurveillance && (
+                      <div className="hrPolicyClauseRow">
+                        <span className="hrPolicyClauseNum">S</span>
+                        <div className="hrPolicyClauseBody">
+                          <strong>CCTV Surveillance &amp; Office Security</strong>
+                          <p>{cleanPolicyText(policy.cctvSurveillance)}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {showSection('grievance') && groupedRules.grievanceMatches && (
+                <section className="hrPolicySectionBlock">
+                  <div className="hrPolicySectionHeader">
+                    <h3>5. Anti-Harassment, Discrimination &amp; Grievance Procedures</h3>
+                    {switchTab && (
+                      <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => switchTab('ess')}>
+                        Open Confidential HR Portal
+                      </button>
+                    )}
+                  </div>
+
+                  {groupedRules.grievanceRules.length > 0 && (
+                    <div className="hrPolicyClauseList" style={{ marginBottom: 12 }}>
+                      {groupedRules.grievanceRules.map((rule) => (
+                        <div key={rule.id} className="hrPolicyClauseRow">
+                          <span className="hrPolicyClauseNum">{rule.id}</span>
+                          <div className="hrPolicyClauseBody">
+                            <strong>{cleanPolicyText(rule.title)}</strong>
+                            <p>{cleanPolicyText(rule.description)}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {policy.zeroTolerance && (
+                    <div className="hrPolicyCallout">
+                      <strong style={{ display: 'block', marginBottom: 4 }}>Zero-Tolerance Policy</strong>
+                      <p style={{ margin: '0 0 8px' }}>{cleanPolicyText(policy.zeroTolerance.statement)}</p>
+                      <ul style={{ margin: '0 0 8px', paddingLeft: 18 }}>
+                        {policy.zeroTolerance.prohibitions.map((item) => (
+                          <li key={item}>{cleanPolicyText(item)}</li>
+                        ))}
+                      </ul>
+                      <p style={{ margin: 0, fontWeight: 600 }}>
+                        Reporting Mechanism: {cleanPolicyText(policy.zeroTolerance.confidentialReporting)}
+                      </p>
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {showSection('governance') && groupedRules.governanceMatches && (
+                <section className="hrPolicySectionBlock">
+                  <div className="hrPolicySectionHeader">
+                    <h3>6. Responsibilities, Evaluation, Discipline &amp; Programme Terms</h3>
+                  </div>
+
+                  <div className="hrKvGrid" style={{ marginBottom: 14 }}>
+                    <div className="hrKvItem">
+                      <span>Mentors &amp; Supervisors</span>
+                      <strong>{cleanPolicyText(policy.additionalResponsibilities.mentors)}</strong>
+                    </div>
+                    <div className="hrKvItem">
+                      <span>Interns &amp; Mentees</span>
+                      <strong>{cleanPolicyText(policy.additionalResponsibilities.interns)}</strong>
+                    </div>
+                    <div className="hrKvItem">
+                      <span>HR &amp; Management Authority</span>
+                      <strong>{cleanPolicyText(policy.additionalResponsibilities.hrManagement)}</strong>
+                    </div>
+                    <div className="hrKvItem">
+                      <span>Performance Evaluation</span>
+                      <strong>{cleanPolicyText(policy.evaluation)}</strong>
+                    </div>
+                  </div>
+
+                  <div className="hrPolicyClauseList">
+                    <div className="hrPolicyClauseRow">
+                      <span className="hrPolicyClauseNum">D</span>
+                      <div className="hrPolicyClauseBody">
+                        <strong>Violations &amp; Disciplinary Measures</strong>
+                        <p>{cleanPolicyText(policy.disciplinaryMeasures.statement)}</p>
+                        <ul style={{ margin: '6px 0 6px', paddingLeft: 18, fontSize: 12.5 }}>
+                          {policy.disciplinaryMeasures.actions.map((act) => (
+                            <li key={act}>{cleanPolicyText(act)}</li>
+                          ))}
+                        </ul>
+                        <p style={{ color: 'var(--hr-muted)' }}>{cleanPolicyText(policy.disciplinaryMeasures.approvalNote)}</p>
+                      </div>
+                    </div>
+
+                    <div className="hrPolicyClauseRow">
+                      <span className="hrPolicyClauseNum">T</span>
+                      <div className="hrPolicyClauseBody">
+                        <strong>Programme Duration &amp; Right of Termination</strong>
+                        <p>
+                          Mentorship: {cleanPolicyText(policy.programmeDuration.mentorship)} · Internship:{' '}
+                          {cleanPolicyText(policy.programmeDuration.internship)}.{' '}
+                          {cleanPolicyText(policy.programmeDuration.commencement)}
+                        </p>
+                        <p style={{ marginTop: 6 }}>{cleanPolicyText(policy.rightOfTermination)}</p>
+                      </div>
+                    </div>
+
+                    <div className="hrPolicyClauseRow">
+                      <span className="hrPolicyClauseNum">C</span>
+                      <div className="hrPolicyClauseBody">
+                        <strong>Official HR Contact Desk</strong>
+                        <p>
+                          {cleanPolicyText(policy.contactInfo.department)} · Email:{' '}
+                          <strong>{policy.contactInfo.email}</strong> · {cleanPolicyText(policy.contactInfo.complaintPortal)} ·{' '}
+                          {cleanPolicyText(policy.contactInfo.headOffice)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* EDIT POLICY MODAL (HR ONLY) */}
       {editModal && (
         <div className="hrModalOverlay" onClick={() => setEditModal(false)}>
-          <div className="hrModalContent" onClick={e => e.stopPropagation()} style={{ maxWidth: '780px' }}>
+          <div className="hrModalContent" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 760 }}>
             <div className="hrModalHeader">
               <div>
-                <h3 style={{ margin: 0 }}>Edit Company Policy Document</h3>
-                <small style={{ color: '#64748b' }}>
-                  Update effective dates, review dates, and institutional policies. Changes persist to ERP database.
+                <h3>Edit Company Policy Document</h3>
+                <small style={{ color: 'var(--hr-muted)' }}>
+                  Update effective dates, review dates, and institutional policies.
                 </small>
               </div>
-              <button type="button" onClick={() => setEditModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <X size={18} />
+              <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setEditModal(false)}>
+                <X size={16} />
               </button>
             </div>
 
@@ -556,7 +572,7 @@ Head Office:      ${policy.contactInfo.headOffice}
                   <input
                     type="text"
                     value={editForm.title}
-                    onChange={e => setEditForm({ ...editForm, title: e.target.value })}
+                    onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
                   />
                 </div>
                 <div className="hrFormGroup">
@@ -564,7 +580,7 @@ Head Office:      ${policy.contactInfo.headOffice}
                   <input
                     type="text"
                     value={editForm.docCode}
-                    onChange={e => setEditForm({ ...editForm, docCode: e.target.value })}
+                    onChange={(e) => setEditForm({ ...editForm, docCode: e.target.value })}
                   />
                 </div>
               </div>
@@ -575,7 +591,7 @@ Head Office:      ${policy.contactInfo.headOffice}
                   <input
                     type="text"
                     value={editForm.effectiveDate}
-                    onChange={e => setEditForm({ ...editForm, effectiveDate: e.target.value })}
+                    onChange={(e) => setEditForm({ ...editForm, effectiveDate: e.target.value })}
                   />
                 </div>
                 <div className="hrFormGroup">
@@ -583,7 +599,7 @@ Head Office:      ${policy.contactInfo.headOffice}
                   <input
                     type="text"
                     value={editForm.reviewDate}
-                    onChange={e => setEditForm({ ...editForm, reviewDate: e.target.value })}
+                    onChange={(e) => setEditForm({ ...editForm, reviewDate: e.target.value })}
                   />
                 </div>
               </div>
@@ -593,7 +609,7 @@ Head Office:      ${policy.contactInfo.headOffice}
                 <input
                   type="text"
                   value={editForm.applicableTo}
-                  onChange={e => setEditForm({ ...editForm, applicableTo: e.target.value })}
+                  onChange={(e) => setEditForm({ ...editForm, applicableTo: e.target.value })}
                 />
               </div>
 
@@ -601,7 +617,7 @@ Head Office:      ${policy.contactInfo.headOffice}
                 <label>Purpose / Statement</label>
                 <textarea
                   value={editForm.purpose}
-                  onChange={e => setEditForm({ ...editForm, purpose: e.target.value })}
+                  onChange={(e) => setEditForm({ ...editForm, purpose: e.target.value })}
                   rows={3}
                 />
               </div>
@@ -610,10 +626,12 @@ Head Office:      ${policy.contactInfo.headOffice}
                 <label>Zero-Tolerance Statement</label>
                 <textarea
                   value={editForm.zeroTolerance.statement}
-                  onChange={e => setEditForm({
-                    ...editForm,
-                    zeroTolerance: { ...editForm.zeroTolerance, statement: e.target.value }
-                  })}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      zeroTolerance: { ...editForm.zeroTolerance, statement: e.target.value },
+                    })
+                  }
                   rows={3}
                 />
               </div>
@@ -624,10 +642,12 @@ Head Office:      ${policy.contactInfo.headOffice}
                   <input
                     type="email"
                     value={editForm.contactInfo.email}
-                    onChange={e => setEditForm({
-                      ...editForm,
-                      contactInfo: { ...editForm.contactInfo, email: e.target.value }
-                    })}
+                    onChange={(e) =>
+                      setEditForm({
+                        ...editForm,
+                        contactInfo: { ...editForm.contactInfo, email: e.target.value },
+                      })
+                    }
                   />
                 </div>
                 <div className="hrFormGroup">
@@ -635,37 +655,28 @@ Head Office:      ${policy.contactInfo.headOffice}
                   <input
                     type="text"
                     value={editForm.contactInfo.headOffice}
-                    onChange={e => setEditForm({
-                      ...editForm,
-                      contactInfo: { ...editForm.contactInfo, headOffice: e.target.value }
-                    })}
+                    onChange={(e) =>
+                      setEditForm({
+                        ...editForm,
+                        contactInfo: { ...editForm.contactInfo, headOffice: e.target.value },
+                      })
+                    }
                   />
                 </div>
               </div>
             </div>
 
             <div className="hrModalFooter">
-              <button
-                type="button"
-                className="button secondary"
-                onClick={() => setEditModal(false)}
-                disabled={saving}
-              >
+              <button type="button" className="hrBtnSecondary" onClick={() => setEditModal(false)} disabled={saving}>
                 Cancel
               </button>
-              <button
-                type="button"
-                className="button primary"
-                onClick={handleSavePolicy}
-                disabled={saving}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              >
-                <Save size={15} /> {saving ? 'Saving Changes...' : 'Save & Publish Policy'}
+              <button type="button" className="hrBtnPrimary" onClick={handleSavePolicy} disabled={saving}>
+                <Save size={14} /> {saving ? 'Saving Changes…' : 'Save & Publish Policy'}
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

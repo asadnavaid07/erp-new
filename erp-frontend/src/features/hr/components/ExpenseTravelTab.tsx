@@ -1,17 +1,15 @@
-import React, { useState } from 'react';
-import {
-  CreditCard,
-  Plus,
-  Plane,
-  FileText,
-  DollarSign,
-  CheckCircle,
-  X,
-  Upload,
-  Receipt
-} from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Plus, Plane, X, Search } from 'lucide-react';
 import { BusinessTravel, ExpenseClaim } from '../hrService';
 import { api } from '../../../services/api';
+import {
+  HrPageHeader,
+  HrMetricStrip,
+  HrSubNav,
+  HrFilterToolbar,
+  HrPagination,
+  HrEmptyState,
+} from './HrUiPrimitives';
 
 interface Props {
   expenses: ExpenseClaim[];
@@ -20,6 +18,7 @@ interface Props {
   onRefresh: () => void;
   notify: (msg: string) => void;
   currentUserId?: string;
+  workspaceControls?: React.ReactNode;
 }
 
 export const ExpenseTravelTab: React.FC<Props> = ({
@@ -28,18 +27,23 @@ export const ExpenseTravelTab: React.FC<Props> = ({
   currentRole,
   onRefresh,
   notify,
-  currentUserId = 'emp-001'
+  currentUserId = 'emp-001',
+  workspaceControls,
 }) => {
+  const [activeTab, setActiveTab] = useState<'expenses' | 'travel'>('expenses');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [page, setPage] = useState(1);
+  const pageSize = 12;
+
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [showTravelModal, setShowTravelModal] = useState(false);
 
-  // Form states
   const [category, setCategory] = useState<ExpenseClaim['category']>('Fuel & Transport');
   const [amount, setAmount] = useState('7500');
   const [description, setDescription] = useState('');
   const [receiptName, setReceiptName] = useState('fuel-slip.pdf');
 
-  // Travel Form states
   const [travelDestination, setTravelDestination] = useState('Karachi Regional Plant');
   const [travelStartDate, setTravelStartDate] = useState('2026-12-02');
   const [travelEndDate, setTravelEndDate] = useState('2026-12-05');
@@ -58,12 +62,61 @@ export const ExpenseTravelTab: React.FC<Props> = ({
     currentRole === 'ADMIN' ||
     currentRole === 'SUPERADMIN';
 
-  const displayExpenses = expenses.filter(e => {
-    if (isEmployeeOnly) return e.employeeId === currentUserId;
-    return true;
-  });
+  const scopedExpenses = useMemo(
+    () => expenses.filter((e) => (isEmployeeOnly ? e.employeeId === currentUserId : true)),
+    [expenses, isEmployeeOnly, currentUserId]
+  );
 
-  const totalClaimed = displayExpenses.reduce((sum, e) => sum + e.amount, 0);
+  const filteredExpenses = useMemo(() => {
+    const q = search.toLowerCase();
+    return scopedExpenses.filter((e) => {
+      if (statusFilter !== 'All' && e.status !== statusFilter) return false;
+      if (
+        q &&
+        !e.employeeName.toLowerCase().includes(q) &&
+        !e.category.toLowerCase().includes(q) &&
+        !e.description.toLowerCase().includes(q) &&
+        !e.claimNo.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [scopedExpenses, search, statusFilter]);
+
+  const filteredTravels = useMemo(() => {
+    const q = search.toLowerCase();
+    return travels.filter((t) => {
+      if (statusFilter !== 'All' && t.status !== statusFilter) return false;
+      if (
+        q &&
+        !t.employeeName.toLowerCase().includes(q) &&
+        !t.destination.toLowerCase().includes(q) &&
+        !t.purpose.toLowerCase().includes(q) &&
+        !t.travelNo.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [travels, search, statusFilter]);
+
+  const currentItemsCount = activeTab === 'expenses' ? filteredExpenses.length : filteredTravels.length;
+  const totalPages = Math.max(1, Math.ceil(currentItemsCount / pageSize));
+  const pagedExpenses = useMemo(
+    () => filteredExpenses.slice((page - 1) * pageSize, page * pageSize),
+    [filteredExpenses, page]
+  );
+  const pagedTravels = useMemo(
+    () => filteredTravels.slice((page - 1) * pageSize, page * pageSize),
+    [filteredTravels, page]
+  );
+
+  const totalClaimed = scopedExpenses.reduce((sum, e) => sum + e.amount, 0);
+  const pendingClaimsCount = scopedExpenses.filter((e) => e.status === 'Submitted').length;
+  const approvedClaimsAmount = scopedExpenses
+    .filter((e) => e.status === 'Approved')
+    .reduce((sum, e) => sum + e.amount, 0);
 
   const handleSubmitExpense = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,246 +178,264 @@ export const ExpenseTravelTab: React.FC<Props> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* KPI METRICS */}
-      <div className="hrKpiGrid">
-        <div className="hrKpiCard kpiBlue">
-          <span className="hrKpiLabel">Total Expense Claims</span>
-          <span className="hrKpiValue">PKR {totalClaimed.toLocaleString()}</span>
-          <span className="hrKpiSub">{displayExpenses.length} Claims Lodged</span>
-        </div>
-        <div className="hrKpiCard kpiGreen">
-          <span className="hrKpiLabel">Reimbursed / Disbursed</span>
-          <span className="hrKpiValue">PKR 14,200</span>
-          <span className="hrKpiSub">Settled via Direct Bank Deposit</span>
-        </div>
-        <div className="hrKpiCard kpiAmber">
-          <span className="hrKpiLabel">Pending HR Review</span>
-          <span className="hrKpiValue">PKR 6,800</span>
-          <span className="hrKpiSub">Awaiting HR sign-off</span>
-        </div>
-        <div className="hrKpiCard kpiPurple">
-          <span className="hrKpiLabel">Business Travel Desk</span>
-          <span className="hrKpiValue">{travels.length} Trips Active</span>
-          <span className="hrKpiSub">Advance Settlement on return</span>
-        </div>
-      </div>
-
-      {/* ACTION BAR */}
-      <div className="hrSectionCard" style={{ padding: '16px 20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <h3 style={{ margin: 0, fontSize: '16px' }}>Expense Reimbursements & Travel Desk</h3>
-            <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#64748b' }}>
-              Claim official out-of-pocket expenses and book company business travel itineraries.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button
-              type="button"
-              className="button secondary"
-              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              onClick={() => setShowTravelModal(true)}
-            >
-              <Plane size={15} /> Request Business Travel
+    <>
+      <HrPageHeader
+        eyebrow="Reimbursements & Travel"
+        title="Expense Claims &amp; Travel Desk"
+        subtitle="Out-of-pocket reimbursement claims, digital receipts, and official outstation travel requests."
+        actions={
+          <>
+            <button type="button" className="hrBtnSecondary" onClick={() => setShowTravelModal(true)}>
+              <Plane size={14} /> Request Travel
             </button>
-            <button
-              type="button"
-              className="button primary"
-              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              onClick={() => setShowExpenseModal(true)}
-            >
-              <Plus size={16} /> Submit Expense Claim
+            <button type="button" className="hrBtnPrimary" onClick={() => setShowExpenseModal(true)}>
+              <Plus size={14} /> New Expense Claim
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+        workspaceControls={workspaceControls}
+      />
 
-      {/* EXPENSE CLAIMS TABLE */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>{isEmployeeOnly ? 'My Expense Reimbursement Claims' : 'All Employee Expense Claims'}</h3>
-            <p>Official receipts and payment status.</p>
-          </div>
-        </div>
+      <HrMetricStrip
+        items={[
+          { label: 'Total Claimed', value: `PKR ${totalClaimed.toLocaleString()}`, hint: `${scopedExpenses.length} claims filed`, tone: 'primary' },
+          { label: 'Pending Review', value: pendingClaimsCount, hint: 'Awaiting manager or finance check', tone: pendingClaimsCount > 0 ? 'warning' : 'neutral' },
+          { label: 'Approved Payouts', value: `PKR ${approvedClaimsAmount.toLocaleString()}`, hint: 'Cleared for reimbursement', tone: 'success' },
+          { label: 'Travel Authorizations', value: travels.length, hint: `${travels.filter((t) => t.status === 'Pending Approval').length} pending approval`, tone: 'neutral' },
+        ]}
+      />
 
-        <div className="hrTableContainer">
-          <table className="hrTable">
-            <thead>
-              <tr>
-                <th style={{ minWidth: '95px' }}>Claim No</th>
-                <th style={{ minWidth: '140px' }}>Employee</th>
-                <th style={{ minWidth: '110px' }}>Expense Date</th>
-                <th style={{ minWidth: '100px' }}>Category</th>
-                <th style={{ minWidth: '120px' }}>Amount (PKR)</th>
-                <th style={{ minWidth: '220px' }}>Description</th>
-                <th style={{ minWidth: '140px' }}>Receipt</th>
-                <th style={{ minWidth: '100px' }}>Status</th>
-                {isFinanceOrManager && <th style={{ minWidth: '90px' }}>Action</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {displayExpenses.map(exp => (
-                <tr key={exp.id}>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong style={{ color: '#123f91' }}>{exp.claimNo}</strong>
-                  </td>
-                  <td>
-                    <strong>{exp.employeeName}</strong>
-                    <br />
-                    <small style={{ color: '#64748b' }}>{exp.department}</small>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{exp.date}</td>
-                  <td>
-                    <span className="hrBadge info">{exp.category}</span>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong>PKR {exp.amount.toLocaleString()}</strong>
-                  </td>
-                  <td style={{ minWidth: '220px', maxWidth: '340px', whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                    {exp.description}
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    {exp.hasReceipt ? (
-                      <span style={{ color: '#059669', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Receipt size={13} /> {exp.receiptName || 'receipt.pdf'}
-                      </span>
-                    ) : (
-                      <span style={{ color: '#64748b', fontSize: '12px' }}>No receipt</span>
-                    )}
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className={`hrBadge ${exp.status === 'Approved' ? 'success' : exp.status === 'Submitted' ? 'warning' : 'neutral'}`}>
-                      {exp.status}
-                    </span>
-                  </td>
-                  {isFinanceOrManager && (
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      {exp.status === 'Submitted' && (
-                        <div style={{ display: 'flex', gap: '6px' }}>
-                          <button
-                            type="button"
-                            className="button primary"
-                            style={{ padding: '3px 8px', fontSize: '11px', background: '#059669', borderColor: '#059669', whiteSpace: 'nowrap' }}
-                            onClick={() => reviewRequest('/api/hr/expense-claims', exp.id, 'Approved')}
-                          >
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            className="button secondary"
-                            style={{ padding: '3px 8px', fontSize: '11px', color: '#dc2626', borderColor: '#fca5a5', whiteSpace: 'nowrap' }}
-                            onClick={() => reviewRequest('/api/hr/expense-claims', exp.id, 'Rejected')}
-                          >
-                            Reject
-                          </button>
-                        </div>
+      <HrSubNav
+        tabs={[
+          { id: 'expenses', label: 'Expense Claims', count: scopedExpenses.length },
+          { id: 'travel', label: 'Business Travel', count: travels.length },
+        ]}
+        activeTab={activeTab}
+        onChange={(id) => {
+          setActiveTab(id as typeof activeTab);
+          setStatusFilter('All');
+          setPage(1);
+        }}
+      />
+
+      <section className="hrPanel">
+        <HrFilterToolbar
+          left={
+            <>
+              <div className="hrSearchField">
+                <Search size={14} />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder={activeTab === 'expenses' ? 'Search claim ref, employee, category...' : 'Search travel ref, destination, traveler...'}
+                />
+              </div>
+              <select
+                className="hrSelectCompact"
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="All">All Statuses</option>
+                {activeTab === 'expenses' ? (
+                  <>
+                    <option value="Submitted">Submitted</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="Pending Approval">Pending Approval</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                  </>
+                )}
+              </select>
+            </>
+          }
+        />
+
+        {activeTab === 'expenses' ? (
+          pagedExpenses.length === 0 ? (
+            <HrEmptyState
+              title="No expense claims found"
+              description="Submit a reimbursement claim with receipt details or clear the filter."
+              action={
+                <button type="button" className="hrBtnPrimary hrBtnSm" onClick={() => setShowExpenseModal(true)}>
+                  Submit Expense Claim
+                </button>
+              }
+            />
+          ) : (
+            <div className="hrTableWrap">
+              <table className="hrDataTable">
+                <thead>
+                  <tr>
+                    <th>Claim Ref</th>
+                    <th>Employee</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th className="num">Amount (PKR)</th>
+                    <th>Receipt</th>
+                    <th>Status</th>
+                    {isFinanceOrManager && <th>Review</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagedExpenses.map((exp) => (
+                    <tr key={exp.id}>
+                      <td className="nowrap"><strong>{exp.claimNo}</strong></td>
+                      <td className="nowrap">
+                        <strong>{exp.employeeName}</strong>
+                        <div style={{ fontSize: 11, color: 'var(--hr-muted)' }}>{exp.department}</div>
+                      </td>
+                      <td className="nowrap"><span className="hrBadge neutral">{exp.category}</span></td>
+                      <td style={{ minWidth: 200, maxWidth: 320 }}>{exp.description}</td>
+                      <td className="nowrap" style={{ color: 'var(--hr-muted)' }}>{exp.date}</td>
+                      <td className="nowrap num"><strong>PKR {exp.amount.toLocaleString()}</strong></td>
+                      <td className="nowrap" style={{ fontSize: 12, color: 'var(--hr-muted)' }}>{exp.receiptName || 'Attached'}</td>
+                      <td className="nowrap">
+                        <span
+                          className={`hrBadge ${
+                            exp.status === 'Approved' ? 'success' : exp.status === 'Rejected' ? 'danger' : 'warning'
+                          }`}
+                        >
+                          {exp.status}
+                        </span>
+                      </td>
+                      {isFinanceOrManager && (
+                        <td className="nowrap">
+                          {exp.status === 'Submitted' ? (
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <button type="button" className="hrBtnPrimary hrBtnSm" onClick={() => reviewRequest('/api/hr/expense-claims', exp.id, 'Approved')}>
+                                Approve
+                              </button>
+                              <button type="button" className="hrBtnDanger hrBtnSm" onClick={() => reviewRequest('/api/hr/expense-claims', exp.id, 'Rejected')}>
+                                Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: 12, color: 'var(--hr-muted)' }}>Reviewed</span>
+                          )}
+                        </td>
                       )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : pagedTravels.length === 0 ? (
+          <HrEmptyState
+            title="No travel requests found"
+            description="Request official travel authorization before outstation trips."
+            action={
+              <button type="button" className="hrBtnPrimary hrBtnSm" onClick={() => setShowTravelModal(true)}>
+                Request Travel
+              </button>
+            }
+          />
+        ) : (
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Travel Ref</th>
+                  <th>Traveler</th>
+                  <th>Destination</th>
+                  <th>Dates</th>
+                  <th>Purpose</th>
+                  <th className="num">Estimated Cost</th>
+                  <th className="num">Advance</th>
+                  <th>Status</th>
+                  {isFinanceOrManager && <th>Review</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {pagedTravels.map((t) => (
+                  <tr key={t.id}>
+                    <td className="nowrap"><strong>{t.travelNo}</strong></td>
+                    <td className="nowrap"><strong>{t.employeeName}</strong></td>
+                    <td className="nowrap">{t.destination}</td>
+                    <td className="nowrap">{t.startDate} → {t.endDate}</td>
+                    <td style={{ minWidth: 200, maxWidth: 320 }}>{t.purpose}</td>
+                    <td className="nowrap num">PKR {t.estimatedExpense.toLocaleString()}</td>
+                    <td className="nowrap num"><strong style={{ color: 'var(--hr-success)' }}>PKR {t.advanceRequested.toLocaleString()}</strong></td>
+                    <td className="nowrap">
+                      <span
+                        className={`hrBadge ${
+                          t.status === 'Approved' ? 'success' : t.status === 'Rejected' ? 'danger' : 'warning'
+                        }`}
+                      >
+                        {t.status}
+                      </span>
                     </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* BUSINESS TRAVEL DESK */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Authorized Business Travel & Outstation Tours</h3>
-            <p>Official travel desk with ticket booking, hotel accommodation, and daily per diem allowance.</p>
+                    {isFinanceOrManager && (
+                      <td className="nowrap">
+                        {t.status === 'Pending Approval' ? (
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <button type="button" className="hrBtnPrimary hrBtnSm" onClick={() => reviewRequest('/api/hr/travel-requests', t.id, 'Approved')}>
+                              Approve
+                            </button>
+                            <button type="button" className="hrBtnDanger hrBtnSm" onClick={() => reviewRequest('/api/hr/travel-requests', t.id, 'Rejected')}>
+                              Reject
+                            </button>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: 12, color: 'var(--hr-muted)' }}>Reviewed</span>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        )}
 
-        <div className="hrTableContainer">
-          <table className="hrTable">
-            <thead>
-              <tr>
-                <th style={{ minWidth: '95px' }}>Travel No</th>
-                <th style={{ minWidth: '130px' }}>Traveler</th>
-                <th style={{ minWidth: '120px' }}>Destination</th>
-                <th style={{ minWidth: '170px' }}>Dates</th>
-                <th style={{ minWidth: '220px' }}>Purpose</th>
-                <th style={{ minWidth: '130px' }}>Estimated Budget</th>
-                <th style={{ minWidth: '130px' }}>Advance Issued</th>
-                <th style={{ minWidth: '110px' }}>Approval Status</th>
-                {isFinanceOrManager && <th style={{ minWidth: '150px' }}>Actions</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {travels.map(t => (
-                <tr key={t.id}>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong style={{ color: '#123f91' }}>{t.travelNo}</strong>
-                  </td>
-                  <td>
-                    <strong>{t.employeeName}</strong>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span style={{ fontWeight: 600 }}>{t.destination}</span>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    {t.startDate} &rarr; {t.endDate}
-                  </td>
-                  <td style={{ minWidth: '220px', maxWidth: '340px', whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                    {t.purpose}
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>PKR {t.estimatedExpense.toLocaleString()}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong style={{ color: '#059669' }}>PKR {t.advanceRequested.toLocaleString()}</strong>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className="hrBadge success">{t.status}</span>
-                  </td>
-                  {isFinanceOrManager && <td style={{ whiteSpace: 'nowrap' }}>
-                    {t.status === 'Pending Approval' && <div style={{ display: 'flex', gap: '6px' }}>
-                      <button type="button" className="button primary" onClick={() => reviewRequest('/api/hr/travel-requests', t.id, 'Approved')}>Approve</button>
-                      <button type="button" className="button secondary" onClick={() => reviewRequest('/api/hr/travel-requests', t.id, 'Rejected')}>Reject</button>
-                    </div>}
-                  </td>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        <HrPagination
+          page={page}
+          totalPages={totalPages}
+          totalItems={currentItemsCount}
+          pageSize={pageSize}
+          onPageChange={setPage}
+        />
+      </section>
 
       {/* MODAL: SUBMIT EXPENSE */}
       {showExpenseModal && (
         <div className="hrModalOverlay" onClick={() => setShowExpenseModal(false)}>
-          <div className="hrModalContent" onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" onClick={(e) => e.stopPropagation()}>
             <form onSubmit={handleSubmitExpense}>
               <div className="hrModalHeader">
                 <h3>Submit Expense Reimbursement Claim</h3>
-                <button type="button" onClick={() => setShowExpenseModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                  <X size={18} />
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowExpenseModal(false)}>
+                  <X size={16} />
                 </button>
               </div>
 
               <div className="hrModalBody">
                 <div className="hrFormGroup">
                   <label>Expense Category *</label>
-                  <select value={category} onChange={e => setCategory(e.target.value as any)}>
-                    <option value="Fuel & Transport">Fuel & Transport / Mileage</option>
+                  <select value={category} onChange={(e) => setCategory(e.target.value as ExpenseClaim['category'])}>
+                    <option value="Fuel & Transport">Fuel &amp; Transport / Mileage</option>
                     <option value="Client Meeting">Client / Vendor Business Lunch</option>
-                    <option value="Travel & Lodging">Outstation Hotel & Lodging</option>
-                    <option value="Office Supplies">Stationery & Emergency Tools</option>
+                    <option value="Travel & Lodging">Outstation Hotel &amp; Lodging</option>
+                    <option value="Office Supplies">Stationery &amp; Emergency Tools</option>
                     <option value="Meals">Overtime Meal Allowance</option>
                   </select>
                 </div>
 
                 <div className="hrFormGroup">
                   <label>Amount (PKR) *</label>
-                  <input
-                    type="number"
-                    value={amount}
-                    onChange={e => setAmount(e.target.value)}
-                    required
-                  />
+                  <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} required />
                 </div>
 
                 <div className="hrFormGroup">
@@ -372,7 +443,7 @@ export const ExpenseTravelTab: React.FC<Props> = ({
                   <textarea
                     rows={3}
                     value={description}
-                    onChange={e => setDescription(e.target.value)}
+                    onChange={(e) => setDescription(e.target.value)}
                     placeholder="e.g. Fuel purchased for company vehicle to deliver samples to Faisalabad buyer..."
                     required
                   />
@@ -380,20 +451,15 @@ export const ExpenseTravelTab: React.FC<Props> = ({
 
                 <div className="hrFormGroup">
                   <label>Attach Bill / Receipt Name *</label>
-                  <input
-                    type="text"
-                    value={receiptName}
-                    onChange={e => setReceiptName(e.target.value)}
-                    required
-                  />
+                  <input type="text" value={receiptName} onChange={(e) => setReceiptName(e.target.value)} required />
                 </div>
               </div>
 
               <div className="hrModalFooter">
-                <button type="button" className="button secondary" onClick={() => setShowExpenseModal(false)}>
+                <button type="button" className="hrBtnSecondary" onClick={() => setShowExpenseModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary">
+                <button type="submit" className="hrBtnPrimary">
                   Submit Claim to HR
                 </button>
               </div>
@@ -405,82 +471,54 @@ export const ExpenseTravelTab: React.FC<Props> = ({
       {/* MODAL: SUBMIT TRAVEL REQUEST */}
       {showTravelModal && (
         <div className="hrModalOverlay" onClick={() => setShowTravelModal(false)}>
-          <div className="hrModalContent" onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" onClick={(e) => e.stopPropagation()}>
             <form onSubmit={handleSubmitTravel}>
               <div className="hrModalHeader">
                 <h3>Request Official Business Travel Authorization</h3>
-                <button type="button" onClick={() => setShowTravelModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                  <X size={18} />
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowTravelModal(false)}>
+                  <X size={16} />
                 </button>
               </div>
 
               <div className="hrModalBody">
                 <div className="hrFormGroup">
                   <label>Destination City / Plant *</label>
-                  <input
-                    type="text"
-                    value={travelDestination}
-                    onChange={e => setTravelDestination(e.target.value)}
-                    required
-                  />
+                  <input type="text" value={travelDestination} onChange={(e) => setTravelDestination(e.target.value)} required />
                 </div>
 
                 <div className="hrFormRow">
                   <div className="hrFormGroup">
                     <label>Departure Date *</label>
-                    <input
-                      type="date"
-                      value={travelStartDate}
-                      onChange={e => setTravelStartDate(e.target.value)}
-                      required
-                    />
+                    <input type="date" value={travelStartDate} onChange={(e) => setTravelStartDate(e.target.value)} required />
                   </div>
                   <div className="hrFormGroup">
                     <label>Return Date *</label>
-                    <input
-                      type="date"
-                      value={travelEndDate}
-                      onChange={e => setTravelEndDate(e.target.value)}
-                      required
-                    />
+                    <input type="date" value={travelEndDate} onChange={(e) => setTravelEndDate(e.target.value)} required />
                   </div>
                 </div>
 
                 <div className="hrFormGroup">
                   <label>Official Travel Purpose *</label>
-                  <textarea
-                    rows={3}
-                    value={travelPurpose}
-                    onChange={e => setTravelPurpose(e.target.value)}
-                    required
-                  />
+                  <textarea rows={3} value={travelPurpose} onChange={(e) => setTravelPurpose(e.target.value)} required />
                 </div>
 
                 <div className="hrFormRow">
                   <div className="hrFormGroup">
                     <label>Estimated Total Cost (PKR)</label>
-                    <input
-                      type="number"
-                      value={travelEstimated}
-                      onChange={e => setTravelEstimated(e.target.value)}
-                    />
+                    <input type="number" value={travelEstimated} onChange={(e) => setTravelEstimated(e.target.value)} />
                   </div>
                   <div className="hrFormGroup">
                     <label>Travel Advance Required (PKR)</label>
-                    <input
-                      type="number"
-                      value={travelAdvance}
-                      onChange={e => setTravelAdvance(e.target.value)}
-                    />
+                    <input type="number" value={travelAdvance} onChange={(e) => setTravelAdvance(e.target.value)} />
                   </div>
                 </div>
               </div>
 
               <div className="hrModalFooter">
-                <button type="button" className="button secondary" onClick={() => setShowTravelModal(false)}>
+                <button type="button" className="hrBtnSecondary" onClick={() => setShowTravelModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary">
+                <button type="submit" className="hrBtnPrimary">
                   Submit Travel Request to HR
                 </button>
               </div>
@@ -488,6 +526,6 @@ export const ExpenseTravelTab: React.FC<Props> = ({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

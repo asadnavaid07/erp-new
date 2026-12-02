@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
-import {
-  GraduationCap,
-  BookOpen,
-  Award,
-  CheckCircle,
-  Plus,
-  Users,
-  Calendar,
-  X,
-  Upload
-} from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 import { SKILL_MATRIX_DATA, TrainingProgram } from '../hrService';
 import { api } from '../../../services/api';
+import {
+  HrPageHeader,
+  HrMetricStrip,
+  HrSubNav,
+} from './HrUiPrimitives';
 
 interface Props {
   trainings: TrainingProgram[];
@@ -19,28 +14,30 @@ interface Props {
   notify: (msg: string) => void;
   onRefresh: () => void;
   currentUserId?: string;
+  workspaceControls?: React.ReactNode;
 }
 
 export const TrainingSkillsTab: React.FC<Props> = ({
   trainings,
-  currentRole,
   notify,
   onRefresh,
-  currentUserId = 'emp-001'
+  currentUserId = 'emp-001',
+  workspaceControls,
 }) => {
-  const [trainingList, setTrainingList] = useState<TrainingProgram[]>(trainings);
+  const [activeSubTab, setActiveSubTab] = useState<'workshops' | 'skills' | 'certs'>('workshops');
+  const [trainingList] = useState<TrainingProgram[]>(trainings);
   const [showEnrollModal, setShowEnrollModal] = useState(false);
   const [selectedTraining, setSelectedTraining] = useState<TrainingProgram | null>(null);
   const [certificateRequesting, setCertificateRequesting] = useState(false);
 
-  const [certificates, setCertificates] = useState([
+  const [certificates] = useState([
     {
       id: 'cert-1',
       title: 'ISO 9001:2015 Quality Management Lead Auditor',
       issuedBy: 'TUV Austria Bureau of Certification',
       issueDate: '15 March 2024',
       validTill: '14 March 2027',
-      status: 'Valid'
+      status: 'Valid',
     },
     {
       id: 'cert-2',
@@ -48,9 +45,11 @@ export const TrainingSkillsTab: React.FC<Props> = ({
       issuedBy: 'Toyota Industries Corporation (Japan)',
       issueDate: '10 June 2022',
       validTill: 'Lifetime',
-      status: 'Valid'
-    }
+      status: 'Valid',
+    },
   ]);
+
+  const priorityGaps = SKILL_MATRIX_DATA.filter((s) => s.gap > 0.5).length;
 
   const handleEnroll = async () => {
     if (!selectedTraining) return;
@@ -95,187 +94,215 @@ export const TrainingSkillsTab: React.FC<Props> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* KPI STATS */}
-      <div className="hrKpiGrid">
-        <div className="hrKpiCard kpiBlue">
-          <span className="hrKpiLabel">Scheduled Training Programs</span>
-          <span className="hrKpiValue">{trainingList.length} Sessions</span>
-          <span className="hrKpiSub">Upcoming for Q4 2026</span>
-        </div>
-        <div className="hrKpiCard kpiGreen">
-          <span className="hrKpiLabel">My Completed Training Hours</span>
-          <span className="hrKpiValue">36 Hours (YTD)</span>
-          <span className="hrKpiSub">Target: 40 Hours per Year</span>
-        </div>
-        <div className="hrKpiCard kpiAmber">
-          <span className="hrKpiLabel">Departmental Skill Gaps</span>
-          <span className="hrKpiValue">1 Critical Gap</span>
-          <span className="hrKpiSub">Fire Safety & Emergency Evacuation</span>
-        </div>
-        <div className="hrKpiCard kpiPurple">
-          <span className="hrKpiLabel">Verified Professional Certifications</span>
-          <span className="hrKpiValue">{certificates.length} Credentials</span>
-          <span className="hrKpiSub">100% Active & Compliant</span>
-        </div>
-      </div>
-
-      {/* SKILL MATRIX & GAP ANALYSIS */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Team Skills & Capabilities</h3>
-            <p>Compare required job skills with current team capabilities to plan future training.</p>
-          </div>
-        </div>
-
-        <div className="hrTableContainer">
-          <table className="hrTable">
-            <thead>
-              <tr>
-                <th style={{ minWidth: '180px' }}>Skill / Competency Area</th>
-                <th style={{ minWidth: '130px' }}>Department</th>
-                <th style={{ minWidth: '100px' }}>Category</th>
-                <th style={{ minWidth: '130px' }}>Required Level</th>
-                <th style={{ minWidth: '120px' }}>Current Average</th>
-                <th style={{ minWidth: '110px' }}>Skill Gap</th>
-                <th style={{ minWidth: '120px' }}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SKILL_MATRIX_DATA.map(sk => (
-                <tr key={sk.id}>
-                  <td>
-                    <strong>{sk.skillName}</strong>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{sk.department}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className="hrBadge info">{sk.category}</span>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong>{sk.requiredLevel} / 5.0</strong>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{sk.averageCurrentLevel} / 5.0</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong style={{ color: sk.gap > 0.5 ? '#dc2626' : '#059669' }}>
-                      {sk.gap > 0 ? `-${sk.gap}` : 'Optimized'}
-                    </strong>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className={`hrBadge ${sk.gap <= 0.3 ? 'success' : sk.gap <= 0.6 ? 'warning' : 'danger'}`}>
-                      {sk.gap <= 0.3 ? 'Skill Sufficient' : sk.gap <= 0.6 ? 'Training Slated' : 'Priority Action'}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* SCHEDULED WORKSHOPS & ENROLLMENT */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Upcoming Training Workshops & Professional Development Courses</h3>
-            <p>Mandatory compliance sessions and technical skill workshops.</p>
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
-          {trainingList.map(trn => (
-            <div key={trn.id} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <span className="hrBadge info">{trn.department}</span>
-                <span className="hrBadge success">{trn.status}</span>
-              </div>
-              <h4 style={{ margin: 0, fontSize: '14px', color: '#0f172a' }}>{trn.title}</h4>
-              <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>Instructor: <b>{trn.trainer}</b></p>
-              <div style={{ fontSize: '12px', color: '#475569', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                <span>Date: <b>{trn.startDate}</b> &bull; Venue: {trn.venue}</span>
-                <span>Seats Filled: <b>{trn.enrolledCount} / {trn.maxParticipants}</b></span>
-              </div>
-              <div style={{ marginTop: '8px', borderTop: '1px solid #e2e8f0', paddingTop: '8px' }}>
-                <button
-                  type="button"
-                  className="button primary"
-                  style={{ width: '100%', padding: '6px 12px', fontSize: '12px' }}
-                  onClick={() => {
-                    setSelectedTraining(trn);
-                    setShowEnrollModal(true);
-                  }}
-                >
-                  Enroll in Workshop
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* EMPLOYEE CERTIFICATE VAULT */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>My Verified Professional Certifications</h3>
-            <p>Official certifications and compliance credentials on file.</p>
-          </div>
+    <>
+      <HrPageHeader
+        eyebrow="Learning & Capability"
+        title="Training &amp; Skills"
+        subtitle="Competency matrix, scheduled safety/technical workshops, and verified professional credentials."
+        actions={
           <button
             type="button"
-            className="button secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+            className="hrBtnSecondary"
             disabled={certificateRequesting}
             onClick={() => void requestCertificateReview()}
           >
-            <Upload size={15} /> {certificateRequesting ? 'Sending…' : 'Request Certificate Verification'}
+            <Upload size={14} /> {certificateRequesting ? 'Sending…' : 'Verify Certificate'}
           </button>
-        </div>
+        }
+        workspaceControls={workspaceControls}
+      />
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-          {certificates.map(c => (
-            <div key={c.id} style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderLeft: '4px solid #059669', borderRadius: '8px', padding: '14px' }}>
-              <strong style={{ fontSize: '13px', color: '#0f172a', display: 'block' }}>{c.title}</strong>
-              <small style={{ color: '#64748b', display: 'block', marginTop: '2px' }}>Issued By: {c.issuedBy}</small>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#475569', marginTop: '8px' }}>
-                <span>Issued: {c.issueDate}</span>
-                <span className="hrBadge success">{c.status}</span>
-              </div>
+      <HrMetricStrip
+        items={[
+          { label: 'Scheduled Workshops', value: trainingList.length, hint: 'Upcoming Q4 training calendar', tone: 'primary' },
+          { label: 'Completed Training Hours', value: '36 hrs (YTD)', hint: 'Target: 40 hrs annual compliance', tone: 'success' },
+          { label: 'Priority Skill Gaps', value: priorityGaps, hint: `${SKILL_MATRIX_DATA.length} competency areas tracked`, tone: priorityGaps > 0 ? 'warning' : 'neutral' },
+          { label: 'Verified Credentials', value: certificates.length, hint: 'Active compliance certificates', tone: 'neutral' },
+        ]}
+      />
+
+      <HrSubNav
+        tabs={[
+          { id: 'workshops', label: 'Training Workshops', count: trainingList.length },
+          { id: 'skills', label: 'Skill Matrix & Gaps', count: SKILL_MATRIX_DATA.length },
+          { id: 'certs', label: 'Certifications', count: certificates.length },
+        ]}
+        activeTab={activeSubTab}
+        onChange={(id) => setActiveSubTab(id as typeof activeSubTab)}
+      />
+
+      {activeSubTab === 'workshops' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Upcoming Training Workshops</h3>
+              <p>Safety briefings, loom automation courses, and management compliance programs.</p>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Program Title</th>
+                  <th>Department</th>
+                  <th>Instructor</th>
+                  <th>Date &amp; Venue</th>
+                  <th>Enrollment</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trainingList.map((trn) => (
+                  <tr key={trn.id}>
+                    <td><strong>{trn.title}</strong></td>
+                    <td className="nowrap"><span className="hrBadge neutral">{trn.department}</span></td>
+                    <td className="nowrap">{trn.trainer}</td>
+                    <td className="nowrap">{trn.startDate} · {trn.venue}</td>
+                    <td className="nowrap">{trn.enrolledCount} / {trn.maxParticipants} seats</td>
+                    <td className="nowrap"><span className="hrBadge success">{trn.status}</span></td>
+                    <td className="nowrap">
+                      <button
+                        type="button"
+                        className="hrBtnPrimary hrBtnSm"
+                        onClick={() => {
+                          setSelectedTraining(trn);
+                          setShowEnrollModal(true);
+                        }}
+                      >
+                        Enroll
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {activeSubTab === 'skills' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Organizational Skill Matrix &amp; Gap Analysis</h3>
+              <p>Benchmark role expectations against current team competency levels.</p>
+            </div>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Skill / Competency Area</th>
+                  <th>Department</th>
+                  <th>Category</th>
+                  <th className="num">Required</th>
+                  <th className="num">Current Avg</th>
+                  <th className="num">Gap</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SKILL_MATRIX_DATA.map((sk) => (
+                  <tr key={sk.id}>
+                    <td><strong>{sk.skillName}</strong></td>
+                    <td className="nowrap">{sk.department}</td>
+                    <td className="nowrap"><span className="hrBadge info">{sk.category}</span></td>
+                    <td className="nowrap num"><strong>{sk.requiredLevel} / 5.0</strong></td>
+                    <td className="nowrap num">{sk.averageCurrentLevel} / 5.0</td>
+                    <td className="nowrap num">
+                      <strong style={{ color: sk.gap > 0.5 ? 'var(--hr-danger)' : 'var(--hr-success)' }}>
+                        {sk.gap > 0 ? `-${sk.gap}` : 'Optimal'}
+                      </strong>
+                    </td>
+                    <td className="nowrap">
+                      <span className={`hrBadge ${sk.gap <= 0.3 ? 'success' : sk.gap <= 0.6 ? 'warning' : 'danger'}`}>
+                        {sk.gap <= 0.3 ? 'Sufficient' : sk.gap <= 0.6 ? 'Training Slated' : 'Priority Gap'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {activeSubTab === 'certs' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Verified Professional Certifications</h3>
+              <p>Official technical and safety compliance credentials on file.</p>
+            </div>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Credential Title</th>
+                  <th>Issuing Organization</th>
+                  <th>Issue Date</th>
+                  <th>Valid Until</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {certificates.map((c) => (
+                  <tr key={c.id}>
+                    <td><strong>{c.title}</strong></td>
+                    <td>{c.issuedBy}</td>
+                    <td className="nowrap">{c.issueDate}</td>
+                    <td className="nowrap">{c.validTill}</td>
+                    <td className="nowrap"><span className="hrBadge success">{c.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* ENROLL MODAL */}
       {showEnrollModal && selectedTraining && (
         <div className="hrModalOverlay" onClick={() => setShowEnrollModal(false)}>
-          <div className="hrModalContent" style={{ maxWidth: '500px' }} onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" style={{ maxWidth: 500 }} onClick={(e) => e.stopPropagation()}>
             <div className="hrModalHeader">
               <h3>Confirm Training Enrollment</h3>
-              <button type="button" onClick={() => setShowEnrollModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <X size={18} />
+              <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowEnrollModal(false)}>
+                <X size={16} />
               </button>
             </div>
             <div className="hrModalBody">
-              <p style={{ margin: 0, fontSize: '13px', color: '#334155' }}>
-                You are about to register for <b>{selectedTraining.title}</b> conducted by <b>{selectedTraining.trainer}</b>.
+              <p style={{ margin: 0, fontSize: 13 }}>
+                Register for <strong>{selectedTraining.title}</strong> conducted by <strong>{selectedTraining.trainer}</strong>.
               </p>
-              <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '6px', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <span>Date: <b>{selectedTraining.startDate}</b></span>
-                <span>Venue: <b>{selectedTraining.venue}</b></span>
-                <span>Attendance Requirement: 100% Mandatory for certificate issue</span>
+              <div className="hrKvGrid" style={{ gridTemplateColumns: '1fr' }}>
+                <div className="hrKvItem">
+                  <span>Scheduled Date</span>
+                  <strong>{selectedTraining.startDate}</strong>
+                </div>
+                <div className="hrKvItem">
+                  <span>Venue</span>
+                  <strong>{selectedTraining.venue}</strong>
+                </div>
+                <div className="hrKvItem" style={{ borderBottom: 0, paddingBottom: 0 }}>
+                  <span>Attendance Policy</span>
+                  <strong>100% completion required for certification</strong>
+                </div>
               </div>
             </div>
             <div className="hrModalFooter">
-              <button type="button" className="button secondary" onClick={() => setShowEnrollModal(false)}>
+              <button type="button" className="hrBtnSecondary" onClick={() => setShowEnrollModal(false)}>
                 Cancel
               </button>
-              <button type="button" className="button primary" onClick={handleEnroll}>
+              <button type="button" className="hrBtnPrimary" onClick={handleEnroll}>
                 Confirm Enrollment
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

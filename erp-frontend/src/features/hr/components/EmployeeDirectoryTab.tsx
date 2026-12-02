@@ -1,27 +1,24 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Users,
   Search,
-  Plus,
-  Building,
-  Mail,
-  Phone,
-  Shield,
-  Layers,
-  CheckCircle,
-  Clock,
-  Laptop,
-  CreditCard,
-  X,
   UserPlus,
-  GitBranch,
-  FileText,
   Download,
-  Printer
+  Printer,
+  CheckCircle,
+  Laptop,
+  X,
+  Users,
 } from 'lucide-react';
-import { Employee, hrService } from '../hrService';
+import { Employee, EmployeeAppraisal, TrainingProgram, hrService } from '../hrService';
 import { api } from '../../../services/api';
 import { exportEmployeesToExcel, exportEmployeesToPdf } from '../exportUtils';
+import {
+  HrPageHeader,
+  HrSubNav,
+  HrFilterToolbar,
+  HrPagination,
+  HrEmptyState,
+} from './HrUiPrimitives';
 
 interface Props {
   employees: Employee[];
@@ -29,6 +26,10 @@ interface Props {
   onRefresh: () => void;
   notify: (msg: string) => void;
   currentUserId?: string;
+  appraisals?: EmployeeAppraisal[];
+  trainings?: TrainingProgram[];
+  initialSearch?: string;
+  workspaceControls?: React.ReactNode;
 }
 
 export const EmployeeDirectoryTab: React.FC<Props> = ({
@@ -36,14 +37,25 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
   currentRole,
   onRefresh,
   notify,
-  currentUserId
+  initialSearch = '',
+  workspaceControls,
 }) => {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [deptFilter, setDeptFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [selectedEmp, setSelectedEmp] = useState<Employee | null>(null);
-  const [viewMode, setViewMode] = useState<'cards' | 'table' | 'orgChart' | 'deptHierarchy'>('cards');
+  const [viewMode, setViewMode] = useState<'table' | 'cards' | 'orgChart' | 'deptHierarchy'>('table');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showFnfModal, setShowFnfModal] = useState(false);
+
+  useEffect(() => {
+    if (initialSearch) {
+      setSearch(initialSearch);
+      setPage(1);
+    }
+  }, [initialSearch]);
 
   // New Employee Form State
   const [newCode, setNewCode] = useState(`ARG-EMP-${String(employees.length + 101).padStart(4, '0')}`);
@@ -60,48 +72,62 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
 
   const isAdminOrHR = ['SUPERADMIN', 'ADMIN', 'HR_MANAGER', 'HR_OFFICER'].includes(currentRole);
 
-  const departments = ['All', ...Array.from(new Set(employees.map(e => e.department)))];
+  const departments = useMemo(
+    () => ['All', ...Array.from(new Set(employees.map((e) => e.department).filter(Boolean)))],
+    [employees]
+  );
 
-  const filteredEmployees = employees.filter(emp => {
-    const matchesSearch =
-      emp.name.toLowerCase().includes(search.toLowerCase()) ||
-      emp.code.toLowerCase().includes(search.toLowerCase()) ||
-      emp.designation.toLowerCase().includes(search.toLowerCase());
-    const matchesDept = deptFilter === 'All' || emp.department === deptFilter;
-    return matchesSearch && matchesDept;
-  });
+  const statuses = useMemo(
+    () => ['All', ...Array.from(new Set(employees.map((e) => e.status).filter(Boolean)))],
+    [employees]
+  );
 
-  // Dynamic Org Chart Tree roots & branches
+  const filteredEmployees = useMemo(() => {
+    const q = search.toLowerCase();
+    return employees.filter((emp) => {
+      const matchesSearch =
+        !q ||
+        emp.name.toLowerCase().includes(q) ||
+        emp.code.toLowerCase().includes(q) ||
+        emp.designation.toLowerCase().includes(q) ||
+        emp.department.toLowerCase().includes(q);
+      const matchesDept = deptFilter === 'All' || emp.department === deptFilter;
+      const matchesStatus = statusFilter === 'All' || emp.status === statusFilter;
+      return matchesSearch && matchesDept && matchesStatus;
+    });
+  }, [employees, search, deptFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / pageSize));
+  const pagedEmployees = useMemo(
+    () => filteredEmployees.slice((page - 1) * pageSize, page * pageSize),
+    [filteredEmployees, page, pageSize]
+  );
+
+  // Org Chart roots & levels
   const treeRoots = useMemo(() => {
-    const allNames = new Set(employees.map(e => e.name.trim().toLowerCase()));
-    const roots = employees.filter(e => {
+    const allNames = new Set(employees.map((e) => e.name.trim().toLowerCase()));
+    const roots = employees.filter((e) => {
       const rep = (e.reportsTo || '').trim().toLowerCase();
       const isExecutive = /ceo|chief executive/i.test(e.designation);
-      const hasNoManager = !rep || rep === 'board of directors' || rep === 'none' || rep === 'none / independent' || !allNames.has(rep);
+      const hasNoManager =
+        !rep || rep === 'board of directors' || rep === 'none' || rep === 'none / independent' || !allNames.has(rep);
       return isExecutive || hasNoManager;
     });
-
-    roots.sort((a, b) => {
-      const aIsCeo = /ceo|chief executive/i.test(a.designation) ? 1 : 0;
-      const bIsCeo = /ceo|chief executive/i.test(b.designation) ? 1 : 0;
-      return bIsCeo - aIsCeo;
-    });
-
+    roots.sort((a, b) => (/ceo|chief executive/i.test(b.designation) ? 1 : 0) - (/ceo|chief executive/i.test(a.designation) ? 1 : 0));
     return roots.length > 0 ? roots : employees.slice(0, 1);
   }, [employees]);
 
-  // Compute departmental structure
+  // Departmental summary
   const departmentGroups = useMemo(() => {
     const map = new Map<string, Employee[]>();
-    employees.forEach(emp => {
+    employees.forEach((emp) => {
       const list = map.get(emp.department) || [];
       list.push(emp);
       map.set(emp.department, list);
     });
     return Array.from(map.entries()).map(([dept, emps]) => {
-      const head = emps.find(e =>
-        /head|director|chief|officer|manager|lead|ceo|cfo/i.test(e.designation)
-      ) || emps[0];
+      const head =
+        emps.find((e) => /head|director|chief|officer|manager|lead|ceo|cfo/i.test(e.designation)) || emps[0];
       const totalSalary = emps.reduce((acc, curr) => acc + (curr.baseSalary || 0), 0);
       return {
         department: dept,
@@ -126,7 +152,12 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
       name: newName.trim(),
       email: newEmail.trim() || `${newName.toLowerCase().replace(/\s+/g, '.')}@arg.com`,
       phone: newPhone,
-      avatar: newName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase(),
+      avatar: newName
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase(),
       gender: 'Male',
       dob: '1994-06-15',
       cnic: '35202-0000000-1',
@@ -144,21 +175,49 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
       bloodGroup: 'B+',
       emergencyContact: { name: 'Family Contact', phone: '+92 300 0000000', relation: 'Relative' },
       assets: [
-        { id: 'ast-new', code: 'AST-ID-' + Math.floor(1000 + Math.random() * 9000), name: 'Biometric Access Card', category: 'Security', serialNo: 'CRD-NEW', issuedDate: new Date().toISOString().split('T')[0], condition: 'Active' }
+        {
+          id: 'ast-new',
+          code: 'AST-ID-' + Math.floor(1000 + Math.random() * 9000),
+          name: 'Biometric Access Card',
+          category: 'Security',
+          serialNo: 'CRD-NEW',
+          issuedDate: new Date().toISOString().split('T')[0],
+          condition: 'Active',
+        },
       ],
       onboardingChecklist: [
-        { id: 'ob-1', task: 'CNIC & Educational Degrees Verification', assignedTo: 'HR Compliance', completed: true, completedDate: new Date().toISOString().split('T')[0] },
-        { id: 'ob-2', task: 'ERP Account & Company Email Creation', assignedTo: 'IT Systems', completed: true, completedDate: new Date().toISOString().split('T')[0] },
-        { id: 'ob-3', task: 'Biometric Machine & Face ID Enrollment', assignedTo: 'Admin Security', completed: false },
-        { id: 'ob-4', task: 'Bank Salary Account Linking', assignedTo: 'Finance', completed: false }
-      ]
+        {
+          id: 'ob-1',
+          task: 'CNIC & Educational Degrees Verification',
+          assignedTo: 'HR Compliance',
+          completed: true,
+          completedDate: new Date().toISOString().split('T')[0],
+        },
+        {
+          id: 'ob-2',
+          task: 'ERP Account & Company Email Creation',
+          assignedTo: 'IT Systems',
+          completed: true,
+          completedDate: new Date().toISOString().split('T')[0],
+        },
+        {
+          id: 'ob-3',
+          task: 'Biometric Machine & Face ID Enrollment',
+          assignedTo: 'Admin Security',
+          completed: false,
+        },
+        {
+          id: 'ob-4',
+          task: 'Bank Salary Account Linking',
+          assignedTo: 'Finance',
+          completed: false,
+        },
+      ],
     };
 
-    const nextEmployees = [...employees.filter(employee => employee.id !== created.id), created];
+    const nextEmployees = [...employees.filter((employee) => employee.id !== created.id), created];
     try {
-      // 1. Direct persistence to PostgreSQL database
       await api('/api/hr/employees', { method: 'POST', body: JSON.stringify(created) });
-      // 2. Keep snapshot in sync
       await api('/api/hr/portal-data/employees', { method: 'PUT', body: JSON.stringify({ payload: nextEmployees }) });
       hrService.saveEmployee(created);
       notify(`Employee ${created.name} (${created.code}) created and saved to database successfully.`);
@@ -196,510 +255,429 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* Search and Action Bar */}
-      <div className="hrSectionCard" style={{ padding: '16px 20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '280px' }}>
-            <div style={{ position: 'relative', flex: 1 }}>
-              <Search size={16} style={{ position: 'absolute', left: '12px', top: '11px', color: '#64748b' }} />
-              <input
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search staff by name, code, designation or department..."
-                style={{
-                  width: '100%',
-                  padding: '9px 12px 9px 36px',
-                  borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
-                  fontSize: '13px',
-                  background: '#ffffff'
+    <>
+      <HrPageHeader
+        eyebrow="Workforce Master"
+        title="Employee Directory &amp; Structure"
+        subtitle={`${employees.length} active profiles across ${Math.max(1, departments.length - 1)} departments.`}
+        actions={
+          <>
+            <button
+              type="button"
+              className="hrBtnSecondary"
+              onClick={() => {
+                exportEmployeesToExcel(filteredEmployees);
+                notify('Directory exported to Excel spreadsheet.');
+              }}
+            >
+              <Download size={14} /> Excel
+            </button>
+            <button
+              type="button"
+              className="hrBtnSecondary"
+              onClick={() => {
+                exportEmployeesToPdf(filteredEmployees);
+                notify('PDF report opened.');
+              }}
+            >
+              <Printer size={14} /> PDF
+            </button>
+            {isAdminOrHR && (
+              <button type="button" className="hrBtnPrimary" onClick={() => setShowAddModal(true)}>
+                <UserPlus size={14} /> Add Staff Member
+              </button>
+            )}
+          </>
+        }
+        workspaceControls={workspaceControls}
+      />
+
+      <HrSubNav
+        tabs={[
+          { id: 'table', label: 'Staff Roster', count: filteredEmployees.length },
+          { id: 'cards', label: 'Profile Cards' },
+          { id: 'orgChart', label: 'Reporting Tree' },
+          { id: 'deptHierarchy', label: 'Departments', count: departmentGroups.length },
+        ]}
+        activeTab={viewMode}
+        onChange={(id) => setViewMode(id as typeof viewMode)}
+      />
+
+      {(viewMode === 'table' || viewMode === 'cards') && (
+        <section className="hrPanel">
+          <HrFilterToolbar
+            left={
+              <>
+                <div className="hrSearchField">
+                  <Search size={14} />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Search by employee name, code, or designation..."
+                  />
+                </div>
+                <select
+                  className="hrSelectCompact"
+                  value={deptFilter}
+                  onChange={(e) => {
+                    setDeptFilter(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  {departments.map((d) => (
+                    <option key={d} value={d}>
+                      {d === 'All' ? 'All Departments' : d}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  className="hrSelectCompact"
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  {statuses.map((s) => (
+                    <option key={s} value={s}>
+                      {s === 'All' ? 'All Statuses' : s}
+                    </option>
+                  ))}
+                </select>
+              </>
+            }
+            right={
+              <span style={{ fontSize: 12, color: 'var(--hr-muted)' }}>
+                Showing {filteredEmployees.length} of {employees.length} records
+              </span>
+            }
+          />
+
+          {filteredEmployees.length === 0 ? (
+            <HrEmptyState
+              title="No matching employees"
+              description="Adjust search keywords or clear the department/status filters."
+            />
+          ) : viewMode === 'table' ? (
+            <>
+              <div className="hrTableWrap">
+                <table className="hrDataTable">
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Department</th>
+                      <th>Designation</th>
+                      <th>Reporting Head</th>
+                      <th>Location</th>
+                      <th>Status</th>
+                      <th>Profile</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagedEmployees.map((emp) => (
+                      <tr key={emp.id}>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <span className="hrAvatar">{emp.avatar}</span>
+                            <div>
+                              <strong>{emp.name}</strong>
+                              <div style={{ fontSize: 11, color: 'var(--hr-muted)' }}>{emp.code}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="nowrap">{emp.department}</td>
+                        <td>{emp.designation}</td>
+                        <td className="nowrap">{emp.reportsTo || '—'}</td>
+                        <td className="nowrap">{emp.location}</td>
+                        <td className="nowrap">
+                          <span className={`hrBadge ${emp.status === 'Active' ? 'success' : 'neutral'}`}>
+                            {emp.status}
+                          </span>
+                        </td>
+                        <td className="nowrap">
+                          <button
+                            type="button"
+                            className="hrBtnSecondary hrBtnSm"
+                            onClick={() => setSelectedEmp(emp)}
+                          >
+                            View Dossier
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <HrPagination
+                page={page}
+                totalPages={totalPages}
+                totalItems={filteredEmployees.length}
+                pageSize={pageSize}
+                onPageChange={setPage}
+                onPageSizeChange={(nextSize) => {
+                  setPageSize(nextSize);
+                  setPage(1);
                 }}
               />
-            </div>
-            <select
-              value={deptFilter}
-              onChange={e => setDeptFilter(e.target.value)}
-              style={{
-                padding: '9px 14px',
-                borderRadius: '10px',
-                border: '1px solid #cbd5e1',
-                fontSize: '13px',
-                background: '#ffffff',
-                fontWeight: 500,
-                color: '#1e293b'
-              }}
-            >
-              {departments.map(d => (
-                <option key={d} value={d}>
-                  {d === 'All' ? 'All Departments' : d}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div className="hrSegmentedControl">
-              <button
-                type="button"
-                className={`hrTabBtn ${viewMode === 'cards' ? 'active' : ''}`}
-                onClick={() => setViewMode('cards')}
-              >
-                Cards
-              </button>
-              <button
-                type="button"
-                className={`hrTabBtn ${viewMode === 'table' ? 'active' : ''}`}
-                onClick={() => setViewMode('table')}
-              >
-                Table
-              </button>
-              <button
-                type="button"
-                className={`hrTabBtn ${viewMode === 'orgChart' ? 'active' : ''}`}
-                onClick={() => setViewMode('orgChart')}
-              >
-                <GitBranch size={13} /> Team Tree
-              </button>
-              <button
-                type="button"
-                className={`hrTabBtn ${viewMode === 'deptHierarchy' ? 'active' : ''}`}
-                onClick={() => setViewMode('deptHierarchy')}
-              >
-                <Layers size={13} /> Dept Hierarchy
-              </button>
-            </div>
-
-            {isAdminOrHR && (
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => {
-                    exportEmployeesToExcel(filteredEmployees);
-                    notify('Staff directory downloaded as Excel (.xlsx)');
-                  }}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 11px', fontSize: '12px' }}
-                  title="Download Employee List as Excel (.xlsx)"
-                >
-                  <Download size={13} /> Download Excel
-                </button>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => exportEmployeesToPdf(filteredEmployees)}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '7px 11px', fontSize: '12px' }}
-                  title="Download / Print Employee List (PDF)"
-                >
-                  <Printer size={13} /> Download PDF
-                </button>
-                <button
-                  type="button"
-                  className="button primary"
-                  onClick={() => setShowAddModal(true)}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px' }}
-                >
-                  <UserPlus size={15} /> Add Staff Member
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* VIEW: ORG CHART TREE */}
-      {viewMode === 'orgChart' && (() => {
-        const visitedTreeIds = new Set<string>();
-        const markTreeVisited = (emp: Employee) => {
-          visitedTreeIds.add(emp.id);
-          const children = employees.filter(
-            e => e.id !== emp.id &&
-            !visitedTreeIds.has(e.id) &&
-            (e.reportsTo?.trim().toLowerCase() === emp.name.trim().toLowerCase() ||
-             e.reportingHead?.trim().toLowerCase() === emp.name.trim().toLowerCase())
-          );
-          children.forEach(markTreeVisited);
-        };
-        treeRoots.forEach(markTreeVisited);
-        const unlinked = employees.filter(e => !visitedTreeIds.has(e.id));
-
-        const renderTreeNode = (emp: Employee, depth: number = 0): React.ReactNode => {
-          const directReports = employees.filter(
-            e => e.id !== emp.id &&
-            (e.reportsTo?.trim().toLowerCase() === emp.name.trim().toLowerCase() ||
-             e.reportingHead?.trim().toLowerCase() === emp.name.trim().toLowerCase())
-          );
-          const isSelected = selectedEmp?.id === emp.id;
-
-          return (
-            <div key={emp.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div
-                className="hrOrgNode"
-                onClick={() => setSelectedEmp(emp)}
-                style={{
-                  cursor: 'pointer',
-                  borderTopColor: depth === 0 ? '#0f172a' : depth === 1 ? '#123f91' : '#059669',
-                  background: depth === 0 ? '#f8fafc' : '#ffffff',
-                  boxShadow: isSelected ? '0 0 0 2px #123f91, 0 4px 10px rgba(0,0,0,0.1)' : '0 2px 5px rgba(0,0,0,0.05)',
-                  transform: isSelected ? 'scale(1.02)' : 'none',
-                  transition: 'all 0.15s ease',
-                  minWidth: '200px',
-                  maxWidth: '240px',
-                }}
-                title="Click to inspect staff details"
-              >
-                <span
-                  className={`hrBadge ${depth === 0 ? 'info' : 'neutral'}`}
-                  style={{ marginBottom: '6px', fontSize: '10px' }}
-                >
-                  {emp.department}
-                </span>
-                <strong style={{ fontSize: '13px', color: '#0f172a' }}>{emp.name}</strong>
-                <small style={{ color: '#64748b', fontSize: '11px', marginTop: '2px' }}>{emp.designation}</small>
-                <div
-                  style={{
-                    marginTop: '8px',
-                    borderTop: '1px solid #f1f5f9',
-                    paddingTop: '6px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    fontSize: '10px',
-                    color: '#64748b',
-                  }}
-                >
-                  <span style={{ fontWeight: 600 }}>{emp.code}</span>
-                  <span style={{ color: '#123f91', fontWeight: 700 }}>
-                    {directReports.length} {directReports.length === 1 ? 'Report' : 'Reports'}
-                  </span>
-                </div>
-              </div>
-
-              {directReports.length > 0 && (
-                <>
-                  <div style={{ width: '2px', height: '24px', background: '#cbd5e1' }} />
-                  <div
-                    className="hrOrgLevel"
-                    style={{
-                      borderTop: directReports.length > 1 ? '2px solid #cbd5e1' : 'none',
-                      paddingTop: directReports.length > 1 ? '16px' : '0',
-                      gap: '20px',
-                    }}
-                  >
-                    {directReports.map(child => renderTreeNode(child, depth + 1))}
-                  </div>
-                </>
-              )}
-            </div>
-          );
-        };
-
-        return (
-          <div className="hrSectionCard">
-            <div className="hrSectionHead">
-              <div>
-                <h3>Company Team Tree (Reporting Lines)</h3>
-                <p>Dynamic reporting structure from Executive Leadership down to department heads, specialists, and staff.</p>
-              </div>
-              <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>
-                {employees.length} Staff Members Connected
-              </div>
-            </div>
-            <div className="hrOrgTree" style={{ padding: '24px 10px', overflowX: 'auto', minHeight: '380px' }}>
-              <div className="hrOrgLevel" style={{ gap: '32px' }}>
-                {treeRoots.map(root => renderTreeNode(root, 0))}
-              </div>
-
-              {unlinked.length > 0 && (
-                <div style={{ marginTop: '36px', width: '100%', borderTop: '2px dashed #e2e8f0', paddingTop: '20px' }}>
-                  <h4 style={{ fontSize: '13px', color: '#475569', textAlign: 'center', marginBottom: '14px' }}>
-                    Additional Team Members & Specialists ({unlinked.length})
-                  </h4>
-                  <div className="hrOrgLevel" style={{ gap: '16px' }}>
-                    {unlinked.map(emp => (
-                      <div
-                        key={emp.id}
-                        className="hrOrgNode"
-                        onClick={() => setSelectedEmp(emp)}
-                        style={{ cursor: 'pointer', borderTopColor: '#94a3b8', minWidth: '180px' }}
-                      >
-                        <span className="hrBadge neutral" style={{ fontSize: '9px', marginBottom: '4px' }}>
-                          {emp.department}
-                        </span>
-                        <strong>{emp.name}</strong>
-                        <small>{emp.designation}</small>
-                        <div style={{ marginTop: '6px', fontSize: '10px', color: '#94a3b8' }}>
-                          {emp.code}
+            </>
+          ) : (
+            <div className="hrPanelBody">
+              <div className="hrDirectoryGrid">
+                {pagedEmployees.map((emp) => (
+                  <div key={emp.id} className="empCard" onClick={() => setSelectedEmp(emp)}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                        <span className="hrAvatar" style={{ width: 38, height: 38 }}>{emp.avatar}</span>
+                        <div>
+                          <strong style={{ fontSize: 13.5, display: 'block', color: 'var(--hr-ink-strong)' }}>{emp.name}</strong>
+                          <span style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>{emp.code}</span>
                         </div>
                       </div>
-                    ))}
+                      <span className={`hrBadge ${emp.status === 'Active' ? 'success' : 'neutral'}`}>{emp.status}</span>
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: 12.5, display: 'block', color: 'var(--hr-ink)' }}>{emp.designation}</strong>
+                      <span style={{ fontSize: 12, color: 'var(--hr-muted)' }}>{emp.department} · {emp.location}</span>
+                    </div>
+                    <div style={{ borderTop: '1px solid var(--hr-border-subtle)', paddingTop: 8, display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--hr-muted)' }}>
+                      <span>Reports to: {emp.reportsTo || '—'}</span>
+                      <span style={{ color: 'var(--hr-primary)', fontWeight: 600 }}>Open Dossier →</span>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* VIEW: DEPARTMENT HIERARCHY */}
-      {viewMode === 'deptHierarchy' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div className="hrSectionCard">
-            <div className="hrSectionHead">
-              <div>
-                <h3>Department Breakdown & Hierarchy</h3>
-                <p>Complete structural breakdown of departments, department heads, headcount, and monthly payroll budget.</p>
+                ))}
               </div>
-              <span className="hrBadge info" style={{ fontSize: '12px', padding: '6px 12px' }}>
-                {departmentGroups.length} Departments &bull; {employees.length} Total Headcount
-              </span>
+              <div style={{ marginTop: 14 }}>
+                <HrPagination
+                  page={page}
+                  totalPages={totalPages}
+                  totalItems={filteredEmployees.length}
+                  pageSize={pageSize}
+                  onPageChange={setPage}
+                  onPageSizeChange={(nextSize) => {
+                    setPageSize(nextSize);
+                    setPage(1);
+                  }}
+                />
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {viewMode === 'orgChart' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Enterprise Reporting Hierarchy</h3>
+              <p>Live reporting lines from Executive Board down through Plant &amp; Corporate units.</p>
             </div>
           </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '16px' }}>
-            {departmentGroups.map(grp => (
-              <div key={grp.department} className="hrSectionCard" style={{ padding: '20px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px', marginBottom: '14px' }}>
-                  <div>
-                    <h4 style={{ margin: 0, fontSize: '16px', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Building size={16} color="#123f91" /> {grp.department}
-                    </h4>
-                    <span style={{ fontSize: '12px', color: '#64748b', marginTop: '4px', display: 'block' }}>
-                      Head: <b>{grp.head?.name || 'Unassigned'}</b> ({grp.head?.designation || 'Department Lead'})
-                    </span>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span className="hrBadge info" style={{ fontSize: '11px', fontWeight: 700 }}>
-                      {grp.headcount} Staff
-                    </span>
-                    <small style={{ display: 'block', color: '#64748b', fontSize: '11px', marginTop: '4px', fontWeight: 600 }}>
-                      PKR {grp.totalSalary.toLocaleString()}/mo
-                    </small>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {grp.employees.map(member => (
-                    <div
-                      key={member.id}
-                      onClick={() => setSelectedEmp(member)}
-                      style={{
-                        padding: '10px 12px',
-                        borderRadius: '6px',
-                        background: selectedEmp?.id === member.id ? '#eff6ff' : '#f8fafc',
-                        border: selectedEmp?.id === member.id ? '1px solid #3b82f6' : '1px solid #f1f5f9',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        cursor: 'pointer',
-                        transition: 'background 0.1s ease',
-                      }}
-                    >
-                      <div>
-                        <strong style={{ fontSize: '13px', color: '#0f172a', display: 'block' }}>{member.name}</strong>
-                        <span style={{ fontSize: '11px', color: '#64748b' }}>{member.designation}</span>
-                      </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <span style={{ fontSize: '11px', fontWeight: 600, color: '#123f91', display: 'block' }}>{member.code}</span>
-                        <small style={{ fontSize: '10px', color: '#94a3b8' }}>
-                          Reports to: {member.reportsTo || 'Executive'}
-                        </small>
+          <div className="hrPanelBody">
+            <div className="hrOrgTree">
+              {treeRoots.map((root) => {
+                const tier1 = employees.filter(
+                  (e) =>
+                    e.id !== root.id &&
+                    e.reportsTo &&
+                    e.reportsTo.toLowerCase() === root.name.toLowerCase()
+                );
+                return (
+                  <div key={root.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
+                    <div className="hrOrgNode" style={{ cursor: 'pointer' }} onClick={() => setSelectedEmp(root)}>
+                      <strong>{root.name}</strong>
+                      <small>{root.designation}</small>
+                      <div style={{ marginTop: 6 }}>
+                        <span className="hrBadge info">{root.department}</span>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* VIEW: CARDS */}
-      {viewMode === 'cards' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
-          {filteredEmployees.map(emp => (
-            <div
-              key={emp.id}
-              className="empCard"
-              style={{
-                borderLeft: emp.id === currentUserId ? '4px solid #059669' : undefined
-              }}
-              onClick={() => setSelectedEmp(emp)}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span className="hrAvatar" style={{ width: '44px', height: '44px', fontSize: '15px' }}>
-                    {emp.avatar}
-                  </span>
-                  <div>
-                    <h4 style={{ margin: 0, fontSize: '15px', color: '#0f172a', fontWeight: 700 }}>{emp.name}</h4>
-                    <span style={{ fontSize: '11px', color: '#2563eb', fontWeight: 600 }}>{emp.code}</span>
+                    {tier1.length > 0 && (
+                      <div className="hrOrgLevel">
+                        {tier1.map((mgr) => {
+                          const directReports = employees.filter(
+                            (e) =>
+                              e.id !== mgr.id &&
+                              e.reportsTo &&
+                              e.reportsTo.toLowerCase() === mgr.name.toLowerCase()
+                          );
+                          return (
+                            <div key={mgr.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                              <div className="hrOrgNode" style={{ cursor: 'pointer' }} onClick={() => setSelectedEmp(mgr)}>
+                                <strong>{mgr.name}</strong>
+                                <small>{mgr.designation}</small>
+                                <div style={{ marginTop: 6 }}>
+                                  <span className="hrBadge neutral">{mgr.department} ({directReports.length} reports)</span>
+                                </div>
+                              </div>
+                              {directReports.length > 0 && (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%', paddingTop: 4 }}>
+                                  {directReports.map((staff) => (
+                                    <button
+                                      key={staff.id}
+                                      type="button"
+                                      className="hrBtnSecondary hrBtnSm"
+                                      style={{ justifyContent: 'space-between', width: '100%' }}
+                                      onClick={() => setSelectedEmp(staff)}
+                                    >
+                                      <span>{staff.name}</span>
+                                      <span style={{ color: 'var(--hr-muted)', fontSize: 11 }}>{staff.designation}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                </div>
-                <span className={`hrBadge ${emp.status === 'Active' ? 'success' : 'neutral'}`}>{emp.status}</span>
-              </div>
-
-              <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px', color: '#334155' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#64748b' }}>Role:</span>
-                  <strong style={{ color: '#0f172a' }}>{emp.designation}</strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#64748b' }}>Department:</span>
-                  <span style={{ fontWeight: 600, color: '#334155' }}>{emp.department}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#64748b' }}>Reports To:</span>
-                  <span>{emp.reportsTo || 'Executive Management'}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#64748b' }}>Office:</span>
-                  <span>{emp.location}</span>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', padding: '10px 12px', borderRadius: '10px', fontSize: '11px', marginTop: 'auto' }}>
-                <span style={{ color: '#64748b' }}>Assigned Items: <b style={{ color: '#0f172a' }}>{emp.assets.length}</b></span>
-                <span style={{ color: '#2563eb', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                  View Profile &rarr;
-                </span>
-              </div>
+                );
+              })}
             </div>
-          ))}
-        </div>
+          </div>
+        </section>
       )}
 
-      {/* VIEW: TABLE */}
-      {viewMode === 'table' && (
-        <div className="hrSectionCard" style={{ padding: '0' }}>
-          <div className="hrTableContainer">
-            <table className="hrTable">
+      {viewMode === 'deptHierarchy' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Departments &amp; Headcount Breakdown</h3>
+              <p>Click any team member badge to open their full employment dossier.</p>
+            </div>
+            <Users size={15} color="var(--hr-muted)" />
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
               <thead>
                 <tr>
-                  <th style={{ minWidth: '180px' }}>Employee</th>
-                  <th style={{ minWidth: '130px' }}>Department</th>
-                  <th style={{ minWidth: '160px' }}>Designation</th>
-                  <th style={{ minWidth: '140px' }}>Reporting Head</th>
-                  <th style={{ minWidth: '120px' }}>Location</th>
-                  <th style={{ minWidth: '95px' }}>Status</th>
-                  <th style={{ minWidth: '95px' }}>Action</th>
+                  <th>Department</th>
+                  <th>Department Lead</th>
+                  <th className="num">Headcount</th>
+                  <th className="num">Monthly Base Payroll</th>
+                  <th>Assigned Staff</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredEmployees.map(emp => (
-                  <tr key={emp.id}>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span className="hrAvatar">{emp.avatar}</span>
+                {departmentGroups.map((grp) => (
+                  <tr key={grp.department}>
+                    <td><strong>{grp.department}</strong></td>
+                    <td className="nowrap">
+                      {grp.head ? (
                         <div>
-                          <strong>{emp.name}</strong>
-                          <br />
-                          <small style={{ color: '#64748b' }}>{emp.code}</small>
+                          <strong>{grp.head.name}</strong>
+                          <div style={{ fontSize: 11, color: 'var(--hr-muted)' }}>{grp.head.designation}</div>
                         </div>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="nowrap num"><span className="hrBadge info">{grp.headcount}</span></td>
+                    <td className="nowrap num">
+                      {isAdminOrHR ? `PKR ${grp.totalSalary.toLocaleString()}` : 'Restricted'}
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {grp.employees.map((emp) => (
+                          <button
+                            key={emp.id}
+                            type="button"
+                            className="hrBtnGhost hrBtnSm"
+                            style={{ border: '1px solid var(--hr-border)', padding: '2px 8px' }}
+                            onClick={() => setSelectedEmp(emp)}
+                          >
+                            {emp.name}
+                          </button>
+                        ))}
                       </div>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{emp.department}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{emp.designation}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{emp.reportsTo}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{emp.location}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <span className="hrBadge success">{emp.status}</span>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <button
-                        type="button"
-                        className="button secondary"
-                        style={{ padding: '4px 10px', fontSize: '11px', whiteSpace: 'nowrap' }}
-                        onClick={() => setSelectedEmp(emp)}
-                      >
-                        Profile
-                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       )}
 
       {/* MODAL: EMPLOYEE PROFILE DOSSIER */}
       {selectedEmp && (
         <div className="hrModalOverlay" onClick={() => setSelectedEmp(null)}>
-          <div className="hrModalContent" style={{ maxWidth: '680px' }} onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" style={{ maxWidth: '680px' }} onClick={(e) => e.stopPropagation()}>
             <div className="hrModalHeader">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span className="hrAvatar" style={{ width: '40px', height: '40px' }}>{selectedEmp.avatar}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span className="hrAvatar" style={{ width: 38, height: 38 }}>{selectedEmp.avatar}</span>
                 <div>
-                  <h3 style={{ margin: 0 }}>{selectedEmp.name}</h3>
-                  <small style={{ color: '#64748b' }}>{selectedEmp.code} &bull; {selectedEmp.designation}</small>
+                  <h3>{selectedEmp.name}</h3>
+                  <small style={{ color: 'var(--hr-muted)' }}>{selectedEmp.code} · {selectedEmp.designation}</small>
                 </div>
               </div>
-              <button type="button" onClick={() => setSelectedEmp(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <X size={18} />
+              <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setSelectedEmp(null)}>
+                <X size={16} />
               </button>
             </div>
 
             <div className="hrModalBody">
-              {/* Personal & Employment Details */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', background: '#f8fafc', padding: '14px', borderRadius: '8px', fontSize: '12px' }}>
-                <div>
-                  <span style={{ color: '#64748b' }}>Department:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.department}</p>
+              <div className="hrKvGrid">
+                <div className="hrKvItem">
+                  <span>Department</span>
+                  <strong>{selectedEmp.department}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>Joining Date:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.joiningDate}</p>
+                <div className="hrKvItem">
+                  <span>Joining Date</span>
+                  <strong>{selectedEmp.joiningDate}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>Official Email:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.email}</p>
+                <div className="hrKvItem">
+                  <span>Official Email</span>
+                  <strong>{selectedEmp.email}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>Phone Number:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.phone}</p>
+                <div className="hrKvItem">
+                  <span>Phone Number</span>
+                  <strong>{selectedEmp.phone}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>CNIC / National ID:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.cnic}</p>
+                <div className="hrKvItem">
+                  <span>CNIC / National ID</span>
+                  <strong>{selectedEmp.cnic}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>Blood Group:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.bloodGroup}</p>
+                <div className="hrKvItem">
+                  <span>Blood Group</span>
+                  <strong>{selectedEmp.bloodGroup}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>Emergency Contact:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.emergencyContact.name} ({selectedEmp.emergencyContact.relation}) &bull; {selectedEmp.emergencyContact.phone}</p>
+                <div className="hrKvItem">
+                  <span>Emergency Contact</span>
+                  <strong>{selectedEmp.emergencyContact.name} ({selectedEmp.emergencyContact.relation}) · {selectedEmp.emergencyContact.phone}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>Base Salary (Gross):</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 700, color: '#123f91' }}>PKR {selectedEmp.baseSalary.toLocaleString()}</p>
+                <div className="hrKvItem">
+                  <span>Base Salary (Gross)</span>
+                  <strong style={{ color: 'var(--hr-primary)' }}>PKR {selectedEmp.baseSalary.toLocaleString()}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>Bank & IBAN:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.bankName} - {selectedEmp.iban}</p>
+                <div className="hrKvItem">
+                  <span>Bank &amp; IBAN</span>
+                  <strong>{selectedEmp.bankName} · {selectedEmp.iban}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#64748b' }}>Assigned Workstation:</span>
-                  <p style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEmp.location}</p>
+                <div className="hrKvItem">
+                  <span>Assigned Location</span>
+                  <strong>{selectedEmp.location}</strong>
                 </div>
               </div>
 
-              {/* Custody Assets */}
               <div>
-                <h4 style={{ margin: '0 0 8px 0', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Laptop size={15} color="#123f91" /> Custody Assets & Devices ({selectedEmp.assets.length})
+                <h4 style={{ margin: '4px 0 8px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Laptop size={14} /> Custody Assets &amp; Devices ({selectedEmp.assets.length})
                 </h4>
                 {selectedEmp.assets.length === 0 ? (
-                  <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>No physical devices issued.</p>
+                  <p style={{ margin: 0, fontSize: 12, color: 'var(--hr-muted)' }}>No physical devices issued.</p>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {selectedEmp.assets.map(ast => (
-                      <div key={ast.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', border: '1px solid #e2e8f0', padding: '8px 12px', borderRadius: '6px', fontSize: '12px' }}>
-                        <div>
+                  <div className="hrListGroup" style={{ border: '1px solid var(--hr-border-subtle)', borderRadius: 6 }}>
+                    {selectedEmp.assets.map((ast) => (
+                      <div key={ast.id} className="hrListRow" style={{ padding: '8px 12px' }}>
+                        <div className="hrListRowMain">
                           <strong>{ast.name}</strong>
-                          <span style={{ marginLeft: '8px', color: '#64748b' }}>[{ast.code} &bull; S/N: {ast.serialNo}]</span>
+                          <span>{ast.code} · S/N: {ast.serialNo}</span>
                         </div>
                         <span className="hrBadge info">{ast.condition}</span>
                       </div>
@@ -708,47 +686,56 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
                 )}
               </div>
 
-              {/* Onboarding Checklist Status */}
               <div>
-                <h4 style={{ margin: '0 0 8px 0', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <CheckCircle size={15} color="#059669" /> Digital Onboarding Tasks
+                <h4 style={{ margin: '4px 0 8px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <CheckCircle size={14} /> Digital Onboarding Tasks
                 </h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {selectedEmp.onboardingChecklist.map(t => (
-                    <div key={t.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', padding: '6px 8px', borderBottom: '1px solid #f1f5f9' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <CheckCircle size={14} color={t.completed ? '#059669' : '#cbd5e1'} />
-                        {t.task}
+                <div className="hrListGroup" style={{ border: '1px solid var(--hr-border-subtle)', borderRadius: 6 }}>
+                  {selectedEmp.onboardingChecklist.map((t) => (
+                    <div key={t.id} className="hrListRow" style={{ padding: '8px 12px' }}>
+                      <div className="hrListRowMain">
+                        <strong>{t.task}</strong>
+                        <span>Assigned to {t.assignedTo}</span>
+                      </div>
+                      <span className={`hrBadge ${t.completed ? 'success' : 'neutral'}`}>
+                        {t.completed ? 'Completed' : 'Pending'}
                       </span>
-                      <small style={{ color: '#64748b' }}>Assigned: {t.assignedTo}</small>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Full & Final Settlement Preview if Leaving */}
               {isAdminOrHR && (
-                <div style={{ background: '#fef3c7', padding: '12px 14px', borderRadius: '8px', border: '1px solid #fde68a' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <strong style={{ fontSize: '13px', color: '#92400e' }}>Staff Final Settlement (If Leaving)</strong>
-                      <p style={{ margin: '2px 0 0', fontSize: '11px', color: '#78350f' }}>Calculate final dues (unpaid days, remaining leaves, and gratuity).</p>
-                    </div>
-                    <button
-                      type="button"
-                      className="button secondary"
-                      style={{ padding: '5px 10px', fontSize: '11px', background: '#fff' }}
-                      onClick={() => setShowFnfModal(true)}
-                    >
-                      Calculate Settlement
-                    </button>
+                <div
+                  style={{
+                    background: 'var(--hr-warning-soft)',
+                    border: '1px solid var(--hr-border)',
+                    borderRadius: 6,
+                    padding: '10px 12px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 10,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <strong style={{ fontSize: 12.5, display: 'block', color: 'var(--hr-ink-strong)' }}>
+                      Full &amp; Final Settlement Calculator
+                    </strong>
+                    <span style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>
+                      Compute unpaid salary days, leave encashment, and statutory gratuity.
+                    </span>
                   </div>
+                  <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => setShowFnfModal(true)}>
+                    Calculate Settlement
+                  </button>
                 </div>
               )}
             </div>
 
             <div className="hrModalFooter">
-              <button type="button" className="button secondary" onClick={() => setSelectedEmp(null)}>
+              <button type="button" className="hrBtnSecondary" onClick={() => setSelectedEmp(null)}>
                 Close Profile
               </button>
             </div>
@@ -759,12 +746,12 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
       {/* MODAL: ADD EMPLOYEE */}
       {showAddModal && (
         <div className="hrModalOverlay" onClick={() => setShowAddModal(false)}>
-          <div className="hrModalContent" onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" onClick={(e) => e.stopPropagation()}>
             <form onSubmit={handleAddEmployee}>
               <div className="hrModalHeader">
                 <h3>Add New Employee Master Record</h3>
-                <button type="button" onClick={() => setShowAddModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                  <X size={18} />
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowAddModal(false)}>
+                  <X size={16} />
                 </button>
               </div>
 
@@ -772,11 +759,11 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
                 <div className="hrFormRow">
                   <div className="hrFormGroup">
                     <label>Employee Code</label>
-                    <input type="text" value={newCode} onChange={e => setNewCode(e.target.value)} required />
+                    <input type="text" value={newCode} onChange={(e) => setNewCode(e.target.value)} required />
                   </div>
                   <div className="hrFormGroup">
                     <label>Full Name *</label>
-                    <input type="text" value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. Zainab Asif" required />
+                    <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Zainab Asif" required />
                   </div>
                 </div>
 
@@ -787,42 +774,42 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
                       type="text"
                       list="dept-options"
                       value={newDept}
-                      onChange={e => setNewDept(e.target.value)}
+                      onChange={(e) => setNewDept(e.target.value)}
                       placeholder="e.g. Manufacturing, Finance & Accounts"
                       required
                     />
                     <datalist id="dept-options">
-                      {departments.filter(d => d !== 'All').map(d => (
+                      {departments.filter((d) => d !== 'All').map((d) => (
                         <option key={d} value={d} />
                       ))}
                     </datalist>
                   </div>
                   <div className="hrFormGroup">
                     <label>Designation *</label>
-                    <input type="text" value={newDesignation} onChange={e => setNewDesignation(e.target.value)} placeholder="e.g. Quality Assurance Chemist" required />
+                    <input type="text" value={newDesignation} onChange={(e) => setNewDesignation(e.target.value)} placeholder="e.g. Quality Assurance Chemist" required />
                   </div>
                 </div>
 
                 <div className="hrFormRow">
                   <div className="hrFormGroup">
                     <label>Official Email</label>
-                    <input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} placeholder="auto-generated if empty" />
+                    <input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="auto-generated if empty" />
                   </div>
                   <div className="hrFormGroup">
                     <label>Phone Number</label>
-                    <input type="text" value={newPhone} onChange={e => setNewPhone(e.target.value)} />
+                    <input type="text" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
                   </div>
                 </div>
 
                 <div className="hrFormRow">
                   <div className="hrFormGroup">
                     <label>Monthly Base Salary (PKR)</label>
-                    <input type="number" value={newSalary} onChange={e => setNewSalary(e.target.value)} />
+                    <input type="number" value={newSalary} onChange={(e) => setNewSalary(e.target.value)} />
                   </div>
                   <div className="hrFormGroup">
                     <label>Reporting Head (Manager)</label>
-                    <select value={newReportsTo} onChange={e => setNewReportsTo(e.target.value)}>
-                      {employees.map(emp => (
+                    <select value={newReportsTo} onChange={(e) => setNewReportsTo(e.target.value)}>
+                      {employees.map((emp) => (
                         <option key={emp.id} value={emp.name}>
                           {emp.name} ({emp.designation} — {emp.department})
                         </option>
@@ -836,20 +823,20 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
                 <div className="hrFormRow">
                   <div className="hrFormGroup">
                     <label>Bank Name</label>
-                    <input type="text" value={newBank} onChange={e => setNewBank(e.target.value)} />
+                    <input type="text" value={newBank} onChange={(e) => setNewBank(e.target.value)} />
                   </div>
                   <div className="hrFormGroup">
                     <label>Account / IBAN</label>
-                    <input type="text" value={newIban} onChange={e => setNewIban(e.target.value)} />
+                    <input type="text" value={newIban} onChange={(e) => setNewIban(e.target.value)} />
                   </div>
                 </div>
               </div>
 
               <div className="hrModalFooter">
-                <button type="button" className="button secondary" onClick={() => setShowAddModal(false)}>
+                <button type="button" className="hrBtnSecondary" onClick={() => setShowAddModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary">
+                <button type="submit" className="hrBtnPrimary">
                   Save Employee Record
                 </button>
               </div>
@@ -861,71 +848,66 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
       {/* MODAL: FNF SETTLEMENT CALCULATOR */}
       {showFnfModal && selectedEmp && (
         <div className="hrModalOverlay" onClick={() => setShowFnfModal(false)}>
-          <div className="hrModalContent" onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" onClick={(e) => e.stopPropagation()}>
             <div className="hrModalHeader">
-              <h3>Full & Final (F&F) Settlement Calculation</h3>
-              <button type="button" onClick={() => setShowFnfModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <X size={18} />
+              <h3>Full &amp; Final (F&amp;F) Settlement Calculation</h3>
+              <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowFnfModal(false)}>
+                <X size={16} />
               </button>
             </div>
             <div className="hrModalBody">
-              <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>
-                Automated statutory calculation based on Pakistan Labor Laws for <b>{selectedEmp.name}</b> (Joined: {selectedEmp.joiningDate}).
+              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--hr-muted)' }}>
+                Statutory calculation based on Pakistan Labor Laws for <strong>{selectedEmp.name}</strong> (Joined: {selectedEmp.joiningDate}).
               </p>
 
-              <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Unpaid Days Salary (Current Month - 16 days):</span>
+              <div className="hrPayslipBox">
+                <div className="hrPayslipRow">
+                  <span>Unpaid Days Salary (16 days)</span>
                   <strong>PKR {Math.round((selectedEmp.baseSalary / 30) * 16).toLocaleString()}</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Encashable Leave Balance (9 Days Annual):</span>
+                <div className="hrPayslipRow">
+                  <span>Encashable Leave Balance (9 Days Annual)</span>
                   <strong>PKR {Math.round((selectedEmp.baseSalary / 30) * 9).toLocaleString()}</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Statutory Gratuity (3.5 Years Tenure):</span>
+                <div className="hrPayslipRow">
+                  <span>Statutory Gratuity (3.5 Years Tenure)</span>
                   <strong>PKR {Math.round((selectedEmp.baseSalary * 0.6) * 3.5).toLocaleString()}</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#dc2626' }}>
-                  <span>Less: Notice Period Shortfall / Asset Recovery:</span>
-                  <strong>- PKR 0</strong>
+                <div className="hrPayslipRow">
+                  <span>Less: Notice Period / Asset Recovery</span>
+                  <strong style={{ color: 'var(--hr-danger)' }}>- PKR 0</strong>
                 </div>
-                <div style={{ borderTop: '2px solid #cbd5e1', paddingTop: '8px', display: 'flex', justifyContent: 'space-between', fontSize: '15px', color: '#123f91', fontWeight: 800 }}>
-                  <span>Net F&F Payable to Employee:</span>
-                  <span>PKR {Math.round(((selectedEmp.baseSalary / 30) * 25) + ((selectedEmp.baseSalary * 0.6) * 3.5)).toLocaleString()}</span>
+                <div className="hrPayslipRow total">
+                  <span>Net F&amp;F Payable</span>
+                  <strong>PKR {Math.round(((selectedEmp.baseSalary / 30) * 25) + ((selectedEmp.baseSalary * 0.6) * 3.5)).toLocaleString()}</strong>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12 }}>
                 <strong>Departmental Clearance Sign-offs:</strong>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <input type="checkbox" defaultChecked /> IT Assets Handover (Laptop & Email Deactivation)
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <input type="checkbox" defaultChecked /> IT Assets Handover (Laptop &amp; Email Deactivation)
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <input type="checkbox" defaultChecked /> Admin & Security (Biometric Card & Gate Clearance)
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <input type="checkbox" defaultChecked /> Admin &amp; Security (Biometric Card &amp; Gate Clearance)
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <input type="checkbox" defaultChecked /> Finance & Accounts (Loans & Advance Clearance)
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <input type="checkbox" defaultChecked /> Finance &amp; Accounts (Loans &amp; Advance Clearance)
                 </label>
               </div>
             </div>
 
             <div className="hrModalFooter">
-              <button type="button" className="button secondary" onClick={() => setShowFnfModal(false)}>
+              <button type="button" className="hrBtnSecondary" onClick={() => setShowFnfModal(false)}>
                 Cancel
               </button>
-              <button
-                type="button"
-                className="button primary"
-                disabled={forwardingFnf}
-                onClick={() => void forwardFnfToFinance()}
-              >
+              <button type="button" className="hrBtnPrimary" disabled={forwardingFnf} onClick={() => void forwardFnfToFinance()}>
                 {forwardingFnf ? 'Forwarding…' : 'Send to HR & Finance'}
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

@@ -1,30 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ShieldCheck,
-  FileCheck,
-  Plus,
-  Upload,
-  AlertCircle,
-  HelpCircle,
-  X,
-  CreditCard,
-  Heart
-} from 'lucide-react';
+import { Plus, X, Download } from 'lucide-react';
 import { PAKISTAN_TAX_SLABS, TaxDeclaration } from '../hrService';
 import { api, apiBlob } from '../../../services/api';
+import {
+  HrPageHeader,
+  HrMetricStrip,
+  HrSubNav,
+  HrEmptyState,
+} from './HrUiPrimitives';
 
 interface Props {
   currentRole: string;
   notify: (msg: string) => void;
   currentUserId?: string;
+  workspaceControls?: React.ReactNode;
 }
 
 export const TaxationBenefitsTab: React.FC<Props> = ({
   currentRole,
   notify,
-  currentUserId = 'emp-001'
+  workspaceControls,
 }) => {
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
+  const [activeTab, setActiveTab] = useState<'declarations' | 'slabs' | 'benefits'>('declarations');
   const [declarations, setDeclarations] = useState<TaxDeclaration[]>([]);
   const [loadingDeclarations, setLoadingDeclarations] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -35,13 +33,22 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
   const [showDeclareModal, setShowDeclareModal] = useState(false);
   const [category, setCategory] = useState<TaxDeclaration['category']>('Charity / Donation');
   const [amount, setAmount] = useState('30000');
+
   useEffect(() => {
     let active = true;
     api<TaxDeclaration[]>('/api/hr/tax-declarations')
-      .then(items => { if (active) setDeclarations(items); })
-      .catch(error => { if (active) notify(error instanceof Error ? `Tax declarations could not be loaded: ${error.message}` : 'Tax declarations could not be loaded'); })
-      .finally(() => { if (active) setLoadingDeclarations(false); });
-    return () => { active = false; };
+      .then((items) => {
+        if (active) setDeclarations(items);
+      })
+      .catch((error) => {
+        if (active) notify(error instanceof Error ? `Tax declarations could not be loaded: ${error.message}` : 'Tax declarations could not be loaded');
+      })
+      .finally(() => {
+        if (active) setLoadingDeclarations(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleDeclareSubmit = async (e: React.FormEvent) => {
@@ -68,7 +75,7 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
         headers: { 'Content-Type': contentType, 'X-File-Name': encodeURIComponent(proofFile.name) },
         body: proofFile,
       });
-      setDeclarations(current => [saved, ...current]);
+      setDeclarations((current) => [saved, ...current]);
       notify(`Tax investment proof of PKR ${Number(amount).toLocaleString()} submitted for HR verification.`);
       setShowDeclareModal(false);
       setProofFile(null);
@@ -104,223 +111,262 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
         method: 'PATCH',
         body: JSON.stringify({ status, verified_amount: status === 'Verified' ? declaration.declaredAmount : 0, note }),
       });
-      setDeclarations(current => current.map(item => item.id === updated.id ? updated : item));
-      notify(status === 'Verified' ? 'Tax proof verified.' : 'Tax proof rejected with a reason.');
+      setDeclarations((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      notify(`Tax declaration ${status.toLowerCase()}.`);
     } catch (error) {
-      notify(error instanceof Error ? `Tax proof could not be reviewed: ${error.message}` : 'Tax proof could not be reviewed');
+      notify(error instanceof Error ? `Tax declaration could not be reviewed: ${error.message}` : 'Tax declaration could not be reviewed');
     } finally {
       setReviewingId(null);
     }
   };
 
+  const verifiedTotal = declarations.reduce((sum, d) => sum + (d.verifiedAmount || 0), 0);
+  const pendingCount = declarations.filter((d) => d.status === 'Pending').length;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* BENEFIT OVERVIEW BANNER */}
-      <div className="hrKpiGrid">
-        <div className="hrKpiCard kpiBlue">
-          <span className="hrKpiLabel">Total Tax Exemption Declared</span>
-          <span className="hrKpiValue">PKR 85,000</span>
-          <span className="hrKpiSub">Estimated Tax Saving: PKR 12,750</span>
-        </div>
-        <div className="hrKpiCard kpiGreen">
-          <span className="hrKpiLabel">Health Insurance Limit</span>
-          <span className="hrKpiValue">PKR 1,500,000</span>
-          <span className="hrKpiSub">Jubilee Life &bull; In-Patient Cover</span>
-        </div>
-        <div className="hrKpiCard kpiAmber">
-          <span className="hrKpiLabel">OPD Outpatient Reimbursement</span>
-          <span className="hrKpiValue">PKR 150,000 / Yr</span>
-          <span className="hrKpiSub">Consultations & Prescription Medicines</span>
-        </div>
-        <div className="hrKpiCard kpiPurple">
-          <span className="hrKpiLabel">Family Coverage Status</span>
-          <span className="hrKpiValue">Self + Spouse + 2 Children</span>
-          <span className="hrKpiSub">TPA Smart Card Active</span>
-        </div>
-      </div>
-
-      {/* STATUTORY TAX SLABS */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Government Annual Income Tax Brackets (2026-2027)</h3>
-            <p>Official salary tax rates used to calculate monthly tax deduction.</p>
-          </div>
-        </div>
-
-        <div className="hrTableContainer">
-          <table className="hrTable">
-            <thead>
-              <tr>
-                <th style={{ minWidth: '220px' }}>Taxable Annual Salary Range (PKR)</th>
-                <th style={{ minWidth: '120px' }}>Fixed Tax (PKR)</th>
-                <th style={{ minWidth: '140px' }}>Rate of Tax (% of Excess)</th>
-                <th style={{ minWidth: '220px' }}>Formula Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PAKISTAN_TAX_SLABS.map(slab => (
-                <tr key={slab.id}>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong>
-                      PKR {slab.fromAmount.toLocaleString()} &mdash;{' '}
-                      {slab.toAmount ? `PKR ${slab.toAmount.toLocaleString()}` : 'And Above'}
-                    </strong>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>PKR {slab.fixedTax.toLocaleString()}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className="hrBadge info">{slab.percentage}%</span>
-                  </td>
-                  <td>{slab.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* TAX-SAVING DECLARATIONS PORTAL */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Employee Tax Declarations & Investment Proofs (Section 61/62/63)</h3>
-            <p>Upload receipts for approved donations, voluntary provident funds, or life insurance to lower your monthly taxable deduction.</p>
-          </div>
-          <button
-            type="button"
-            className="button primary"
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-            onClick={() => setShowDeclareModal(true)}
-          >
-            <Plus size={16} /> Submit Tax Proof
+    <>
+      <HrPageHeader
+        eyebrow="Taxation & Benefits"
+        title="Taxes &amp; Health Insurance"
+        subtitle="FBR Income Tax withholding brackets, investment rebate proofs, and corporate insurance benefits."
+        actions={
+          <button type="button" className="hrBtnPrimary" onClick={() => setShowDeclareModal(true)}>
+            <Plus size={14} /> Submit Tax Relief Proof
           </button>
-        </div>
+        }
+        workspaceControls={workspaceControls}
+      />
 
-        <div className="hrTableContainer">
-          <table className="hrTable">
-            <thead>
-              <tr>
-                {!isEmployeeOnly && <th style={{ minWidth: '130px' }}>Employee</th>}
-                <th style={{ minWidth: '110px' }}>Fiscal Year</th>
-                <th style={{ minWidth: '160px' }}>Category</th>
-                <th style={{ minWidth: '130px' }}>Declared Amount</th>
-                <th style={{ minWidth: '200px' }}>Proof Document</th>
-                <th style={{ minWidth: '130px' }}>Verified Amount</th>
-                <th style={{ minWidth: '120px' }}>Verification Status</th>
-                {isTaxReviewer && <th style={{ minWidth: '170px' }}>HR Actions</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {loadingDeclarations && <tr><td colSpan={isEmployeeOnly ? 6 : isTaxReviewer ? 8 : 7}>Loading tax declarations…</td></tr>}
-              {!loadingDeclarations && declarations.length === 0 && <tr><td colSpan={isEmployeeOnly ? 6 : isTaxReviewer ? 8 : 7}>No tax proofs submitted yet.</td></tr>}
-              {declarations.map(dec => (
-                <tr key={dec.id}>
-                  {!isEmployeeOnly && (
-                    <td>
-                      <strong style={{ color: '#0f172a' }}>{dec.employeeName || 'Staff Member'}</strong>
-                    </td>
-                  )}
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong>{dec.fiscalYear}</strong>
-                  </td>
-                  <td>{dec.category}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong>PKR {dec.declaredAmount.toLocaleString()}</strong>
-                  </td>
-                  <td>
-                    <button type="button" onClick={() => void downloadProof(dec)} style={{ color: '#123f91', textDecoration: 'underline', cursor: 'pointer', fontSize: '12px', border: 0, background: 'none', padding: 0 }}>
-                      {dec.proofDocument}
-                    </button>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    {dec.verifiedAmount > 0 ? (
-                      <span style={{ color: '#059669', fontWeight: 600 }}>
-                        PKR {dec.verifiedAmount.toLocaleString()}
-                      </span>
-                    ) : (
-                      <span style={{ color: '#64748b' }}>Pending</span>
-                    )}
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className={`hrBadge ${dec.status === 'Verified' ? 'success' : dec.status === 'Rejected' ? 'danger' : 'warning'}`}>
-                      {dec.status}
-                    </span>
-                  </td>
-                  {isTaxReviewer && <td style={{ whiteSpace: 'nowrap' }}>
-                    {dec.status === 'Pending' ? <div style={{ display: 'flex', gap: '6px' }}>
-                      <button type="button" className="button primary" disabled={reviewingId === dec.id}
-                        onClick={() => void reviewDeclaration(dec, 'Verified')}>Verify</button>
-                      <button type="button" className="button secondary" disabled={reviewingId === dec.id}
-                        onClick={() => void reviewDeclaration(dec, 'Rejected')}>Reject</button>
-                    </div> : dec.verificationNote || 'Reviewed'}
-                  </td>}
+      <HrMetricStrip
+        items={[
+          { label: 'Active Tax Year', value: 'FY 2026-27', hint: 'Pakistan Finance Act progressive slabs', tone: 'primary' },
+          { label: 'Submitted Rebate Proofs', value: declarations.length, hint: `${pendingCount} pending HR audit`, tone: pendingCount > 0 ? 'warning' : 'neutral' },
+          { label: 'Verified Exemption Relief', value: `PKR ${verifiedTotal.toLocaleString()}`, hint: 'Eligible for Sec 60/61/63 tax credit', tone: 'success' },
+          { label: 'Medical Coverage Tier', value: 'PKR 1,500,000', hint: 'Jubilee Life Inpatient & Family Policy', tone: 'neutral' },
+        ]}
+      />
+
+      <HrSubNav
+        tabs={[
+          { id: 'declarations', label: 'Tax Declarations & Proofs', count: declarations.length },
+          { id: 'slabs', label: 'FBR Tax Brackets', count: PAKISTAN_TAX_SLABS.length },
+          { id: 'benefits', label: 'Medical & Life Insurance' },
+        ]}
+        activeTab={activeTab}
+        onChange={(id) => setActiveTab(id as typeof activeTab)}
+      />
+
+      {activeTab === 'declarations' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Tax Rebate Investment Proofs (Sec 60 / 61 / 63)</h3>
+              <p>Upload approved charity, education fee, or pension receipts to claim withholding relief.</p>
+            </div>
+          </div>
+
+          {loadingDeclarations ? (
+            <div style={{ padding: 24, textAlign: 'center', color: 'var(--hr-muted)' }}>Loading tax declarations…</div>
+          ) : declarations.length === 0 ? (
+            <HrEmptyState
+              title="No tax rebate proofs submitted"
+              description="Submit receipts for eligible donations, tuition, or voluntary pension contributions."
+              action={
+                <button type="button" className="hrBtnPrimary hrBtnSm" onClick={() => setShowDeclareModal(true)}>
+                  Upload Proof
+                </button>
+              }
+            />
+          ) : (
+            <div className="hrTableWrap">
+              <table className="hrDataTable">
+                <thead>
+                  <tr>
+                    {!isEmployeeOnly && <th>Employee</th>}
+                    <th>Fiscal Year</th>
+                    <th>Rebate Category</th>
+                    <th className="num">Declared Amount</th>
+                    <th>Document</th>
+                    <th className="num">Verified Credit</th>
+                    <th>Status</th>
+                    {isTaxReviewer && <th>Review</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {declarations.map((dec) => (
+                    <tr key={dec.id}>
+                      {!isEmployeeOnly && <td><strong>{dec.employeeName || 'Staff Member'}</strong></td>}
+                      <td className="nowrap"><strong>{dec.fiscalYear}</strong></td>
+                      <td>{dec.category}</td>
+                      <td className="nowrap num"><strong>PKR {dec.declaredAmount.toLocaleString()}</strong></td>
+                      <td>
+                        <button
+                          type="button"
+                          className="hrBtnGhost hrBtnSm"
+                          style={{ color: 'var(--hr-primary)', padding: 0 }}
+                          onClick={() => void downloadProof(dec)}
+                        >
+                          <Download size={12} /> {dec.proofDocument}
+                        </button>
+                      </td>
+                      <td className="nowrap num">
+                        {dec.verifiedAmount > 0 ? (
+                          <strong style={{ color: 'var(--hr-success)' }}>PKR {dec.verifiedAmount.toLocaleString()}</strong>
+                        ) : (
+                          <span style={{ color: 'var(--hr-muted)' }}>Pending</span>
+                        )}
+                      </td>
+                      <td className="nowrap">
+                        <span className={`hrBadge ${dec.status === 'Verified' ? 'success' : dec.status === 'Rejected' ? 'danger' : 'warning'}`}>
+                          {dec.status}
+                        </span>
+                      </td>
+                      {isTaxReviewer && (
+                        <td className="nowrap">
+                          {dec.status === 'Pending' ? (
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <button
+                                type="button"
+                                className="hrBtnPrimary hrBtnSm"
+                                disabled={reviewingId === dec.id}
+                                onClick={() => void reviewDeclaration(dec, 'Verified')}
+                              >
+                                Verify
+                              </button>
+                              <button
+                                type="button"
+                                className="hrBtnDanger hrBtnSm"
+                                disabled={reviewingId === dec.id}
+                                onClick={() => void reviewDeclaration(dec, 'Rejected')}
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: 12, color: 'var(--hr-muted)' }}>{dec.verificationNote || 'Reviewed'}</span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'slabs' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Pakistan FBR Progressive Salary Tax Slabs (FY 2026–27)</h3>
+              <p>Annualized taxable income brackets applied automatically during monthly payroll calculation.</p>
+            </div>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Annual Taxable Income Range</th>
+                  <th className="num">Fixed Tax (PKR)</th>
+                  <th>Marginal Rate Over Threshold</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* CORPORATE HEALTH & LIFE INSURANCE COVERAGE */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Group Health & Term Life Insurance Benefit Package</h3>
-            <p>Policy underwritten by Jubilee Life Insurance for ARG Textiles employees and immediate dependents.</p>
+              </thead>
+              <tbody>
+                {PAKISTAN_TAX_SLABS.map((slab) => (
+                  <tr key={slab.id}>
+                    <td><strong>{slab.description}</strong></td>
+                    <td className="nowrap num">PKR {slab.fixedTax.toLocaleString()}</td>
+                    <td className="nowrap"><span className="hrBadge info">{slab.percentage}%</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
+      )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Heart size={18} color="#e11d48" />
-                <strong style={{ fontSize: '15px', color: '#0f172a', fontWeight: 700 }}>Hospitalization & Major Medical</strong>
+      {activeTab === 'benefits' && (
+        <div className="hrSplitEqual">
+          <section className="hrPanel">
+            <div className="hrPanelHead">
+              <div className="hrPanelTitleWrap">
+                <h3>Hospitalization &amp; Major Medical Coverage</h3>
+                <p>Underwritten by Jubilee Life Insurance for permanent employees and immediate dependents.</p>
               </div>
-              <span className="hrBadge info" style={{ fontSize: '10px' }}>Jubilee Life</span>
+              <span className="hrBadge info">Jubilee Life</span>
             </div>
-            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#334155', lineHeight: '1.7' }}>
-              <li>Room Limit: Private AC Room up to PKR 25,000 / day</li>
-              <li>Surgical & ICU Charges: 100% covered within policy ceiling</li>
-              <li>Pre & Post Hospitalization: 30 days medicine & investigations</li>
-              <li>Network Hospitals: Doctors Hospital, Shaukat Khanum, Hameed Latif</li>
-            </ul>
-          </div>
-
-          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <ShieldCheck size={18} color="#059669" />
-                <strong style={{ fontSize: '15px', color: '#0f172a', fontWeight: 700 }}>Group Term Life & Disability Cover</strong>
+            <div className="hrPanelBody">
+              <div className="hrKvGrid" style={{ gridTemplateColumns: '1fr' }}>
+                <div className="hrKvItem">
+                  <span>Daily Room &amp; Board Ceiling</span>
+                  <strong>Private AC Room up to PKR 25,000 / day</strong>
+                </div>
+                <div className="hrKvItem">
+                  <span>Surgical &amp; ICU Charges</span>
+                  <strong>100% covered within annual policy limit</strong>
+                </div>
+                <div className="hrKvItem">
+                  <span>Pre &amp; Post Hospitalization</span>
+                  <strong>30 days medication &amp; diagnostics included</strong>
+                </div>
+                <div className="hrKvItem">
+                  <span>Panel Hospitals (Cashless)</span>
+                  <strong>Doctors Hospital, Shaukat Khanum, Hameed Latif</strong>
+                </div>
               </div>
-              <span className="hrBadge success" style={{ fontSize: '10px' }}>Active Policy</span>
             </div>
-            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#334155', lineHeight: '1.7' }}>
-              <li>Natural Life Cover: 36 Months gross salary (up to PKR 5,000,000)</li>
-              <li>Accidental Death & Dismemberment: 2x basic cover</li>
-              <li>Permanent Total Disability: Lump sum settlement benefit</li>
-              <li>Repatriation / Funeral Grant: PKR 100,000 immediate assistance</li>
-            </ul>
-          </div>
+          </section>
+
+          <section className="hrPanel">
+            <div className="hrPanelHead">
+              <div className="hrPanelTitleWrap">
+                <h3>Group Term Life &amp; Disability Policy</h3>
+                <p>Statutory death and permanent disability protection policy.</p>
+              </div>
+              <span className="hrBadge success">Active Policy</span>
+            </div>
+            <div className="hrPanelBody">
+              <div className="hrKvGrid" style={{ gridTemplateColumns: '1fr' }}>
+                <div className="hrKvItem">
+                  <span>Natural Life Cover</span>
+                  <strong>36 Months gross salary (capped at PKR 5,000,000)</strong>
+                </div>
+                <div className="hrKvItem">
+                  <span>Accidental Death &amp; Dismemberment</span>
+                  <strong>2x base life cover benefit</strong>
+                </div>
+                <div className="hrKvItem">
+                  <span>Permanent Total Disability</span>
+                  <strong>Lump sum statutory settlement</strong>
+                </div>
+                <div className="hrKvItem">
+                  <span>Repatriation / Funeral Grant</span>
+                  <strong>PKR 100,000 immediate family assistance</strong>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
-      </div>
+      )}
 
       {/* MODAL: SUBMIT TAX PROOF */}
       {showDeclareModal && (
         <div className="hrModalOverlay" onClick={() => setShowDeclareModal(false)}>
-          <div className="hrModalContent" onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" onClick={(e) => e.stopPropagation()}>
             <form onSubmit={handleDeclareSubmit}>
               <div className="hrModalHeader">
                 <h3>Submit Tax-Saving Investment Proof</h3>
-                <button type="button" onClick={() => setShowDeclareModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                  <X size={18} />
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowDeclareModal(false)}>
+                  <X size={16} />
                 </button>
               </div>
 
               <div className="hrModalBody">
                 <div className="hrFormGroup">
                   <label>Tax Rebate Category *</label>
-                  <select value={category} onChange={e => setCategory(e.target.value as any)}>
+                  <select value={category} onChange={(e) => setCategory(e.target.value as TaxDeclaration['category'])}>
                     <option value="Charity / Donation">Charity / Donation to Approved NPOs (Sec 61)</option>
                     <option value="Voluntary PF">Voluntary Pension Scheme / VPS (Sec 63)</option>
                     <option value="Educational Proof">Children School / College Fee Proof (Sec 60D)</option>
@@ -330,14 +376,7 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
 
                 <div className="hrFormGroup">
                   <label>Declared Investment / Donation Amount (PKR) *</label>
-                  <input
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={amount}
-                    onChange={e => setAmount(e.target.value)}
-                    required
-                  />
+                  <input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
                 </div>
 
                 <div className="hrFormGroup">
@@ -345,20 +384,26 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
                   <input
                     type="file"
                     accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
-                    onChange={e => setProofFile(e.target.files?.[0] ?? null)}
+                    onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
                     required
                     disabled={uploading}
                   />
-                  <small style={{ color: '#64748b' }}>PDF or JPG, up to 10 MB. Must show official NTN / registration number of receiving entity.</small>
-                  {proofFile && <small style={{ color: '#334155' }}>Selected: {proofFile.name} ({Math.ceil(proofFile.size / 1024)} KB)</small>}
+                  <small style={{ color: 'var(--hr-muted)' }}>
+                    PDF or JPG, up to 10 MB. Must show official NTN / registration of receiving entity.
+                  </small>
+                  {proofFile && (
+                    <small style={{ color: 'var(--hr-ink)' }}>
+                      Selected: {proofFile.name} ({Math.ceil(proofFile.size / 1024)} KB)
+                    </small>
+                  )}
                 </div>
               </div>
 
               <div className="hrModalFooter">
-                <button type="button" className="button secondary" disabled={uploading} onClick={() => { setShowDeclareModal(false); setProofFile(null); }}>
+                <button type="button" className="hrBtnSecondary" disabled={uploading} onClick={() => { setShowDeclareModal(false); setProofFile(null); }}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary" disabled={uploading}>
+                <button type="submit" className="hrBtnPrimary" disabled={uploading}>
                   {uploading ? 'Uploading proof…' : 'Submit to HR'}
                 </button>
               </div>
@@ -366,6 +411,6 @@ export const TaxationBenefitsTab: React.FC<Props> = ({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

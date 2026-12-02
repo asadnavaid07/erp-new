@@ -1,23 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Clock,
-  CheckCircle,
-  Calendar,
-  AlertCircle,
-  MapPin,
   LogIn,
   LogOut,
-  RefreshCw,
   FileCheck,
-  Send,
   X,
-  Filter,
+  Search,
   Download,
-  Printer
+  Printer,
 } from 'lucide-react';
 import { AttendanceRecord, hrService } from '../hrService';
 import { api } from '../../../services/api';
 import { exportAttendanceToExcel, exportAttendanceToPdf } from '../exportUtils';
+import {
+  HrPageHeader,
+  HrMetricStrip,
+  HrSubNav,
+  HrFilterToolbar,
+  HrPagination,
+  HrEmptyState,
+} from './HrUiPrimitives';
 
 interface Props {
   records: AttendanceRecord[];
@@ -25,16 +27,32 @@ interface Props {
   onRefresh: () => void;
   notify: (msg: string) => void;
   currentUserId?: string;
+  workspaceControls?: React.ReactNode;
 }
+
+const STATUTORY_HOLIDAYS = [
+  { date: '25 Dec 2026', title: 'Quaid-e-Azam Day / Christmas', days: '1 Day', type: 'Public Holiday' },
+  { date: '05 Feb 2027', title: 'Kashmir Solidarity Day', days: '1 Day', type: 'Public Holiday' },
+  { date: '23 Mar 2027', title: 'Pakistan Resolution Day', days: '1 Day', type: 'National Holiday' },
+  { date: '21–23 Mar 2027', title: 'Eid-ul-Fitr (Tentative)', days: '3 Days', type: 'Religious Holiday' },
+  { date: '01 May 2027', title: 'Labour Day', days: '1 Day', type: 'Gazetted Holiday' },
+];
 
 export const AttendanceRosterTab: React.FC<Props> = ({
   records,
   currentRole,
   onRefresh,
   notify,
-  currentUserId = 'emp-001'
+  currentUserId = 'emp-001',
+  workspaceControls,
 }) => {
+  const [viewTab, setViewTab] = useState<'logs' | 'holidays'>('logs');
   const [filterDept, setFilterDept] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
+
   const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
   const [showRegModal, setShowRegModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState('2026-11-17');
@@ -43,36 +61,61 @@ export const AttendanceRosterTab: React.FC<Props> = ({
   const [actualCheckIn, setActualCheckIn] = useState('09:00 AM');
   const [actualCheckOut, setActualCheckOut] = useState('06:00 PM');
 
-  // Clock ticker
   useEffect(() => {
-    const t = setInterval(() => {
-      setCurrentTime(new Date().toLocaleTimeString());
-    }, 1000);
+    const t = setInterval(() => setCurrentTime(new Date().toLocaleTimeString()), 1000);
     return () => clearInterval(t);
   }, []);
 
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
-  const todayRecord = records.find(record => record.employeeId === currentUserId && record.date === today);
+  const todayRecord = records.find((record) => record.employeeId === currentUserId && record.date === today);
   const isPunchedIn = Boolean(todayRecord && todayRecord.checkOut === '--:--');
 
-  // If role is employee, filter to show only their own records
-  const displayRecords = records.filter(r => {
-    if (isEmployeeOnly) {
-      return r.employeeId === currentUserId;
-    }
-    if (filterDept !== 'All') {
-      return r.department === filterDept;
-    }
-    return true;
-  });
+  const departments = useMemo(
+    () => ['All', ...Array.from(new Set(records.map((r) => r.department).filter(Boolean)))],
+    [records]
+  );
+
+  const displayRecords = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return records.filter((r) => {
+      if (isEmployeeOnly && r.employeeId !== currentUserId) return false;
+      if (!isEmployeeOnly && filterDept !== 'All' && r.department !== filterDept) return false;
+      if (statusFilter !== 'All' && r.status !== statusFilter) return false;
+      if (
+        q &&
+        !r.employeeName.toLowerCase().includes(q) &&
+        !(r.department || '').toLowerCase().includes(q) &&
+        !(r.location || '').toLowerCase().includes(q) &&
+        !r.date.includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [records, isEmployeeOnly, currentUserId, filterDept, statusFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(displayRecords.length / pageSize));
+  const pagedRecords = useMemo(
+    () => displayRecords.slice((page - 1) * pageSize, page * pageSize),
+    [displayRecords, page, pageSize]
+  );
+
+  // Live metrics from filtered/visible dataset
+  const presentCount = displayRecords.filter((r) => r.status === 'Present').length;
+  const lateCount = displayRecords.filter((r) => r.status === 'Late').length;
+  const avgHours = useMemo(() => {
+    const valid = displayRecords.filter((r) => Number(r.workingHours) > 0);
+    if (!valid.length) return '0.0';
+    return (valid.reduce((acc, r) => acc + Number(r.workingHours || 0), 0) / valid.length).toFixed(1);
+  }, [displayRecords]);
 
   const handlePunchToggle = async () => {
     const nowTime = new Intl.DateTimeFormat('en-US', {
       timeZone: 'Asia/Karachi',
       hour: '2-digit',
       minute: '2-digit',
-      hour12: true
+      hour12: true,
     }).format(new Date());
 
     if (!isPunchedIn) {
@@ -82,7 +125,7 @@ export const AttendanceRosterTab: React.FC<Props> = ({
         checkOut: '--:--',
         workingHours: 0,
         status: 'Present',
-        location: 'Lahore HQ Web Portal'
+        location: 'Lahore HQ Web Portal',
       });
       try {
         const res = await api<AttendanceRecord>('/api/hr/attendance/check-in', {
@@ -95,11 +138,11 @@ export const AttendanceRosterTab: React.FC<Props> = ({
             checkOut: '--:--',
             workingHours: 0,
             status: res.status || 'Present',
-            location: res.location || 'Lahore HQ Web Portal'
+            location: res.location || 'Lahore HQ Web Portal',
           });
         }
       } catch {
-        // Local override already applied for seamless re-check-in on same day
+        // Local override active
       }
       notify(`Clocked in at ${nowTime}. Attendance updated.`);
     } else {
@@ -108,7 +151,7 @@ export const AttendanceRosterTab: React.FC<Props> = ({
         checkIn: todayRecord?.checkIn || nowTime,
         checkOut: nowTime,
         workingHours: todayRecord?.workingHours || 8.0,
-        status: todayRecord?.status || 'Present'
+        status: todayRecord?.status || 'Present',
       });
       try {
         const res = await api<AttendanceRecord>('/api/hr/attendance/check-out', { method: 'POST' });
@@ -117,11 +160,11 @@ export const AttendanceRosterTab: React.FC<Props> = ({
             checkIn: res.checkIn || todayRecord?.checkIn || nowTime,
             checkOut: res.checkOut,
             workingHours: res.workingHours ?? 0,
-            status: res.status || 'Present'
+            status: res.status || 'Present',
           });
         }
       } catch {
-        // Local override already applied
+        // Local override active
       }
       notify(`Clocked out at ${nowTime}. Attendance updated.`);
     }
@@ -154,260 +197,269 @@ export const AttendanceRosterTab: React.FC<Props> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* REAL-TIME WEB PUNCH WIDGET */}
-      <div className="hrPunchWidget">
-        <div>
-          <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', opacity: 0.85, fontWeight: 700 }}>
-            Daily Work Clock &bull; Lahore Head Office
-          </span>
-          <div className="hrPunchClock">{currentTime}</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px', fontSize: '13px' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <MapPin size={14} /> Lahore HQ
-            </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Clock size={14} /> Shift: 09:00 AM – 06:00 PM
-            </span>
-            {isPunchedIn && todayRecord && (
-              <span style={{ background: '#fbf7ea', color: '#805f12', border: '1px solid #dccb9b', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
-                Checked in at {todayRecord.checkIn}
-              </span>
-            )}
-          </div>
+    <>
+      <HrPageHeader
+        eyebrow="Time & Attendance"
+        title="Daily Attendance &amp; Shifts"
+        subtitle="Biometric and web attendance log, shift status, correction requests, and holiday schedule."
+        actions={
+          <>
+            <button type="button" className="hrBtnSecondary" onClick={() => setShowRegModal(true)}>
+              <FileCheck size={14} /> Request Correction
+            </button>
+            <button
+              type="button"
+              className="hrBtnSecondary"
+              onClick={() => {
+                exportAttendanceToExcel(displayRecords);
+                notify('Attendance log exported to Excel.');
+              }}
+            >
+              <Download size={14} /> Excel
+            </button>
+            <button
+              type="button"
+              className="hrBtnSecondary"
+              onClick={() => {
+                exportAttendanceToPdf(displayRecords);
+                notify('Attendance PDF view opened.');
+              }}
+            >
+              <Printer size={14} /> PDF
+            </button>
+          </>
+        }
+        workspaceControls={workspaceControls}
+      />
+
+      {/* COMPACT LIVE SHIFT & CLOCK CONTROL BAR */}
+      <section className="hrDashIdentityBar" aria-label="Live attendance punch control">
+        <div className="hrDashUserInfo">
+          <strong>Daily Shift Clock · Lahore HQ</strong>
+          <span>Standard Working Shift: 09:00 AM – 06:00 PM · Biometric &amp; Portal Synced</span>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <div className="hrPunchControl">
+          <div className="hrPunchReadout">
+            <span>
+              {isPunchedIn && todayRecord
+                ? `Active Shift (In: ${todayRecord.checkIn})`
+                : todayRecord?.checkOut && todayRecord.checkOut !== '--:--'
+                  ? `Completed (${todayRecord.checkIn} – ${todayRecord.checkOut})`
+                  : 'Ready to Check In'}
+            </span>
+            <strong>{currentTime} PKT</strong>
+          </div>
           <button
             type="button"
-            className={`hrPunchBtn ${isPunchedIn ? 'punchedIn' : ''}`}
+            className={isPunchedIn ? 'hrBtnDanger' : 'hrBtnPrimary'}
             onClick={handlePunchToggle}
           >
             {isPunchedIn ? (
               <>
-                <LogOut size={16} /> Check Out (End Day)
+                <LogOut size={14} /> Check Out
               </>
             ) : (
               <>
-                <LogIn size={16} /> Check In (Start Day)
+                <LogIn size={14} /> Check In
               </>
             )}
           </button>
+        </div>
+      </section>
 
-          <button
-            type="button"
-            className="button secondary"
-            style={{ background: '#fbf8ed', color: '#152b43', border: '1px solid #dccb9b', padding: '10px 14px' }}
-            onClick={() => setShowRegModal(true)}
-          >
-            Fix Attendance (Missed Punch / WFH)
-          </button>
-        </div>
-      </div>
+      <HrMetricStrip
+        items={[
+          { label: 'Records Matched', value: displayRecords.length, hint: 'Filtered shift logs', tone: 'neutral' },
+          { label: 'Present / On Duty', value: presentCount, hint: 'On-time or WFH logged', tone: 'success' },
+          { label: 'Late Arrivals', value: lateCount, hint: 'Past grace threshold', tone: lateCount > 0 ? 'warning' : 'neutral' },
+          { label: 'Average Shift', value: `${avgHours} hrs`, hint: 'Mean recorded duration', tone: 'primary' },
+        ]}
+      />
 
-      {/* KPI METRICS */}
-      <div className="hrKpiGrid">
-        <div className="hrKpiCard kpiBlue">
-          <span className="hrKpiLabel">Total Work Days</span>
-          <span className="hrKpiValue">22 Days</span>
-          <span className="hrKpiSub">November 2026</span>
-        </div>
-        <div className="hrKpiCard kpiGreen">
-          <span className="hrKpiLabel">Present on Time</span>
-          <span className="hrKpiValue">19 Days</span>
-          <span className="hrKpiSub">91% Compliance</span>
-        </div>
-        <div className="hrKpiCard kpiAmber">
-          <span className="hrKpiLabel">Late / Grace Mark</span>
-          <span className="hrKpiValue">2 Days</span>
-          <span className="hrKpiSub">Grace Period Allowed</span>
-        </div>
-        <div className="hrKpiCard kpiPurple">
-          <span className="hrKpiLabel">Approved Overtime</span>
-          <span className="hrKpiValue">4.5 Hours</span>
-          <span className="hrKpiSub">Rate: 1.5x Hourly Rate</span>
-        </div>
-      </div>
+      <HrSubNav
+        tabs={[
+          { id: 'logs', label: 'Attendance Ledger', count: displayRecords.length },
+          { id: 'holidays', label: 'Gazetted Holidays', count: STATUTORY_HOLIDAYS.length },
+        ]}
+        activeTab={viewTab}
+        onChange={(id) => setViewTab(id as typeof viewTab)}
+      />
 
-      {/* ATTENDANCE LOG TABLE */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>
-              {isEmployeeOnly ? 'My Daily Attendance & In/Out Times' : 'Staff Daily Attendance & Shift Records'}
-            </h3>
-            <p>Daily in/out records, working hours, and shift status.</p>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {!isEmployeeOnly && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>Filter:</span>
+      {viewTab === 'logs' ? (
+        <section className="hrPanel">
+          <HrFilterToolbar
+            left={
+              <>
+                <div className="hrSearchField">
+                  <Search size={14} />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Search by employee, date, or location..."
+                  />
+                </div>
+                {!isEmployeeOnly && (
+                  <select
+                    className="hrSelectCompact"
+                    value={filterDept}
+                    onChange={(e) => {
+                      setFilterDept(e.target.value);
+                      setPage(1);
+                    }}
+                  >
+                    {departments.map((d) => (
+                      <option key={d} value={d}>
+                        {d === 'All' ? 'All Departments' : d}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <select
-                  value={filterDept}
-                  onChange={e => setFilterDept(e.target.value)}
-                  style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                  className="hrSelectCompact"
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPage(1);
+                  }}
                 >
-                  <option value="All">All Departments</option>
-                  <option value="Manufacturing">Manufacturing</option>
-                  <option value="Admin">Admin</option>
-                  <option value="Buying">Buying</option>
-                  <option value="Finance">Finance</option>
-                  <option value="HR">HR</option>
-                  <option value="Stock">Stock</option>
+                  <option value="All">All Statuses</option>
+                  <option value="Present">Present</option>
+                  <option value="Late">Late</option>
+                  <option value="Absent">Absent</option>
+                  <option value="Work From Home">Work From Home</option>
                 </select>
-              </div>
-            )}
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => {
-                exportAttendanceToExcel(displayRecords);
-                notify('Attendance sheet downloaded as Excel (.xlsx)');
-              }}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
-              title="Download Attendance Sheet as Excel (.xlsx)"
-            >
-              <Download size={13} /> Download Excel
-            </button>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => exportAttendanceToPdf(displayRecords)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
-              title="Download / Print Attendance Sheet (PDF)"
-            >
-              <Printer size={13} /> Download PDF
-            </button>
-          </div>
-        </div>
+              </>
+            }
+          />
 
-        <div className="hrTableContainer">
-          <table className="hrTable">
-            <thead>
-              <tr>
-                <th style={{ minWidth: '105px' }}>Date</th>
-                <th style={{ minWidth: '150px' }}>Staff Member</th>
-                <th style={{ minWidth: '140px' }}>Shift Time</th>
-                <th style={{ minWidth: '95px' }}>Check In</th>
-                <th style={{ minWidth: '95px' }}>Check Out</th>
-                <th style={{ minWidth: '105px' }}>Working Hours</th>
-                <th style={{ minWidth: '100px' }}>Timing Note</th>
-                <th style={{ minWidth: '95px' }}>Status</th>
-                <th style={{ minWidth: '110px' }}>Office Location</th>
-              </tr>
-            </thead>
-            <tbody>
-              {displayRecords.map(rec => (
-                <tr key={rec.id}>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <strong>{rec.date}</strong>
-                  </td>
-                  <td>
-                    <div>
-                      <strong>{rec.employeeName}</strong>
-                      <br />
-                      <small style={{ color: '#64748b' }}>{rec.employeeCode} &bull; {rec.department}</small>
-                    </div>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{rec.shift}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span style={{ fontWeight: 600, color: '#059669' }}>{rec.checkIn}</span>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span style={{ fontWeight: 600, color: rec.checkOut === '--:--' ? '#d97706' : '#1e293b' }}>
-                      {rec.checkOut}
-                    </span>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{rec.workingHours} hrs</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    {rec.lateMinutes > 0 && (
-                      <span style={{ color: '#dc2626', fontSize: '11px', display: 'block', fontWeight: 600 }}>
-                        Late: {rec.lateMinutes}m
-                      </span>
-                    )}
-                    {rec.overtimeHours > 0 && (
-                      <span style={{ color: '#059669', fontSize: '11px', display: 'block', fontWeight: 600 }}>
-                        OT: +{rec.overtimeHours}h
-                      </span>
-                    )}
-                    {rec.lateMinutes === 0 && rec.overtimeHours === 0 && (
-                      <span style={{ color: '#64748b', fontSize: '11px' }}>Standard</span>
-                    )}
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className={`hrBadge ${rec.status === 'Present' ? 'success' : rec.status === 'Late' ? 'warning' : 'neutral'}`}>
-                      {rec.status}
-                    </span>
-                  </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <small style={{ color: '#64748b' }}>{rec.location}</small>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* HOLIDAYS CALENDAR (PAKISTAN STATUTORY) */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead">
-          <div>
-            <h3>Official Corporate Holidays & Gazetted Days (2026-27)</h3>
-            <p>Approved corporate holiday list for ARG Textiles Lahore & Karachi sites.</p>
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
-          {[
-            { date: '25 Dec 2026', title: 'Quaid-e-Azam Day / Christmas', days: '1 Day', color: '#2563eb' },
-            { date: '05 Feb 2027', title: 'Kashmir Solidarity Day', days: '1 Day', color: '#059669' },
-            { date: '23 Mar 2027', title: 'Pakistan Resolution Day', days: '1 Day', color: '#7c3aed' },
-            { date: '21-23 Mar 2027', title: 'Eid-ul-Fitr (Tentative)', days: '3 Days', color: '#d97706' },
-            { date: '01 May 2027', title: 'Labour Day', days: '1 Day', color: '#e11d48' }
-          ].map(h => (
-            <div
-              key={h.title}
-              style={{
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
-                borderRadius: '14px',
-                padding: '16px',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                transition: 'all 0.2s ease',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="hrBadge info" style={{ fontSize: '10px' }}>{h.days}</span>
-                <Calendar size={14} style={{ color: h.color }} />
-              </div>
-              <h4 style={{ margin: '4px 0 2px 0', fontSize: '13px', color: '#0f172a', fontWeight: 700 }}>{h.title}</h4>
-              <small style={{ color: '#64748b', fontSize: '12px' }}>{h.date}</small>
+          {pagedRecords.length === 0 ? (
+            <HrEmptyState
+              title="No attendance logs found"
+              description="Adjust your filters or check in above to start logging attendance."
+            />
+          ) : (
+            <div className="hrTableWrap">
+              <table className="hrDataTable">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Shift</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th className="num">Hours</th>
+                    <th>Late</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagedRecords.map((rec) => (
+                    <tr key={rec.id}>
+                      <td className="nowrap"><strong>{rec.date}</strong></td>
+                      <td className="nowrap"><strong>{rec.employeeName}</strong></td>
+                      <td className="nowrap">{rec.department}</td>
+                      <td className="nowrap" style={{ color: 'var(--hr-muted)' }}>{rec.shift || 'Standard'}</td>
+                      <td className="nowrap"><span style={{ color: 'var(--hr-success)', fontWeight: 600 }}>{rec.checkIn}</span></td>
+                      <td className="nowrap"><strong>{rec.checkOut}</strong></td>
+                      <td className="nowrap num">{rec.workingHours}h</td>
+                      <td className="nowrap">
+                        {rec.lateMinutes > 0 ? (
+                          <span style={{ color: 'var(--hr-danger)', fontWeight: 600 }}>{rec.lateMinutes}m</span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className="nowrap" style={{ color: 'var(--hr-muted)' }}>{rec.location}</td>
+                      <td className="nowrap">
+                        <span
+                          className={`hrBadge ${
+                            rec.status === 'Present'
+                              ? 'success'
+                              : rec.status === 'Late'
+                                ? 'warning'
+                                : rec.status === 'Absent'
+                                  ? 'danger'
+                                  : 'info'
+                          }`}
+                        >
+                          {rec.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
-        </div>
-      </div>
+          )}
+
+          <HrPagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={displayRecords.length}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(next) => {
+              setPageSize(next);
+              setPage(1);
+            }}
+          />
+        </section>
+      ) : (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Official Corporate &amp; Gazetted Holidays (2026–27)</h3>
+              <p>Approved holiday calendar applicable across ARG Textiles Lahore &amp; Karachi operations.</p>
+            </div>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Occasion</th>
+                  <th>Category</th>
+                  <th>Duration</th>
+                </tr>
+              </thead>
+              <tbody>
+                {STATUTORY_HOLIDAYS.map((h) => (
+                  <tr key={h.title}>
+                    <td className="nowrap"><strong>{h.date}</strong></td>
+                    <td>{h.title}</td>
+                    <td><span className="hrBadge neutral">{h.type}</span></td>
+                    <td className="nowrap"><span className="hrBadge info">{h.days}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* REGULARIZATION MODAL */}
       {showRegModal && (
         <div className="hrModalOverlay" onClick={() => setShowRegModal(false)}>
-          <div className="hrModalContent" onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" onClick={(e) => e.stopPropagation()}>
             <form onSubmit={handleRegularizationSubmit}>
               <div className="hrModalHeader">
                 <h3>Attendance Regularization Request</h3>
-                <button type="button" onClick={() => setShowRegModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                  <X size={18} />
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowRegModal(false)}>
+                  <X size={16} />
                 </button>
               </div>
 
               <div className="hrModalBody">
                 <div className="hrFormGroup">
                   <label>Type of Request</label>
-                  <select value={regType} onChange={e => setRegType(e.target.value as any)}>
+                  <select value={regType} onChange={(e) => setRegType(e.target.value as typeof regType)}>
                     <option value="Missed Punch">Missed Biometric Punch (Machine error / Field trip)</option>
                     <option value="Work From Home">Approved Work From Home (WFH)</option>
                     <option value="On Duty">On Duty (Client / Supplier Plant Visit)</option>
@@ -416,17 +468,17 @@ export const AttendanceRosterTab: React.FC<Props> = ({
 
                 <div className="hrFormGroup">
                   <label>Date for Regularization</label>
-                  <input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} required />
+                  <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} required />
                 </div>
 
                 <div className="hrFormRow">
                   <div className="hrFormGroup">
                     <label>Actual In Time</label>
-                    <input type="text" value={actualCheckIn} onChange={e => setActualCheckIn(e.target.value)} />
+                    <input type="text" value={actualCheckIn} onChange={(e) => setActualCheckIn(e.target.value)} />
                   </div>
                   <div className="hrFormGroup">
                     <label>Actual Out Time</label>
-                    <input type="text" value={actualCheckOut} onChange={e => setActualCheckOut(e.target.value)} />
+                    <input type="text" value={actualCheckOut} onChange={(e) => setActualCheckOut(e.target.value)} />
                   </div>
                 </div>
 
@@ -435,7 +487,7 @@ export const AttendanceRosterTab: React.FC<Props> = ({
                   <textarea
                     rows={3}
                     value={regReason}
-                    onChange={e => setRegReason(e.target.value)}
+                    onChange={(e) => setRegReason(e.target.value)}
                     placeholder="Provide justification for missed punch or WFH approval..."
                     required
                   />
@@ -443,10 +495,10 @@ export const AttendanceRosterTab: React.FC<Props> = ({
               </div>
 
               <div className="hrModalFooter">
-                <button type="button" className="button secondary" onClick={() => setShowRegModal(false)}>
+                <button type="button" className="hrBtnSecondary" onClick={() => setShowRegModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary">
+                <button type="submit" className="hrBtnPrimary">
                   Submit to HR
                 </button>
               </div>
@@ -454,6 +506,6 @@ export const AttendanceRosterTab: React.FC<Props> = ({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

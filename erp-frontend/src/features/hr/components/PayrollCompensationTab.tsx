@@ -1,28 +1,27 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  DollarSign,
   Download,
   Printer,
   FileText,
   Play,
   CreditCard,
-  Building2,
-  Calendar,
-  X,
-  AlertCircle,
-  CheckCircle,
-  CheckCircle2,
   Clock,
-  Filter,
-  Check,
+  X,
+  CheckCircle2,
   Send,
-  RefreshCw,
-  Users,
-  XCircle
+  Search,
 } from 'lucide-react';
 import { SalarySlip, hrService } from '../hrService';
 import { api } from '../../../services/api';
 import { exportPayrollToExcel, exportPayrollToPdf, exportIndividualPayslipPdf } from '../exportUtils';
+import {
+  HrPageHeader,
+  HrMetricStrip,
+  HrSubNav,
+  HrFilterToolbar,
+  HrPagination,
+  HrEmptyState,
+} from './HrUiPrimitives';
 
 export interface SalaryAdvanceItem {
   id: number;
@@ -46,6 +45,7 @@ interface Props {
   onRefresh: () => void;
   notify: (msg: string) => void;
   currentUserId?: string;
+  workspaceControls?: React.ReactNode;
 }
 
 interface PayrollDashboardResponse {
@@ -80,7 +80,7 @@ const MONTH_OPTIONS = [
   'September',
   'October',
   'November',
-  'December'
+  'December',
 ];
 
 const DEPARTMENTS = [
@@ -90,7 +90,7 @@ const DEPARTMENTS = [
   'IT & Systems',
   'Quality Assurance',
   'Finance & Accounts',
-  'Human Resources'
+  'Human Resources',
 ];
 
 export const PayrollCompensationTab: React.FC<Props> = ({
@@ -98,12 +98,18 @@ export const PayrollCompensationTab: React.FC<Props> = ({
   currentRole,
   onRefresh,
   notify,
-  currentUserId = 'emp-001'
+  currentUserId = 'emp-001',
+  workspaceControls,
 }) => {
+  const [activeSubTab, setActiveSubTab] = useState<'slips' | 'advances'>('slips');
   const [selectedSlip, setSelectedSlip] = useState<SalarySlip | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [monthFilter, setMonthFilter] = useState('November');
   const [yearFilter, setYearFilter] = useState('2026');
   const [deptFilter, setDeptFilter] = useState('All Departments');
+  const [page, setPage] = useState(1);
+  const pageSize = 12;
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [dashboardData, setDashboardData] = useState<PayrollDashboardResponse | null>(null);
 
@@ -126,7 +132,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     currentRole === 'CFO' ||
     currentRole === 'CEO';
 
-  // Fetch advances from backend with local cache fallback
   const fetchAdvances = useCallback(async () => {
     let loadedFromApi = false;
     try {
@@ -134,7 +139,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
       const res = await api<SalaryAdvanceItem[]>('/api/hr/payroll/advances');
       if (Array.isArray(res) && res.length > 0) {
         setAdvances(res);
-        res.forEach(item => hrService.saveSalaryAdvance(item));
+        res.forEach((item) => hrService.saveSalaryAdvance(item));
         loadedFromApi = true;
       }
     } catch (err) {
@@ -146,14 +151,17 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     if (!loadedFromApi) {
       const local = (hrService.getSalaryAdvances() || []) as SalaryAdvanceItem[];
       if (isEmployeeOnly) {
-        setAdvances(local.filter(a =>
-          !a.employee_name ||
-          a.employee_name.toLowerCase().includes('tariq') ||
-          a.employee_name.toLowerCase().includes('khan') ||
-          a.employee_id === Number(currentUserId) ||
-          currentUserId.toLowerCase().includes('emp') ||
-          currentUserId.toLowerCase().includes('employee')
-        ));
+        setAdvances(
+          local.filter(
+            (a) =>
+              !a.employee_name ||
+              a.employee_name.toLowerCase().includes('tariq') ||
+              a.employee_name.toLowerCase().includes('khan') ||
+              a.employee_id === Number(currentUserId) ||
+              currentUserId.toLowerCase().includes('emp') ||
+              currentUserId.toLowerCase().includes('employee')
+          )
+        );
       } else {
         setAdvances(local);
       }
@@ -164,7 +172,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     fetchAdvances();
   }, [fetchAdvances]);
 
-  // Fetch dashboard summary for current selection from backend
   const fetchPayrollDashboard = useCallback(async () => {
     try {
       const qMonth = monthFilter === 'All Months' ? 'November' : monthFilter;
@@ -184,34 +191,42 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     fetchPayrollDashboard();
   }, [fetchPayrollDashboard]);
 
-  // Slips display list based on role, month, year, and department filters
-  const displaySlips = slips.filter(s => {
-    if (isEmployeeOnly) {
-      if (s.employeeId !== currentUserId && !s.slipNo?.toLowerCase().includes(currentUserId.toLowerCase())) {
+  const displaySlips = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return slips.filter((s) => {
+      if (isEmployeeOnly) {
+        if (s.employeeId !== currentUserId && !s.slipNo?.toLowerCase().includes(currentUserId.toLowerCase())) {
+          return false;
+        }
+      }
+      if (monthFilter !== 'All Months' && s.month?.toLowerCase() !== monthFilter.toLowerCase()) return false;
+      if (yearFilter && s.year !== Number(yearFilter)) return false;
+      if (deptFilter !== 'All Departments' && s.department !== deptFilter) return false;
+      if (
+        q &&
+        !s.employeeName.toLowerCase().includes(q) &&
+        !s.employeeCode.toLowerCase().includes(q) &&
+        !s.slipNo.toLowerCase().includes(q)
+      ) {
         return false;
       }
-    }
-    if (monthFilter !== 'All Months' && s.month?.toLowerCase() !== monthFilter.toLowerCase()) {
-      return false;
-    }
-    if (yearFilter && s.year !== Number(yearFilter)) {
-      return false;
-    }
-    if (deptFilter !== 'All Departments' && s.department !== deptFilter) {
-      return false;
-    }
-    return true;
-  });
+      return true;
+    });
+  }, [slips, isEmployeeOnly, currentUserId, monthFilter, yearFilter, deptFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(displaySlips.length / pageSize));
+  const pagedSlips = useMemo(
+    () => displaySlips.slice((page - 1) * pageSize, page * pageSize),
+    [displaySlips, page]
+  );
 
   const totalPayrollOutflow = displaySlips.reduce((acc, s) => acc + s.netSalary, 0);
   const totalTaxWithheld = displaySlips.reduce((acc, s) => acc + s.deductions.incomeTax, 0);
   const totalPF = displaySlips.reduce((acc, s) => acc + s.deductions.providentFund, 0);
 
-  // Current active payroll run status
   const currentRun = dashboardData?.run;
   const runStatus = currentRun?.status || (displaySlips.length > 0 ? displaySlips[0].status : 'Draft');
 
-  // Trigger monthly payroll generation
   const handleRunPayroll = async () => {
     const targetMonth = monthFilter === 'All Months' ? 'November' : monthFilter;
     const targetYear = Number(yearFilter) || 2026;
@@ -229,11 +244,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
         total_net: number;
       }>('/api/hr/payroll/generate', {
         method: 'POST',
-        body: JSON.stringify({
-          month: targetMonth,
-          year: targetYear,
-          department: targetDept
-        })
+        body: JSON.stringify({ month: targetMonth, year: targetYear, department: targetDept }),
       });
 
       if (res?.ok) {
@@ -244,7 +255,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
       await fetchPayrollDashboard();
       await onRefresh();
     } catch (error) {
-      // Local fallback calculation if backend error
       const nextSlips = hrService.generateMonthlyPayroll(targetMonth, targetYear);
       await api('/api/hr/portal-data/payroll', { method: 'PUT', body: JSON.stringify({ payload: nextSlips }) }).catch(() => null);
       notify(error instanceof Error ? `Payroll batch processed: ${error.message}` : `${targetMonth} ${targetYear} payroll calculated.`);
@@ -254,7 +264,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     }
   };
 
-  // Approve payroll run
   const handleApprovePayroll = async () => {
     if (!currentRun?.id) {
       notify('Please calculate the payroll run first before approving.');
@@ -264,7 +273,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     try {
       await api(`/api/hr/payroll/runs/${currentRun.id}/approve`, {
         method: 'POST',
-        body: JSON.stringify({ approval_notes: 'Approved by HR & Finance for disbursement.' })
+        body: JSON.stringify({ approval_notes: 'Approved by HR & Finance for disbursement.' }),
       });
       notify(`Payroll Run ${currentRun.run_number} (${monthFilter} ${yearFilter}) approved successfully.`);
       await fetchPayrollDashboard();
@@ -276,7 +285,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     }
   };
 
-  // Disburse salaries (mark paid)
   const handleDisbursePayroll = async () => {
     if (!currentRun?.id) {
       notify('No payroll batch found to disburse.');
@@ -286,7 +294,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     try {
       await api(`/api/hr/payroll/runs/${currentRun.id}/disburse`, {
         method: 'POST',
-        body: JSON.stringify({})
+        body: JSON.stringify({}),
       });
       notify(`Salaries for ${monthFilter} ${yearFilter} marked as Disbursed/Paid to bank accounts.`);
       await fetchPayrollDashboard();
@@ -298,7 +306,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     }
   };
 
-  // Apply for salary advance
   const handleAdvanceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!advanceReason.trim()) {
@@ -310,7 +317,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     const months = Math.max(1, Number(repaymentMonths));
     const monthlyDed = Math.round(amt / months);
 
-    // Create and save locally in hrService immediately so UI updates without delay
     const localAdv: SalaryAdvanceItem = {
       id: Date.now(),
       advance_no: `ADV-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -324,11 +330,11 @@ export const PayrollCompensationTab: React.FC<Props> = ({
       remaining_balance: amt,
       status: 'Pending Approval',
       requested_at: new Date().toISOString(),
-      approved_by: null
+      approved_by: null,
     };
 
     hrService.saveSalaryAdvance(localAdv);
-    setAdvances(prev => [localAdv, ...prev.filter(x => x.id !== localAdv.id)]);
+    setAdvances((prev) => [localAdv, ...prev.filter((x) => x.id !== localAdv.id)]);
     setShowAdvanceModal(false);
     setAdvanceReason('');
 
@@ -339,8 +345,8 @@ export const PayrollCompensationTab: React.FC<Props> = ({
         body: JSON.stringify({
           amount: amt,
           purpose: advanceReason.trim(),
-          repayment_months: months
-        })
+          repayment_months: months,
+        }),
       });
       if (res?.advance) {
         hrService.saveSalaryAdvance(res.advance);
@@ -355,7 +361,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
     }
   };
 
-  // Review / Action salary advance (HR & Finance)
   const handleAdvanceAction = async (advId: number, action: 'APPROVE' | 'DISBURSE' | 'REJECT') => {
     let remarks = '';
     if (action === 'REJECT') {
@@ -366,13 +371,19 @@ export const PayrollCompensationTab: React.FC<Props> = ({
 
     const newStatus = action === 'APPROVE' ? 'Approved' : action === 'DISBURSE' ? 'Disbursed' : 'Rejected';
     hrService.updateSalaryAdvanceStatus(advId, newStatus, 'HR Officer');
-    setAdvances(prev => prev.map(a => a.id === advId ? { ...a, status: newStatus as any, approved_by: action === 'APPROVE' ? 'HR Officer' : a.approved_by } : a));
+    setAdvances((prev) =>
+      prev.map((a) =>
+        a.id === advId
+          ? { ...a, status: newStatus as SalaryAdvanceItem['status'], approved_by: action === 'APPROVE' ? 'HR Officer' : a.approved_by }
+          : a
+      )
+    );
 
     setIsProcessing(true);
     try {
       await api(`/api/hr/payroll/advances/${advId}`, {
         method: 'PATCH',
-        body: JSON.stringify({ action, remarks })
+        body: JSON.stringify({ action, remarks }),
       });
       notify(`Salary advance #${advId} updated: ${newStatus}.`);
     } catch {
@@ -385,617 +396,439 @@ export const PayrollCompensationTab: React.FC<Props> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* PAYROLL KPI STATS */}
-      <div className="hrKpiGrid">
-        <div className="hrKpiCard kpiBlue">
-          <span className="hrKpiLabel">
-            {isEmployeeOnly ? 'My Last Net Salary' : 'Monthly Net Payroll Outflow'}
-          </span>
-          <span className="hrKpiValue">
-            PKR {isEmployeeOnly
-              ? (displaySlips[0]?.netSalary ? displaySlips[0].netSalary.toLocaleString() : '139,653')
-              : (dashboardData?.total_net ? dashboardData.total_net.toLocaleString() : totalPayrollOutflow.toLocaleString())}
-          </span>
-          <span className="hrKpiSub">
-            {monthFilter === 'All Months' ? 'All Months' : `${monthFilter} ${yearFilter}`} &bull; Direct Bank Transfer
-          </span>
-        </div>
-
-        <div className="hrKpiCard kpiGreen">
-          <span className="hrKpiLabel">Batch Disbursement Status</span>
-          <span className="hrKpiValue" style={{ fontSize: '18px', textTransform: 'capitalize' }}>
-            {runStatus}
-          </span>
-          <span className="hrKpiSub">
-            {currentRun?.paid_at
-              ? `Disbursed on ${new Date(currentRun.paid_at).toLocaleDateString()}`
-              : currentRun?.approved_at
-              ? `Approved on ${new Date(currentRun.approved_at).toLocaleDateString()}`
-              : 'Disburses 1st of every month'}
-          </span>
-        </div>
-
-        <div className="hrKpiCard kpiAmber">
-          <span className="hrKpiLabel">Income Tax Withheld (FBR)</span>
-          <span className="hrKpiValue">
-            PKR {isEmployeeOnly
-              ? (displaySlips[0]?.deductions?.incomeTax ? displaySlips[0].deductions.incomeTax.toLocaleString() : '4,250')
-              : (dashboardData?.total_deductions ? Math.round(dashboardData.total_deductions * 0.4).toLocaleString() : totalTaxWithheld.toLocaleString())}
-          </span>
-          <span className="hrKpiSub">Statutory FBR progressive withholding</span>
-        </div>
-
-        <div className="hrKpiCard kpiPurple">
-          <span className="hrKpiLabel">Provident Fund (PF - 8.33%)</span>
-          <span className="hrKpiValue">
-            PKR {isEmployeeOnly
-              ? (displaySlips[0]?.deductions?.providentFund ? displaySlips[0].deductions.providentFund.toLocaleString() : '7,497')
-              : (totalPF > 0 ? totalPF.toLocaleString() : '8.33% Monthly')}
-          </span>
-          <span className="hrKpiSub">Matched 100% by ARG Textiles</span>
-        </div>
-      </div>
-
-      {/* ACTION & FILTER BAR */}
-      <div className="hrSectionCard" style={{ padding: '16px 20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px' }}>Monthly Salary & Payslip Manager</h3>
-              {currentRun && (
-                <span
-                  className={`hrBadge ${
-                    currentRun.status === 'Paid'
-                      ? 'success'
-                      : currentRun.status === 'Approved'
-                      ? 'info'
-                      : 'warning'
-                  }`}
-                  style={{ fontSize: '11px' }}
-                >
-                  Run: {currentRun.status}
-                </span>
-              )}
-            </div>
-            <p style={{ margin: '3px 0 0', fontSize: '13px', color: '#64748b' }}>
-              Integrated backend payroll: daily check-in attendance, approved unpaid leaves, FBR tax, and provident fund.
-            </p>
-          </div>
-
-          {/* Action buttons */}
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="button secondary"
-              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              onClick={() => setShowAdvanceModal(true)}
-            >
-              <CreditCard size={15} /> Apply for Salary Advance
+    <>
+      <HrPageHeader
+        eyebrow="Compensation & Payroll"
+        title="Salary &amp; Monthly Payslips"
+        subtitle="Integrated payroll runs, statutory tax/PF deductions, monthly slips, and advance loans."
+        actions={
+          <>
+            <button type="button" className="hrBtnSecondary" onClick={() => setShowAdvanceModal(true)}>
+              <CreditCard size={14} /> Apply Salary Advance
             </button>
-
             {isFinanceOrHR && (
               <>
-                <button
-                  type="button"
-                  className="button primary"
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-                  onClick={handleRunPayroll}
-                  disabled={isProcessing}
-                >
-                  <Play size={15} />
-                  {isProcessing ? 'Processing…' : 'Calculate & Run Payroll'}
+                <button type="button" className="hrBtnPrimary" onClick={handleRunPayroll} disabled={isProcessing}>
+                  <Play size={14} /> {isProcessing ? 'Processing…' : 'Calculate Payroll'}
                 </button>
-
                 {currentRun && (currentRun.status === 'Draft' || currentRun.status === 'Pending Review' || currentRun.status === 'Generated') && (
-                  <button
-                    type="button"
-                    className="button"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      background: '#15803d',
-                      color: '#ffffff',
-                      borderColor: '#166534'
-                    }}
-                    onClick={handleApprovePayroll}
-                    disabled={isProcessing}
-                    title="Approve calculated payroll batch for disbursement"
-                  >
-                    <CheckCircle2 size={15} /> Approve Payroll Run
+                  <button type="button" className="hrBtnSecondary" onClick={handleApprovePayroll} disabled={isProcessing}>
+                    <CheckCircle2 size={14} /> Approve Run
                   </button>
                 )}
-
                 {currentRun && currentRun.status === 'Approved' && (
-                  <button
-                    type="button"
-                    className="button"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      background: '#0284c7',
-                      color: '#ffffff',
-                      borderColor: '#0369a1'
-                    }}
-                    onClick={handleDisbursePayroll}
-                    disabled={isProcessing}
-                    title="Mark batch as paid and direct bank transfer confirmed"
-                  >
-                    <DollarSign size={15} /> Disburse Salaries (Mark Paid)
+                  <button type="button" className="hrBtnPrimary" onClick={handleDisbursePayroll} disabled={isProcessing}>
+                    <Send size={14} /> Disburse Salaries
                   </button>
                 )}
               </>
             )}
-          </div>
-        </div>
+          </>
+        }
+        workspaceControls={workspaceControls}
+      />
 
-        {/* Filters Controls */}
-        <div style={{ display: 'flex', gap: '12px', marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #e2e8f0', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#64748b' }}>
-            <Filter size={14} /> Filter Period:
-          </div>
+      <HrMetricStrip
+        items={[
+          {
+            label: isEmployeeOnly ? 'Latest Net Salary' : 'Monthly Net Outflow',
+            value: `PKR ${
+              isEmployeeOnly
+                ? (displaySlips[0]?.netSalary ? displaySlips[0].netSalary.toLocaleString() : '139,653')
+                : (dashboardData?.total_net ? dashboardData.total_net.toLocaleString() : totalPayrollOutflow.toLocaleString())
+            }`,
+            hint: `${monthFilter} ${yearFilter} · Direct Bank Transfer`,
+            tone: 'primary',
+          },
+          {
+            label: 'Payroll Batch Status',
+            value: runStatus,
+            hint: currentRun?.paid_at
+              ? `Disbursed ${new Date(currentRun.paid_at).toLocaleDateString()}`
+              : currentRun?.approved_at
+                ? `Approved ${new Date(currentRun.approved_at).toLocaleDateString()}`
+                : 'Disburses 1st of month',
+            tone: runStatus === 'Paid' ? 'success' : 'neutral',
+          },
+          {
+            label: 'Income Tax Withheld',
+            value: `PKR ${totalTaxWithheld.toLocaleString()}`,
+            hint: 'FBR Sec 149 withholding',
+            tone: 'neutral',
+          },
+          {
+            label: 'Provident Fund (8.33%)',
+            value: `PKR ${totalPF.toLocaleString()}`,
+            hint: 'Employee & employer matched',
+            tone: 'success',
+          },
+        ]}
+      />
 
-          <div>
-            <select
-              value={monthFilter}
-              onChange={e => setMonthFilter(e.target.value)}
-              style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-            >
-              {MONTH_OPTIONS.map(m => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-          </div>
+      <HrSubNav
+        tabs={[
+          { id: 'slips', label: 'Salary Slips Register', count: displaySlips.length },
+          { id: 'advances', label: 'Salary Advances & Loans', count: advances.length },
+        ]}
+        activeTab={activeSubTab}
+        onChange={(id) => setActiveSubTab(id as typeof activeSubTab)}
+        rightSlot={
+          currentRun ? <span className="hrBadge info">Run {currentRun.run_number}: {currentRun.status}</span> : undefined
+        }
+      />
 
-          <div>
-            <select
-              value={yearFilter}
-              onChange={e => setYearFilter(e.target.value)}
-              style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-            >
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
-            </select>
-          </div>
+      {activeSubTab === 'slips' ? (
+        <section className="hrPanel">
+          <HrFilterToolbar
+            left={
+              <>
+                <div className="hrSearchField">
+                  <Search size={14} />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Search employee name, code, or slip ref..."
+                  />
+                </div>
+                <select
+                  className="hrSelectCompact"
+                  value={monthFilter}
+                  onChange={(e) => {
+                    setMonthFilter(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  {MONTH_OPTIONS.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+                <select
+                  className="hrSelectCompact"
+                  value={yearFilter}
+                  onChange={(e) => {
+                    setYearFilter(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="2026">2026</option>
+                  <option value="2025">2025</option>
+                </select>
+                {!isEmployeeOnly && (
+                  <select
+                    className="hrSelectCompact"
+                    value={deptFilter}
+                    onChange={(e) => {
+                      setDeptFilter(e.target.value);
+                      setPage(1);
+                    }}
+                  >
+                    {DEPARTMENTS.map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                )}
+              </>
+            }
+            right={
+              <>
+                <button
+                  type="button"
+                  className="hrBtnSecondary hrBtnSm"
+                  onClick={() => {
+                    exportPayrollToExcel(displaySlips);
+                    notify('Payroll register exported to Excel.');
+                  }}
+                >
+                  <Download size={13} /> Excel
+                </button>
+                <button
+                  type="button"
+                  className="hrBtnSecondary hrBtnSm"
+                  onClick={() => {
+                    exportPayrollToPdf(displaySlips);
+                    notify('Payroll PDF report opened.');
+                  }}
+                >
+                  <Printer size={13} /> PDF
+                </button>
+              </>
+            }
+          />
 
-          {!isEmployeeOnly && (
-            <div>
-              <select
-                value={deptFilter}
-                onChange={e => setDeptFilter(e.target.value)}
-                style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
-              >
-                {DEPARTMENTS.map(d => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </select>
+          {pagedSlips.length === 0 ? (
+            <HrEmptyState
+              title="No salary slips match selection"
+              description="Try changing the month filter or trigger a payroll calculation."
+            />
+          ) : (
+            <div className="hrTableWrap">
+              <table className="hrDataTable">
+                <thead>
+                  <tr>
+                    <th>Slip Ref</th>
+                    <th>Employee</th>
+                    <th>Period</th>
+                    <th>Attendance</th>
+                    <th className="num">Gross Pay</th>
+                    <th className="num">Tax &amp; Deductions</th>
+                    <th className="num">Net Payable</th>
+                    <th>Status</th>
+                    <th>Payslip</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagedSlips.map((s) => (
+                    <tr key={s.id}>
+                      <td className="nowrap"><strong>{s.slipNo}</strong></td>
+                      <td>
+                        <strong>{s.employeeName}</strong>
+                        <div style={{ fontSize: 11, color: 'var(--hr-muted)' }}>
+                          {s.employeeCode} · {s.department}
+                        </div>
+                      </td>
+                      <td className="nowrap">{s.month} {s.year}</td>
+                      <td className="nowrap">
+                        <span>{s.payableDays ?? 30}/30d</span>
+                        {s.unpaidLeaveDays ? (
+                          <span style={{ color: 'var(--hr-danger)', fontSize: 11, marginLeft: 5 }}>({s.unpaidLeaveDays}d LWP)</span>
+                        ) : null}
+                      </td>
+                      <td className="nowrap num">PKR {s.grossPay.toLocaleString()}</td>
+                      <td className="nowrap num" style={{ color: 'var(--hr-danger)' }}>
+                        - PKR {s.totalDeductions.toLocaleString()}
+                      </td>
+                      <td className="nowrap num">
+                        <strong style={{ color: 'var(--hr-primary)' }}>PKR {s.netSalary.toLocaleString()}</strong>
+                      </td>
+                      <td className="nowrap">
+                        <span className={`hrBadge ${s.status === 'Paid' ? 'success' : s.status === 'Approved' ? 'info' : 'warning'}`}>
+                          {s.status}
+                        </span>
+                      </td>
+                      <td className="nowrap">
+                        <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => setSelectedSlip(s)}>
+                          <FileText size={12} /> View Slip
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
 
-          <div style={{ marginLeft: 'auto', fontSize: '12px', color: '#64748b' }}>
-            Showing <strong>{displaySlips.length}</strong> {displaySlips.length === 1 ? 'payslip' : 'payslips'}
-          </div>
-        </div>
-      </div>
-
-      {/* SALARY SLIPS REGISTER */}
-      <div className="hrSectionCard">
-        <div className="hrSectionHead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-          <div>
-            <h3>{isEmployeeOnly ? 'My Official Monthly Salary Slips' : 'Company Monthly Salary Slips Register'}</h3>
-            <p>Click on any slip to view, print, or download the formal salary document.</p>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => {
-                if (displaySlips.length === 0) {
-                  notify('No salary slips available in the current view to export.');
-                  return;
-                }
-                exportPayrollToExcel(displaySlips, `payroll_sheet_${monthFilter}_${yearFilter}.xlsx`);
-                notify(`Salary sheet for ${monthFilter} ${yearFilter} downloaded as Excel (.xlsx)`);
-              }}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
-              title="Download Salary Sheet as Excel (.xlsx)"
-            >
-              <Download size={13} /> Download Excel
-            </button>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => {
-                if (displaySlips.length === 0) {
-                  notify('No salary slips available in the current view to export.');
-                  return;
-                }
-                exportPayrollToPdf(displaySlips, `Official Monthly Payroll Register — ${monthFilter} ${yearFilter}`);
-              }}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
-              title="Download / Print Salary Register (PDF)"
-            >
-              <Printer size={13} /> Download PDF
-            </button>
-          </div>
-        </div>
-
-        <div className="hrTableContainer">
-          <table className="hrTable">
-            <thead>
-              <tr>
-                <th style={{ minWidth: '95px' }}>Slip No</th>
-                <th style={{ minWidth: '150px' }}>Employee</th>
-                <th style={{ minWidth: '100px' }}>Month & Year</th>
-                <th style={{ minWidth: '90px' }}>Payable Days</th>
-                <th style={{ minWidth: '110px' }}>Gross Pay</th>
-                <th style={{ minWidth: '110px' }}>Tax Deduction</th>
-                <th style={{ minWidth: '110px' }}>Provident Fund</th>
-                <th style={{ minWidth: '120px' }}>Net Payable</th>
-                <th style={{ minWidth: '85px' }}>Status</th>
-                <th style={{ minWidth: '110px' }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {displaySlips.length === 0 ? (
-                <tr>
-                  <td colSpan={10} style={{ textAlign: 'center', padding: '36px 16px', color: '#64748b' }}>
-                    <div style={{ maxWidth: '420px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                      <AlertCircle size={24} style={{ color: '#94a3b8' }} />
-                      <div style={{ fontWeight: 600, color: '#334155' }}>
-                        No salary slips found for {monthFilter} {yearFilter}
-                      </div>
-                      <p style={{ margin: 0, fontSize: '13px' }}>
-                        {isFinanceOrHR
-                          ? 'Click "Calculate & Run Payroll" above to generate slips automatically from employee attendance punches and approved leaves.'
-                          : 'Your monthly salary slip will appear here once processed by HR & Finance.'}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                displaySlips.map(s => (
-                  <tr key={s.id}>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <strong style={{ color: '#123f91' }}>{s.slipNo}</strong>
-                    </td>
-                    <td>
-                      <strong>{s.employeeName}</strong>
-                      <br />
-                      <small style={{ color: '#64748b' }}>{s.employeeCode} &bull; {s.designation}</small>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      {s.month} {s.year}
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap', textAlign: 'center' }}>
-                      <strong>{s.payableDays ?? 30}</strong> / 30
-                      {s.unpaidLeaveDays && s.unpaidLeaveDays > 0 ? (
-                        <div style={{ fontSize: '11px', color: '#dc2626' }}>({s.unpaidLeaveDays}d unpaid)</div>
-                      ) : null}
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>PKR {s.grossPay.toLocaleString()}</td>
-                    <td style={{ color: '#dc2626', whiteSpace: 'nowrap' }}>- PKR {s.deductions.incomeTax.toLocaleString()}</td>
-                    <td style={{ color: '#64748b', whiteSpace: 'nowrap' }}>- PKR {s.deductions.providentFund.toLocaleString()}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <strong style={{ color: '#059669', fontSize: '14px' }}>PKR {s.netSalary.toLocaleString()}</strong>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <span className={`hrBadge ${s.status === 'Paid' ? 'success' : s.status === 'Approved' ? 'info' : 'warning'}`}>
-                        {s.status}
-                      </span>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <button
-                        type="button"
-                        className="button primary"
-                        style={{ padding: '4px 10px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}
-                        onClick={() => setSelectedSlip(s)}
-                      >
-                        <FileText size={12} /> View Payslip
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* SALARY ADVANCE & LOAN REQUESTS REGISTER */}
-      <div className="hrSectionCard" style={{ marginTop: '20px' }}>
-        <div className="hrSectionHead" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <CreditCard size={18} style={{ color: '#0284c7' }} />
-              <h3 style={{ margin: 0 }}>
-                {isEmployeeOnly ? 'My Salary Advance & Loan Requests' : 'Salary Advance & Loan Requests (HR Approval Queue)'}
-              </h3>
-              {!isEmployeeOnly && (
-                <span className="hrBadge warning" style={{ fontSize: '11px' }}>
-                  {advances.filter(a => a.status === 'Pending Approval').length} Pending
-                </span>
-              )}
+          <HrPagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={displaySlips.length}
+            pageSize={pageSize}
+            onPageChange={setPage}
+          />
+        </section>
+      ) : (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Salary Advances &amp; Emergency Loans</h3>
+              <p>Track advance applications, installment deductions, and disbursement approvals.</p>
             </div>
-            <p style={{ margin: '3px 0 0', fontSize: '13px', color: '#64748b' }}>
-              {isEmployeeOnly
-                ? 'Official record of your requested salary advances, approved tenures, monthly payroll deductions, and loan balances.'
-                : 'Review employee emergency advance applications, endorse repayment terms, and disburse approved funds.'}
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={fetchAdvances}
-              disabled={loadingAdvances}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
-              title="Refresh Advance Requests"
-            >
-              <RefreshCw size={13} className={loadingAdvances ? 'animate-spin' : ''} /> Refresh
-            </button>
-            <button
-              type="button"
-              className="button primary"
-              onClick={() => setShowAdvanceModal(true)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 11px', fontSize: '12px' }}
-            >
-              <CreditCard size={13} /> Apply for Salary Advance
+            <button type="button" className="hrBtnPrimary hrBtnSm" onClick={() => setShowAdvanceModal(true)}>
+              Apply for Advance
             </button>
           </div>
-        </div>
 
-        <div className="hrTableContainer">
-          <table className="hrTable">
-            <thead>
-              <tr>
-                <th style={{ minWidth: '95px' }}>Advance No</th>
-                {!isEmployeeOnly && <th style={{ minWidth: '150px' }}>Employee & Dept</th>}
-                <th style={{ minWidth: '110px' }}>Amount (PKR)</th>
-                <th style={{ minWidth: '180px' }}>Purpose / Reason</th>
-                <th style={{ minWidth: '130px' }}>Repayment Plan</th>
-                <th style={{ minWidth: '110px' }}>Remaining Balance</th>
-                <th style={{ minWidth: '100px' }}>Requested On</th>
-                <th style={{ minWidth: '110px' }}>Status</th>
-                <th style={{ minWidth: '130px' }}>{isEmployeeOnly ? 'Approved By' : 'Actions'}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {advances.length === 0 ? (
-                <tr>
-                  <td colSpan={isEmployeeOnly ? 8 : 9} style={{ textAlign: 'center', padding: '36px 16px', color: '#64748b' }}>
-                    <div style={{ maxWidth: '420px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                      <AlertCircle size={24} style={{ color: '#94a3b8' }} />
-                      <div style={{ fontWeight: 600, color: '#334155' }}>
-                        {isEmployeeOnly ? 'No salary advance requests found' : 'No salary advance requests in queue'}
-                      </div>
-                      <p style={{ margin: 0, fontSize: '13px' }}>
-                        {isEmployeeOnly
-                          ? 'You have not submitted any salary advance or emergency loan requests. Click "Apply for Salary Advance" above if you require emergency funds.'
-                          : 'No staff members have submitted emergency advance requests matching the current filters.'}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                advances.map(a => {
-                  const isPending = a.status === 'Pending Approval';
-                  const isApproved = a.status === 'Approved';
-                  const isDisbursed = a.status === 'Disbursed';
-                  const isRejected = a.status === 'Rejected';
-
-                  return (
+          {loadingAdvances ? (
+            <div style={{ padding: 24, textAlign: 'center', color: 'var(--hr-muted)' }}>Loading salary advances…</div>
+          ) : advances.length === 0 ? (
+            <HrEmptyState
+              title="No salary advances recorded"
+              description="Submit an emergency salary advance request to start a repayment plan."
+            />
+          ) : (
+            <div className="hrTableWrap">
+              <table className="hrDataTable">
+                <thead>
+                  <tr>
+                    <th>Advance Ref</th>
+                    <th>Employee</th>
+                    <th className="num">Amount</th>
+                    <th>Installment Plan</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                    {isFinanceOrHR && <th>Review</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {advances.map((a) => (
                     <tr key={a.id}>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        <strong style={{ color: '#0284c7' }}>{a.advance_no || `ADV-${a.id}`}</strong>
+                      <td className="nowrap"><strong>{a.advance_no}</strong></td>
+                      <td>
+                        <strong>{a.employee_name}</strong>
+                        <div style={{ fontSize: 11, color: 'var(--hr-muted)' }}>{a.department}</div>
                       </td>
-                      {!isEmployeeOnly && (
-                        <td>
-                          <strong>{a.employee_name}</strong>
-                          <br />
-                          <small style={{ color: '#64748b' }}>{a.department}</small>
-                        </td>
-                      )}
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        <strong style={{ color: '#0f172a' }}>PKR {a.amount.toLocaleString()}</strong>
+                      <td className="nowrap num"><strong>PKR {Number(a.amount).toLocaleString()}</strong></td>
+                      <td className="nowrap">
+                        {a.repayment_months} mo · PKR {Number(a.monthly_deduction).toLocaleString()}/mo
                       </td>
-                      <td style={{ maxWidth: '240px', fontSize: '12px' }}>
-                        <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', lineClamp: 2 }}>
-                          {a.purpose}
-                        </div>
-                      </td>
-                      <td style={{ whiteSpace: 'nowrap', fontSize: '12px' }}>
-                        <div><strong>{a.repayment_months} Months</strong></div>
-                        <small style={{ color: '#64748b' }}>PKR {a.monthly_deduction.toLocaleString()}/mo</small>
-                      </td>
-                      <td style={{ whiteSpace: 'nowrap', color: '#b91c1c', fontWeight: 600 }}>
-                        PKR {a.remaining_balance.toLocaleString()}
-                      </td>
-                      <td style={{ whiteSpace: 'nowrap', fontSize: '12px', color: '#64748b' }}>
-                        {a.requested_at ? new Date(a.requested_at).toLocaleDateString() : 'Recent'}
-                      </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
+                      <td style={{ minWidth: 180, maxWidth: 280 }}>{a.purpose}</td>
+                      <td className="nowrap">
                         <span
                           className={`hrBadge ${
-                            isDisbursed
+                            a.status === 'Disbursed' || a.status === 'Approved'
                               ? 'success'
-                              : isApproved
-                              ? 'info'
-                              : isRejected
-                              ? 'danger'
-                              : 'warning'
+                              : a.status === 'Rejected'
+                                ? 'danger'
+                                : 'warning'
                           }`}
-                          style={{ fontSize: '11px' }}
                         >
                           {a.status}
                         </span>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        {isEmployeeOnly ? (
-                          <span style={{ fontSize: '12px', color: '#64748b' }}>
-                            {a.approved_by ? `Approved by ${a.approved_by}` : isRejected ? 'Rejected by HR' : 'Pending Review'}
-                          </span>
-                        ) : (
-                          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                            {isPending && (
+                      {isFinanceOrHR && (
+                        <td className="nowrap">
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            {a.status === 'Pending Approval' && (
                               <>
                                 <button
                                   type="button"
-                                  className="button primary"
+                                  className="hrBtnPrimary hrBtnSm"
                                   disabled={isProcessing}
                                   onClick={() => handleAdvanceAction(a.id, 'APPROVE')}
-                                  style={{ padding: '3px 8px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', background: '#16a34a', borderColor: '#15803d' }}
-                                  title="Approve Salary Advance"
                                 >
-                                  <CheckCircle2 size={12} /> Approve
+                                  Approve
                                 </button>
                                 <button
                                   type="button"
-                                  className="button secondary"
+                                  className="hrBtnDanger hrBtnSm"
                                   disabled={isProcessing}
                                   onClick={() => handleAdvanceAction(a.id, 'REJECT')}
-                                  style={{ padding: '3px 8px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#dc2626', borderColor: '#fca5a5' }}
-                                  title="Reject Salary Advance"
                                 >
-                                  <XCircle size={12} /> Reject
+                                  Decline
                                 </button>
                               </>
                             )}
-                            {isApproved && (
+                            {a.status === 'Approved' && (
                               <button
                                 type="button"
-                                className="button primary"
+                                className="hrBtnSecondary hrBtnSm"
                                 disabled={isProcessing}
                                 onClick={() => handleAdvanceAction(a.id, 'DISBURSE')}
-                                style={{ padding: '3px 8px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', background: '#0284c7', borderColor: '#0369a1' }}
-                                title="Disburse Funds via Bank Transfer"
                               >
-                                <DollarSign size={12} /> Disburse
+                                Disburse
                               </button>
                             )}
-                            {isDisbursed && (
-                              <span style={{ fontSize: '11px', color: '#059669', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                <Check size={12} /> Active in Payroll
-                              </span>
-                            )}
-                            {isRejected && (
-                              <span style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
-                                Declined
+                            {(a.status === 'Disbursed' || a.status === 'Rejected') && (
+                              <span style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>
+                                {a.approved_by || 'Closed'}
                               </span>
                             )}
                           </div>
-                        )}
-                      </td>
+                        </td>
+                      )}
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* MODAL: FORMAL SALARY SLIP VIEW & PRINT */}
       {selectedSlip && (
         <div className="hrModalOverlay" onClick={() => setSelectedSlip(null)}>
-          <div className="hrModalContent" style={{ maxWidth: '800px' }} onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" style={{ maxWidth: '800px' }} onClick={(e) => e.stopPropagation()}>
             <div className="hrModalHeader">
-              <h3>Official Salary Slip &mdash; {selectedSlip.month} {selectedSlip.year}</h3>
-              <button type="button" onClick={() => setSelectedSlip(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                <X size={18} />
+              <h3>Official Salary Slip — {selectedSlip.month} {selectedSlip.year}</h3>
+              <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setSelectedSlip(null)}>
+                <X size={16} />
               </button>
             </div>
 
             <div className="hrModalBody">
               <div className="hrPayslipPaper">
-                {/* Header */}
                 <div className="hrPayslipHeader">
                   <div>
                     <h2>ARG TEXTILES (PVT) LIMITED</h2>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--hr-muted)' }}>
                       Plot 42-B, Industrial Estate, Kot Lakhpat, Lahore, Pakistan
                     </p>
-                    <p style={{ margin: '2px 0 0', fontSize: '11px', color: '#64748b' }}>
-                      NTN: 4829102-4 &bull; STRN: 03-05-9999-123-45
+                    <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--hr-muted)' }}>
+                      NTN: 4829102-4 · STRN: 03-05-9999-123-45
                     </p>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <span className="hrBadge info" style={{ fontSize: '12px' }}>CONFIDENTIAL</span>
-                    <h3 style={{ margin: '6px 0 0', fontSize: '14px', color: '#152b43' }}>
-                      PAYSLIP &mdash; {selectedSlip.month.toUpperCase()} {selectedSlip.year}
-                    </h3>
-                    <small style={{ color: '#64748b' }}>Slip Ref: {selectedSlip.slipNo}</small>
+                    <span className="hrBadge info">CONFIDENTIAL</span>
+                    <h4 style={{ margin: '6px 0 0', fontSize: 14 }}>
+                      PAYSLIP — {selectedSlip.month.toUpperCase()} {selectedSlip.year}
+                    </h4>
+                    <small style={{ color: 'var(--hr-muted)' }}>Slip Ref: {selectedSlip.slipNo}</small>
                   </div>
                 </div>
 
-                {/* Employee Meta Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', background: '#f8fafc', padding: '12px 14px', borderRadius: '6px', fontSize: '12px', marginBottom: '14px' }}>
-                  <div>
-                    <span style={{ color: '#64748b' }}>Employee Name:</span> <strong>{selectedSlip.employeeName}</strong>
+                <div className="hrKvGrid" style={{ marginBottom: 14 }}>
+                  <div className="hrKvItem">
+                    <span>Employee Name</span>
+                    <strong>{selectedSlip.employeeName}</strong>
                   </div>
-                  <div>
-                    <span style={{ color: '#64748b' }}>Designation:</span> <strong>{selectedSlip.designation}</strong>
+                  <div className="hrKvItem">
+                    <span>Designation</span>
+                    <strong>{selectedSlip.designation}</strong>
                   </div>
-                  <div>
-                    <span style={{ color: '#64748b' }}>Employee Code:</span> <strong>{selectedSlip.employeeCode}</strong>
+                  <div className="hrKvItem">
+                    <span>Employee Code</span>
+                    <strong>{selectedSlip.employeeCode}</strong>
                   </div>
-                  <div>
-                    <span style={{ color: '#64748b' }}>Department:</span> <strong>{selectedSlip.department}</strong>
+                  <div className="hrKvItem">
+                    <span>Department</span>
+                    <strong>{selectedSlip.department}</strong>
                   </div>
-                  <div>
-                    <span style={{ color: '#64748b' }}>Bank & Account:</span> <strong>{selectedSlip.bankName} - {selectedSlip.accountNo}</strong>
+                  <div className="hrKvItem">
+                    <span>Bank &amp; Account</span>
+                    <strong>{selectedSlip.bankName} · {selectedSlip.accountNo}</strong>
                   </div>
-                  <div>
-                    <span style={{ color: '#64748b' }}>Payment Mode:</span> <strong>{selectedSlip.paymentMethod}</strong>
-                  </div>
-                </div>
-
-                {/* Attendance & Work Summary Banner */}
-                <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '6px', padding: '10px 14px', marginBottom: '16px', fontSize: '12px' }}>
-                  <div style={{ fontWeight: 600, color: '#0369a1', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Clock size={13} /> Monthly Attendance & Biometric Turnstile Reconciliation:
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px', textAlign: 'center' }}>
-                    <div style={{ background: '#ffffff', padding: '6px', borderRadius: '4px', border: '1px solid #e0f2fe' }}>
-                      <div style={{ color: '#64748b', fontSize: '10px' }}>Total Days</div>
-                      <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '13px' }}>30</div>
-                    </div>
-                    <div style={{ background: '#ffffff', padding: '6px', borderRadius: '4px', border: '1px solid #e0f2fe' }}>
-                      <div style={{ color: '#64748b', fontSize: '10px' }}>Present Days</div>
-                      <div style={{ fontWeight: 700, color: '#059669', fontSize: '13px' }}>{selectedSlip.presentDays ?? 30}</div>
-                    </div>
-                    <div style={{ background: '#ffffff', padding: '6px', borderRadius: '4px', border: '1px solid #e0f2fe' }}>
-                      <div style={{ color: '#64748b', fontSize: '10px' }}>Unpaid Leaves</div>
-                      <div style={{ fontWeight: 700, color: (selectedSlip.unpaidLeaveDays && selectedSlip.unpaidLeaveDays > 0) ? '#dc2626' : '#64748b', fontSize: '13px' }}>
-                        {selectedSlip.unpaidLeaveDays ?? 0}
-                      </div>
-                    </div>
-                    <div style={{ background: '#ffffff', padding: '6px', borderRadius: '4px', border: '1px solid #e0f2fe' }}>
-                      <div style={{ color: '#64748b', fontSize: '10px' }}>Payable Days</div>
-                      <div style={{ fontWeight: 700, color: '#1e40af', fontSize: '13px' }}>{selectedSlip.payableDays ?? 30}</div>
-                    </div>
-                    <div style={{ background: '#ffffff', padding: '6px', borderRadius: '4px', border: '1px solid #e0f2fe' }}>
-                      <div style={{ color: '#64748b', fontSize: '10px' }}>Overtime (Hrs)</div>
-                      <div style={{ fontWeight: 700, color: (selectedSlip.overtimeHours && selectedSlip.overtimeHours > 0) ? '#d97706' : '#64748b', fontSize: '13px' }}>
-                        {(selectedSlip.overtimeHours ?? 0).toFixed(1)}
-                      </div>
-                    </div>
+                  <div className="hrKvItem">
+                    <span>Payment Mode</span>
+                    <strong>{selectedSlip.paymentMethod}</strong>
                   </div>
                 </div>
 
-                {/* Earnings & Deductions Tables */}
+                <div className="hrMetricStrip isCompact" style={{ marginBottom: 14 }}>
+                  <div className="hrMetricCell">
+                    <span className="hrMetricLabel">Total Days</span>
+                    <strong className="hrMetricValue">30</strong>
+                  </div>
+                  <div className="hrMetricCell tone-success">
+                    <span className="hrMetricLabel">Present Days</span>
+                    <strong className="hrMetricValue">{selectedSlip.presentDays ?? 30}</strong>
+                  </div>
+                  <div className="hrMetricCell tone-danger">
+                    <span className="hrMetricLabel">Unpaid Leaves</span>
+                    <strong className="hrMetricValue">{selectedSlip.unpaidLeaveDays ?? 0}</strong>
+                  </div>
+                  <div className="hrMetricCell tone-primary">
+                    <span className="hrMetricLabel">Payable Days</span>
+                    <strong className="hrMetricValue">{selectedSlip.payableDays ?? 30}</strong>
+                  </div>
+                  <div className="hrMetricCell">
+                    <span className="hrMetricLabel">Overtime</span>
+                    <strong className="hrMetricValue">{(selectedSlip.overtimeHours ?? 0).toFixed(1)}h</strong>
+                  </div>
+                </div>
+
                 <div className="hrPayslipGrid">
                   <div className="hrPayslipBox">
-                    <div className="hrPayslipBoxHead">EARNINGS & ALLOWANCES</div>
+                    <div className="hrPayslipBoxHead">EARNINGS &amp; ALLOWANCES</div>
                     <div className="hrPayslipRow">
                       <span>Basic Salary (60%)</span>
                       <strong>PKR {selectedSlip.earnings.basic.toLocaleString()}</strong>
                     </div>
                     <div className="hrPayslipRow">
-                      <span>House Rent Allowance (HRA - 20%)</span>
+                      <span>House Rent Allowance (20%)</span>
                       <strong>PKR {selectedSlip.earnings.hra.toLocaleString()}</strong>
                     </div>
                     <div className="hrPayslipRow">
@@ -1009,29 +842,29 @@ export const PayrollCompensationTab: React.FC<Props> = ({
                     {selectedSlip.earnings.overtime && selectedSlip.earnings.overtime > 0 ? (
                       <div className="hrPayslipRow">
                         <span>Approved Overtime Payout</span>
-                        <strong style={{ color: '#059669' }}>+ PKR {selectedSlip.earnings.overtime.toLocaleString()}</strong>
+                        <strong style={{ color: 'var(--hr-success)' }}>+ PKR {selectedSlip.earnings.overtime.toLocaleString()}</strong>
                       </div>
                     ) : null}
                     {selectedSlip.earnings.bonus && selectedSlip.earnings.bonus > 0 ? (
                       <div className="hrPayslipRow">
                         <span>Performance Bonus</span>
-                        <strong style={{ color: '#059669' }}>+ PKR {selectedSlip.earnings.bonus.toLocaleString()}</strong>
+                        <strong style={{ color: 'var(--hr-success)' }}>+ PKR {selectedSlip.earnings.bonus.toLocaleString()}</strong>
                       </div>
                     ) : null}
                     <div className="hrPayslipRow total">
                       <span>Total Gross Earnings</span>
-                      <strong style={{ color: '#123f91' }}>PKR {selectedSlip.grossPay.toLocaleString()}</strong>
+                      <strong style={{ color: 'var(--hr-primary)' }}>PKR {selectedSlip.grossPay.toLocaleString()}</strong>
                     </div>
                   </div>
 
                   <div className="hrPayslipBox">
-                    <div className="hrPayslipBoxHead">STATUTORY & VOLUNTARY DEDUCTIONS</div>
+                    <div className="hrPayslipBoxHead">STATUTORY &amp; VOLUNTARY DEDUCTIONS</div>
                     <div className="hrPayslipRow">
-                      <span>Income Tax (FBR Progressive Withholding)</span>
-                      <strong style={{ color: '#dc2626' }}>PKR {selectedSlip.deductions.incomeTax.toLocaleString()}</strong>
+                      <span>Income Tax (FBR Progressive)</span>
+                      <strong style={{ color: 'var(--hr-danger)' }}>PKR {selectedSlip.deductions.incomeTax.toLocaleString()}</strong>
                     </div>
                     <div className="hrPayslipRow">
-                      <span>Provident Fund (PF - 8.33%)</span>
+                      <span>Provident Fund (8.33%)</span>
                       <strong>PKR {selectedSlip.deductions.providentFund.toLocaleString()}</strong>
                     </div>
                     <div className="hrPayslipRow">
@@ -1041,36 +874,35 @@ export const PayrollCompensationTab: React.FC<Props> = ({
                     {selectedSlip.deductions.unpaidLeaveDeduction && selectedSlip.deductions.unpaidLeaveDeduction > 0 ? (
                       <div className="hrPayslipRow">
                         <span>Unpaid Leave Wage Deduction</span>
-                        <strong style={{ color: '#dc2626' }}>- PKR {selectedSlip.deductions.unpaidLeaveDeduction.toLocaleString()}</strong>
+                        <strong style={{ color: 'var(--hr-danger)' }}>- PKR {selectedSlip.deductions.unpaidLeaveDeduction.toLocaleString()}</strong>
                       </div>
                     ) : null}
                     {selectedSlip.deductions.advanceLoan && selectedSlip.deductions.advanceLoan > 0 ? (
                       <div className="hrPayslipRow">
-                        <span>Salary Advance / Loan Repayment</span>
-                        <strong style={{ color: '#dc2626' }}>- PKR {selectedSlip.deductions.advanceLoan.toLocaleString()}</strong>
+                        <span>Salary Advance Repayment</span>
+                        <strong style={{ color: 'var(--hr-danger)' }}>- PKR {selectedSlip.deductions.advanceLoan.toLocaleString()}</strong>
                       </div>
                     ) : null}
                     <div className="hrPayslipRow total">
                       <span>Total Deductions</span>
-                      <strong style={{ color: '#dc2626' }}>PKR {selectedSlip.totalDeductions.toLocaleString()}</strong>
+                      <strong style={{ color: 'var(--hr-danger)' }}>PKR {selectedSlip.totalDeductions.toLocaleString()}</strong>
                     </div>
                   </div>
                 </div>
 
-                {/* Net Salary Banner */}
                 <div className="hrPayslipNet">
                   <div>
-                    <span style={{ fontSize: '12px', color: '#1e3a8a', fontWeight: 600, display: 'block' }}>NET PAYABLE SALARY</span>
-                    <small style={{ color: '#475569' }}>
-                      Transferred to {selectedSlip.bankName} on 1st of month &bull; Status: {selectedSlip.status}
+                    <span style={{ fontSize: 12, fontWeight: 700, display: 'block', color: 'var(--hr-ink-strong)' }}>NET PAYABLE SALARY</span>
+                    <small style={{ color: 'var(--hr-muted)' }}>
+                      Transferred to {selectedSlip.bankName} on 1st of month · Status: {selectedSlip.status}
                     </small>
                   </div>
                   <strong>PKR {selectedSlip.netSalary.toLocaleString()}</strong>
                 </div>
 
-                <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#64748b', borderTop: '1px solid #e2e8f0', paddingTop: '12px' }}>
-                  <span>System-generated computer payslip &bull; No physical signature required</span>
-                  <span>ARG ERP Version 2.0 &bull; Human Resources Payroll Module</span>
+                <div style={{ marginTop: 18, display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--hr-muted)', borderTop: '1px solid var(--hr-border-subtle)', paddingTop: 10 }}>
+                  <span>System-generated payslip · No physical signature required</span>
+                  <span>ARG ERP Payroll Module</span>
                 </div>
               </div>
             </div>
@@ -1078,26 +910,24 @@ export const PayrollCompensationTab: React.FC<Props> = ({
             <div className="hrModalFooter">
               <button
                 type="button"
-                className="button secondary"
+                className="hrBtnSecondary"
                 onClick={() => {
                   exportIndividualPayslipPdf(selectedSlip);
                   notify('Payslip print / PDF dialog launched.');
                 }}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <Printer size={15} /> Print Slip
+                <Printer size={14} /> Print Slip
               </button>
               <button
                 type="button"
-                className="button primary"
+                className="hrBtnPrimary"
                 onClick={() => {
                   exportIndividualPayslipPdf(selectedSlip);
                   notify(`Payslip for ${selectedSlip.employeeName} downloaded as PDF.`);
                   setSelectedSlip(null);
                 }}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <Download size={15} /> Download PDF
+                <Download size={14} /> Download PDF
               </button>
             </div>
           </div>
@@ -1107,12 +937,12 @@ export const PayrollCompensationTab: React.FC<Props> = ({
       {/* MODAL: APPLY FOR SALARY ADVANCE */}
       {showAdvanceModal && (
         <div className="hrModalOverlay" onClick={() => setShowAdvanceModal(false)}>
-          <div className="hrModalContent" onClick={e => e.stopPropagation()}>
+          <div className="hrModalContent" onClick={(e) => e.stopPropagation()}>
             <form onSubmit={handleAdvanceSubmit}>
               <div className="hrModalHeader">
                 <h3>Salary Advance / Emergency Loan Request</h3>
-                <button type="button" onClick={() => setShowAdvanceModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                  <X size={18} />
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowAdvanceModal(false)}>
+                  <X size={16} />
                 </button>
               </div>
 
@@ -1122,16 +952,16 @@ export const PayrollCompensationTab: React.FC<Props> = ({
                   <input
                     type="number"
                     value={advanceAmount}
-                    onChange={e => setAdvanceAmount(e.target.value)}
+                    onChange={(e) => setAdvanceAmount(e.target.value)}
                     max="150000"
                     required
                   />
-                  <small style={{ color: '#64748b' }}>Maximum eligible limit: 1 month basic salary (PKR 90,000)</small>
+                  <small style={{ color: 'var(--hr-muted)' }}>Maximum eligible limit: 1 month basic salary (PKR 90,000)</small>
                 </div>
 
                 <div className="hrFormGroup">
                   <label>Repayment Installments (Months)</label>
-                  <select value={repaymentMonths} onChange={e => setRepaymentMonths(e.target.value)}>
+                  <select value={repaymentMonths} onChange={(e) => setRepaymentMonths(e.target.value)}>
                     <option value="1">1 Month (Deduct from next salary)</option>
                     <option value="3">3 Monthly Installments</option>
                     <option value="5">5 Monthly Installments</option>
@@ -1144,7 +974,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
                   <textarea
                     rows={3}
                     value={advanceReason}
-                    onChange={e => setAdvanceReason(e.target.value)}
+                    onChange={(e) => setAdvanceReason(e.target.value)}
                     placeholder="e.g. Medical emergency, child school admission fee, house repair..."
                     required
                   />
@@ -1152,10 +982,10 @@ export const PayrollCompensationTab: React.FC<Props> = ({
               </div>
 
               <div className="hrModalFooter">
-                <button type="button" className="button secondary" onClick={() => setShowAdvanceModal(false)}>
+                <button type="button" className="hrBtnSecondary" onClick={() => setShowAdvanceModal(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="button primary" disabled={isProcessing}>
+                <button type="submit" className="hrBtnPrimary" disabled={isProcessing}>
                   {isProcessing ? 'Submitting…' : 'Submit to HR'}
                 </button>
               </div>
@@ -1163,6 +993,6 @@ export const PayrollCompensationTab: React.FC<Props> = ({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
