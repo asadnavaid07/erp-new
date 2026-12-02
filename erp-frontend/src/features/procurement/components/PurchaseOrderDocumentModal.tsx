@@ -148,7 +148,7 @@ function getStatusPillStyle(status: string): { bg: string; color: string; border
 
 export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProps> = ({
   po,
-  company,
+  company: _company,
   vendors,
   requisitions,
   statements,
@@ -201,14 +201,14 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
       primaryQuoteItem?.warranty ||
       'Standard 12-Month OEM / Supplier Warranty from date of commissioning or stores acceptance';
 
-    const operatingUnit = po.company || company || 'ARG Textiles (Lahore Operations)';
     const paymentTermsText =
       po.payment_terms ||
       primaryQuoteItem?.payment_terms ||
       'Net 30 Days from GRN & Tax Invoice Verification';
-    const deliveryTermsText = po.delivery_terms || 'DDP Central Stores, Lahore';
+    const deliveryTermsText = po.delivery_terms || 'Delivered Duty Paid (DDP)';
     const shippingAddress =
-      po.delivery_warehouse || 'Central Stores - Lahore Plant, 24-KM Multan Road, Lahore';
+      po.delivery_warehouse ||
+      'Al-Rahim Group of Companies — 2nd floor, Amir Trade Centre, Shahrah-e-Qaideen, Block 2 P.E.C.H.S, Karachi';
 
     const refParts = [
       po.approval_file_number || matchedReq?.file_number,
@@ -243,7 +243,6 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
       totalDiscount,
       primaryBank,
       warrantyText,
-      operatingUnit,
       paymentTermsText,
       deliveryTermsText,
       shippingAddress,
@@ -252,7 +251,7 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
       cfoAction,
       ceoAction
     };
-  }, [po, company, vendors, requisitions, statements]);
+  }, [po, vendors, requisitions, statements]);
 
   const handlePrintPO = () => {
     if (!sheetRef.current) return;
@@ -395,7 +394,6 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
     totalDiscount,
     primaryBank,
     warrantyText,
-    operatingUnit,
     paymentTermsText,
     deliveryTermsText,
     shippingAddress,
@@ -577,8 +575,8 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
                 style={{
                   fontFamily: "'Cinzel', Georgia, 'Times New Roman', serif",
                   fontWeight: 700,
-                  fontSize: '19.5px',
-                  lineHeight: 1.2,
+                  fontSize: '21px',
+                  lineHeight: 1.25,
                   color: '#1b5fb2',
                   textDecoration: 'underline',
                   textDecorationColor: '#1b5fb2',
@@ -588,21 +586,6 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
                 }}
               >
                 AL-RAHIM GROUP OF COMPANIES
-              </div>
-              <div
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: '#1e293b',
-                  marginTop: '7px',
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase'
-                }}
-              >
-                ARG TEXTILES (PVT) LIMITED · {operatingUnit}
-              </div>
-              <div style={{ fontSize: '10px', color: '#475569', marginTop: '2px' }}>
-                Plant &amp; Billing Office: 24-KM Multan Road, Lahore · NTN: 0819284-7 · STRN: 03-02-5205-001-64
               </div>
             </div>
           </div>
@@ -771,13 +754,12 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
                   Buyer Details (Bill To / Issued By)
                 </div>
                 <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f172a', marginBottom: '3px' }}>
-                  ARG Textiles (Pvt) Limited
+                  Al-Rahim Group of Companies
                 </div>
                 <div style={{ fontSize: '10.8px', color: '#334155', lineHeight: 1.5 }}>
-                  <div><strong>Group:</strong> Al-Rahim Group of Companies ({operatingUnit})</div>
-                  <div><strong>Billing Address:</strong> 24-KM Multan Road, Lahore, Pakistan</div>
-                  <div><strong>Tax Registration:</strong> NTN 0819284-7 · STRN 03-02-5205-001-64</div>
-                  <div><strong>Contact:</strong> +92 42 35380000 · procurement@arggroup.com</div>
+                  <div><strong>Address:</strong> 2nd floor, Amir Trade Centre, Shahrah-e-Qaideen, Block 2 P.E.C.H.S, Karachi</div>
+                  <div><strong>Phone:</strong> +92 21 111-111-432</div>
+                  <div><strong>Email:</strong> info@alrahimgroup.com</div>
                   {matchedReq && (
                     <div>
                       <strong>Requisitioner:</strong> {matchedReq.requester_name} ({matchedReq.department})
@@ -1185,7 +1167,7 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
                   <strong>3. Cancellation &amp; Variations:</strong> Buyer reserves the right to cancel unshipped balances without penalty for delayed delivery, non-conformance, or unauthorized price/spec changes.
                 </div>
                 <div>
-                  <strong>4. Governing Law &amp; Disputes:</strong> No shipment or payment claim exceeds authorized PO value without formal PO amendment. Disputes are governed by laws of Pakistan (Lahore/Karachi jurisdiction).
+                  <strong>4. Governing Law &amp; Disputes:</strong> No shipment or payment claim exceeds authorized PO value without formal PO amendment. Disputes are governed by laws of Pakistan (Karachi jurisdiction).
                 </div>
               </div>
             </div>
@@ -1229,7 +1211,7 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
                   {ceoAction ? `${ceoAction.action_by_name}` : 'Executive Approval Granted'}
                 </div>
                 <div style={{ color: '#64748b', fontSize: '9.5px' }}>
-                  {ceoAction?.action_timestamp ? formatDisplayDate(ceoAction.action_timestamp) : 'ARG Textiles (Pvt) Ltd'}
+                  {ceoAction?.action_timestamp ? formatDisplayDate(ceoAction.action_timestamp) : 'Al-Rahim Group of Companies'}
                 </div>
               </div>
 
