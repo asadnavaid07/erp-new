@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   RotateCcw
 } from 'lucide-react';
+import { PurchaseOrderDocumentModal } from './PurchaseOrderDocumentModal';
 import {
   ComparativeStatement,
   PurchaseOrder,
@@ -824,180 +825,15 @@ export const PurchaseOrderTab: React.FC<Props> = ({
       {/* MODAL 2: OFFICIAL PRINTABLE PURCHASE ORDER DOCUMENT */}
       {/* ============================================================== */}
       {printModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(15, 23, 42, 0.6)',
-          backdropFilter: 'blur(3px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: '20px'
-        }}>
-          <div style={{
-            background: '#ffffff',
-            borderRadius: '12px',
-            maxWidth: '820px',
-            width: '100%',
-            maxHeight: '92vh',
-            overflowY: 'auto',
-            padding: '36px',
-            boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
-          }}>
-            {/* Action Bar */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', background: '#e0f2fe', color: '#0369a1' }}>
-                  OFFICIAL PURCHASE ORDER
-                </span>
-                <span style={{ fontSize: '12px', color: '#64748b' }}>Status: {printModal.status}</span>
-              </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => window.print()}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', padding: '6px 12px' }}
-                >
-                  <Printer size={13} /> Print Document
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPrintModal(null)}
-                  style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-
-            {/* Document Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px', borderBottom: '2px solid #0f172a', paddingBottom: '20px' }}>
-              <div>
-                <h2 style={{ margin: '0 0 4px 0', fontSize: '24px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
-                  ARG TEXTILES (PVT) LIMITED
-                </h2>
-                <div style={{ fontSize: '12px', color: '#64748b', lineHeight: '1.4' }}>
-                  24-KM Multan Road, Lahore, Pakistan<br />
-                  NTN: 0819284-7 | STRN: 03-02-5205-001-64<br />
-                  Phone: +92 42 35380000 | Email: procurement@arggroup.com
-                </div>
-              </div>
-
-              <div style={{ textAlign: 'right' }}>
-                <h3 style={{ margin: '0 0 6px 0', fontSize: '20px', fontWeight: 700, color: '#123f91' }}>
-                  {printModal.po_number}
-                </h3>
-                <div style={{ fontSize: '12px', color: '#475569' }}>
-                  <strong>Date:</strong> {new Date(printModal.created_at).toLocaleDateString()}<br />
-                  <strong>Due Date:</strong> {printModal.delivery_date ? new Date(printModal.delivery_date).toLocaleDateString() : 'Immediate'}<br />
-                  <strong>Ref File:</strong> {printModal.approval_file_number || 'N/A'}
-                </div>
-              </div>
-            </div>
-
-            {/* Vendor & Delivery Particulars */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '24px', fontSize: '12px' }}>
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px' }}>
-                <strong style={{ color: '#123f91', display: 'block', marginBottom: '6px', textTransform: 'uppercase' }}>Vendor Details:</strong>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', marginBottom: '4px' }}>{printModal.supplier_name}</div>
-                <div style={{ color: '#64748b', lineHeight: '1.4' }}>
-                  Registered Active Vendor (Clause 6.2 Verified)<br />
-                  Bank Title Verified to Legal Entity<br />
-                  Payment Terms: {printModal.payment_terms || '30 Days Credit'}
-                </div>
-              </div>
-
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px' }}>
-                <strong style={{ color: '#123f91', display: 'block', marginBottom: '6px', textTransform: 'uppercase' }}>Delivery Instructions:</strong>
-                <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a', marginBottom: '4px' }}>
-                  {printModal.delivery_warehouse || 'Central Stores - Lahore Plant'}
-                </div>
-                <div style={{ color: '#64748b', lineHeight: '1.4' }}>
-                  Delivery Terms: {printModal.delivery_terms || 'FOB Lahore'}<br />
-                  Special Notes: {printModal.special_notes || 'Inspection upon store receipt'}
-                </div>
-              </div>
-            </div>
-
-            {/* Line Items Table */}
-            <div style={{ border: '1px solid #0f172a', borderRadius: '6px', overflow: 'hidden', marginBottom: '20px' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-                <thead>
-                  <tr style={{ background: '#0f172a', color: '#ffffff', textAlign: 'left' }}>
-                    <th style={{ padding: '8px 12px' }}>#</th>
-                    <th style={{ padding: '8px 12px' }}>Code</th>
-                    <th style={{ padding: '8px 12px' }}>Item Description</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'right' }}>Qty</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'right' }}>Unit Rate (PKR)</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'right' }}>Amount (PKR)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {printModal.items.map((it, idx) => (
-                    <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                      <td style={{ padding: '10px 12px' }}>{idx + 1}</td>
-                      <td style={{ padding: '10px 12px', fontWeight: 600 }}>{it.item_code}</td>
-                      <td style={{ padding: '10px 12px' }}>{it.description}</td>
-                      <td style={{ padding: '10px 12px', textAlign: 'right' }}>{it.qty}</td>
-                      <td style={{ padding: '10px 12px', textAlign: 'right' }}>{Number(it.rate).toLocaleString()}</td>
-                      <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 700 }}>
-                        {Number(it.total_amount).toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Financial Totals */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '28px' }}>
-              <div style={{ width: '280px', fontSize: '13px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-                  <span style={{ color: '#64748b' }}>Net Subtotal:</span>
-                  <span style={{ fontWeight: 600 }}>PKR {Number(printModal.total_amount).toLocaleString()}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-                  <span style={{ color: '#64748b' }}>Sales Tax (GST):</span>
-                  <span style={{ fontWeight: 600 }}>PKR {Number(printModal.tax_amount).toLocaleString()}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderTop: '2px solid #0f172a', marginTop: '4px', fontSize: '15px' }}>
-                  <strong style={{ color: '#0f172a' }}>Grand Total:</strong>
-                  <strong style={{ color: '#123f91' }}>PKR {Number(printModal.grand_total).toLocaleString()}</strong>
-                </div>
-              </div>
-            </div>
-
-            {/* Standard Terms & Signatures */}
-            <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '16px', fontSize: '11px', color: '#64748b', marginBottom: '36px' }}>
-              <strong>Standard Procurement Conditions:</strong>
-              <ol style={{ margin: '4px 0 0 0', paddingLeft: '16px', lineHeight: '1.4' }}>
-                <li>Material is subject to inspection and quality acceptance upon delivery at ARG Central Stores.</li>
-                <li>Invoice will be settled only after Three-Way Matching (PO ⟷ GRN ⟷ Purchase Invoice) per ARG-SOP-PRC-001 Section 11.</li>
-                <li>Payment will only be released to the verified bank account registered in the company name. Third-party accounts strictly prohibited.</li>
-              </ol>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', textAlign: 'center', fontSize: '12px' }}>
-              <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '8px' }}>
-                <div style={{ fontWeight: 700, color: '#0f172a' }}>Procurement Manager</div>
-                <small style={{ color: '#64748b' }}>Prepared & Checked</small>
-              </div>
-              <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '8px' }}>
-                <div style={{ fontWeight: 700, color: '#0f172a' }}>Chief Financial Officer</div>
-                <small style={{ color: '#64748b' }}>Financial Clearance</small>
-              </div>
-              <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '8px' }}>
-                <div style={{ fontWeight: 700, color: '#0f172a' }}>Managing Director / CEO</div>
-                <small style={{ color: '#64748b' }}>Authorized Signatory</small>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PurchaseOrderDocumentModal
+          po={printModal}
+          company={company}
+          vendors={vendors}
+          requisitions={requisitions}
+          statements={statements}
+          onClose={() => setPrintModal(null)}
+          notify={notify}
+        />
       )}
 
       {/* ============================================================== */}
