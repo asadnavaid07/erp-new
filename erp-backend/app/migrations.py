@@ -182,7 +182,7 @@ def migrate_and_seed() -> None:
         else:
             for version in migration_ids:
                 connection.execute(
-                    text("INSERT INTO schema_migrations (version) VALUES (:version) ON CONFLICT (version) DO NOTHING"),
+                    text("INSERT INTO schema_migrations (version, applied_at) VALUES (:version, CURRENT_TIMESTAMP) ON CONFLICT (version) DO NOTHING"),
                     {"version": version},
                 )
 
@@ -212,11 +212,12 @@ def migrate_and_seed() -> None:
 
         seed_accounts_data_if_empty(db)
         seed_quality_demo_if_empty(db)
-        try:
-            from seed_demo_accounts import seed as seed_demo_accounts
-            seed_demo_accounts()
-        except Exception as seed_err:
-            logging.warning("seed_demo_accounts error: %s", seed_err)
+
+    try:
+        from seed_demo_accounts import seed as seed_demo_accounts
+        seed_demo_accounts()
+    except Exception as seed_err:
+        logging.warning("seed_demo_accounts error: %s", seed_err)
 
 
 def schema_status() -> dict:

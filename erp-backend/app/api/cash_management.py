@@ -444,9 +444,15 @@ def list_expense_categories(db: Session = Depends(get_db), _user: User = Depends
 @router.get("/reports/monthly")
 def monthly_report(year: int = Query(date.today().year, ge=2000, le=2200),
                    db: Session = Depends(get_db), _cfo: User = Depends(require_cfo)):
+    dialect_name = db.get_bind().dialect.name if db.get_bind() else "sqlite"
+    month_expr = (
+        func.strftime("%Y-%m", CashTransaction.transaction_date)
+        if dialect_name == "sqlite"
+        else func.to_char(CashTransaction.transaction_date, "YYYY-MM")
+    ).label("month")
     rows = db.execute(
         select(
-            func.strftime("%Y-%m", CashTransaction.transaction_date).label("month"),
+            month_expr,
             CashLedgerAccount.account_name.label("category"),
             func.sum(case((CashTransactionEntry.entry_type == "DEBIT", CashTransactionEntry.amount),
                           else_=-CashTransactionEntry.amount)).label("net_amount"),

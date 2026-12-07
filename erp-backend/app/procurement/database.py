@@ -1,13 +1,22 @@
 import os
 import logging
 from pathlib import Path
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 class ProcurementBase(DeclarativeBase):
     pass
 
-PG_DATABASE_URL = os.getenv("PROCUREMENT_DATABASE_URL")
+PG_DATABASE_URL = (
+    os.getenv("PROCUREMENT_DATABASE_URL")
+    or os.getenv("DATABASE_URL")
+    or os.getenv("POSTGRES_URL")
+)
+if PG_DATABASE_URL:
+    if PG_DATABASE_URL.startswith("postgres://"):
+        PG_DATABASE_URL = "postgresql+psycopg2://" + PG_DATABASE_URL[len("postgres://"):]
+    elif PG_DATABASE_URL.startswith("postgresql://"):
+        PG_DATABASE_URL = "postgresql+psycopg2://" + PG_DATABASE_URL[len("postgresql://"):]
 procurement_engine = None
 
 if PG_DATABASE_URL:
@@ -19,7 +28,10 @@ if PG_DATABASE_URL:
             max_overflow=20
         )
         with procurement_engine.connect() as test_conn:
-            pass
+            test_conn.execute(text("CREATE SCHEMA IF NOT EXISTS procurement"))
+            test_conn.commit()
+        from app.procurement import models as _proc_models  # noqa: F401
+        ProcurementBase.metadata.create_all(procurement_engine)
     except Exception as e:
         logging.warning("Could not connect to PostgreSQL: %s. Falling back to SQLite.", e)
         procurement_engine = None

@@ -15,6 +15,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     text,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import event as sqlalchemy_event
@@ -28,8 +29,8 @@ class CashAccount(Base):
     __table_args__ = (
         CheckConstraint("account_type IN ('COMPANY', 'EMPLOYEE')", name="ck_cash_account_type"),
         CheckConstraint("status IN ('ACTIVE', 'INACTIVE')", name="ck_cash_account_status"),
-        Index("uq_cash_accounts_company", "account_type", unique=True, sqlite_where=text("account_type = 'COMPANY'")),
-        Index("uq_cash_accounts_employee_owner", "owner_user_id", unique=True, sqlite_where=text("account_type = 'EMPLOYEE' AND owner_user_id IS NOT NULL")),
+        Index("uq_cash_accounts_company", "account_type", unique=True, sqlite_where=text("account_type = 'COMPANY'"), postgresql_where=text("account_type = 'COMPANY'")),
+        Index("uq_cash_accounts_employee_owner", "owner_user_id", unique=True, sqlite_where=text("account_type = 'EMPLOYEE' AND owner_user_id IS NOT NULL"), postgresql_where=text("account_type = 'EMPLOYEE' AND owner_user_id IS NOT NULL")),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -51,7 +52,7 @@ class ExpenseCategory(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     category_name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
     description: Mapped[str | None] = mapped_column(Text)
-    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=text("1"))
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     ledger_account: Mapped["CashLedgerAccount | None"] = relationship(back_populates="expense_category", uselist=False)

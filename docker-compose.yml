@@ -1,4 +1,23 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: arg-erp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arg_erp}
+      POSTGRES_USER: ${POSTGRES_USER:-arg_erp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeArgErp2026}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - arg_erp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-arg_erp} -d ${POSTGRES_DB:-arg_erp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
   erp-backend:
     build:
       context: ./erp-backend
@@ -6,25 +25,53 @@ services:
     image: arg-erp-backend:latest
     container_name: arg-erp-backend
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT:-8000}:8000"
     environment:
-      - HOST=0.0.0.0
-      - PORT=8000
-      - AUTH_TOKEN_TTL_MINUTES=30
-      - CASH_ATTACHMENT_DIR=/app/private_cash_uploads
-      - CASH_ATTACHMENT_MAX_BYTES=10485760
-      - BUYING_ATTACHMENT_DIR=/app/private_buying_uploads
+      HOST: 0.0.0.0
+      PORT: 8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-arg_erp}:${POSTGRES_PASSWORD:-ChangeMeArgErp2026}@postgres:5432/${POSTGRES_DB:-arg_erp}
+      PROCUREMENT_DATABASE_URL: postgresql://${POSTGRES_USER:-arg_erp}:${POSTGRES_PASSWORD:-ChangeMeArgErp2026}@postgres:5432/${POSTGRES_DB:-arg_erp}
+      AUTO_BOOTSTRAP_SQLITE: ${AUTO_BOOTSTRAP_SQLITE:-true}
+      AUTH_TOKEN_TTL_MINUTES: ${AUTH_TOKEN_TTL_MINUTES:-30}
+      CASH_ATTACHMENT_DIR: /app/private_cash_uploads
+      CASH_ATTACHMENT_MAX_BYTES: ${CASH_ATTACHMENT_MAX_BYTES:-10485760}
+      BUYING_ATTACHMENT_DIR: /app/private_buying_uploads
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
     volumes:
-      # Mount the existing SQLite database for persistence across container restarts
-      - ./erp-backend/arg_erp.db:/app/arg_erp.db
-      # Persist invoice and cash attachment uploads
+      # Persist tax proofs, cash receipts, and buying attachments outside the container
       - ./erp-backend/private_cash_uploads:/app/private_cash_uploads
       - ./erp-backend/private_buying_uploads:/app/private_buying_uploads
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
       interval: 30s
       timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  erp-frontend:
+    build:
+      context: ./erp-frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /
+    image: arg-erp-frontend:latest
+    container_name: arg-erp-frontend
+    restart: unless-stopped
+    depends_on:
+      erp-backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
       retries: 3
       start_period: 10s
 
+volumes:
+  arg_erp_pgdata:

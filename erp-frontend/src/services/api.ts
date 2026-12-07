@@ -1,10 +1,11 @@
 const isLocalBrowser = typeof window !== 'undefined' && /localhost|127\.0\.0\.1/i.test(window.location.hostname);
+const configuredBase = import.meta.env.VITE_API_BASE_URL;
+const hasExplicitConfig = typeof configuredBase === 'string' && configuredBase.trim().length > 0;
 const DEFAULT_API_BASE = isLocalBrowser
   ? 'http://localhost:8000'
   : (import.meta.env.PROD ? 'https://blaspheme-enjoyer-deviator.ngrok-free.dev' : 'http://localhost:8000');
-const configuredBase = import.meta.env.VITE_API_BASE_URL;
-const rawBase = isLocalBrowser ? 'http://localhost:8000' : (configuredBase || DEFAULT_API_BASE);
-export const API_BASE = rawBase.replace(/\/$/, '');
+const rawBase = hasExplicitConfig ? configuredBase.trim() : DEFAULT_API_BASE;
+export const API_BASE = rawBase === '/' ? '' : rawBase.replace(/\/$/, '');
 const TOKEN_KEY = 'arg-erp-session-token';
 
 export function backendHeaders(headers?: HeadersInit): Headers {

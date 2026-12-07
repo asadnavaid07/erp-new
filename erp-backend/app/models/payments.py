@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, text
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, false, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -15,7 +15,7 @@ class FinanceCompany(Base):
     base_currency: Mapped[str] = mapped_column(String(3), nullable=False, default="PKR", server_default="PKR")
     receivable_account_id: Mapped[int | None] = mapped_column(ForeignKey("finance_accounts.id", ondelete="RESTRICT"))
     payable_account_id: Mapped[int | None] = mapped_column(ForeignKey("finance_accounts.id", ondelete="RESTRICT"))
-    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=text("1"))
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
 
 
 class FinanceCompanyAccess(Base):
@@ -35,10 +35,10 @@ class FinanceAccount(Base):
     code: Mapped[str] = mapped_column(String(40), nullable=False)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     account_type: Mapped[str] = mapped_column(String(20), nullable=False)  # ASSET, LIABILITY, EQUITY, INCOME, EXPENSE
-    is_group: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("0"))
-    is_reconciliation_account: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("0"))
+    is_group: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    is_reconciliation_account: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="PKR", server_default="PKR")
-    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=text("1"))
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
 
 
@@ -50,7 +50,7 @@ class FinanceParty(Base):
     party_type: Mapped[str] = mapped_column(String(12), nullable=False)  # CUSTOMER or SUPPLIER
     name: Mapped[str] = mapped_column(String(180), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="PKR", server_default="PKR")
-    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=text("1"))
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
 
 
 class FinanceInvoice(Base):

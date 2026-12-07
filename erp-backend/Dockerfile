@@ -35,6 +35,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:8000/api/health || exit 1
 
-# Start the existing FastAPI application with Uvicorn
-CMD ["sh", "-c", "exec uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8000}"]
+# Start FastAPI after idempotent PostgreSQL schema & initial data bootstrap
+CMD ["sh", "-c", "python /app/scripts/bootstrap_postgres.py && exec uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8000}"]
 
