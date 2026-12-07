@@ -1080,28 +1080,28 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
             )}
 
             {/* Items Table */}
-            <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '11.5px', marginBottom: '20px', border: '1px solid #cbd5e1' }}>
+            <table style={{ width: '100%', minWidth: 0, tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '11.5px', marginBottom: '20px', border: '1px solid #cbd5e1' }}>
               <thead>
                 <tr style={{ background: '#1b5fb2', color: '#ffffff', textAlign: 'left', fontSize: '10px', textTransform: 'uppercase' }}>
-                  <th style={{ padding: '8px 8px', width: '5%' }}>#</th>
-                  <th style={{ padding: '8px 10px', width: '36%' }}>Item Description</th>
-                  <th style={{ padding: '8px 8px', textAlign: 'center', width: '11%' }}>PO Qty</th>
-                  <th style={{ padding: '8px 8px', textAlign: 'center', width: '11%' }}>Received</th>
-                  <th style={{ padding: '8px 8px', textAlign: 'center', width: '11%' }}>Accepted</th>
-                  <th style={{ padding: '8px 8px', textAlign: 'center', width: '10%' }}>Rejected</th>
-                  <th style={{ padding: '8px 10px', width: '16%' }}>Remarks</th>
+                  <th style={{ padding: '8px 6px', width: '5%', background: '#1b5fb2', color: '#ffffff', whiteSpace: 'normal', height: 'auto' }}>#</th>
+                  <th style={{ padding: '8px 8px', width: '31%', background: '#1b5fb2', color: '#ffffff', whiteSpace: 'normal', height: 'auto' }}>Item Description</th>
+                  <th style={{ padding: '8px 6px', textAlign: 'center', width: '9%', background: '#1b5fb2', color: '#ffffff', whiteSpace: 'normal', height: 'auto' }}>PO Qty</th>
+                  <th style={{ padding: '8px 6px', textAlign: 'center', width: '10%', background: '#1b5fb2', color: '#ffffff', whiteSpace: 'normal', height: 'auto' }}>Received</th>
+                  <th style={{ padding: '8px 6px', textAlign: 'center', width: '10%', background: '#1b5fb2', color: '#ffffff', whiteSpace: 'normal', height: 'auto' }}>Accepted</th>
+                  <th style={{ padding: '8px 6px', textAlign: 'center', width: '10%', background: '#1b5fb2', color: '#ffffff', whiteSpace: 'normal', height: 'auto' }}>Rejected</th>
+                  <th style={{ padding: '8px 8px', width: '25%', background: '#1b5fb2', color: '#ffffff', whiteSpace: 'normal', height: 'auto' }}>Remarks</th>
                 </tr>
               </thead>
               <tbody>
                 {selectedGrnForPrint.items.map((it, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                    <td style={{ padding: '8px 8px', color: '#64748b' }}>{idx + 1}</td>
-                    <td style={{ padding: '8px 10px', fontWeight: 600, wordBreak: 'break-word' }}>{it.description}</td>
-                    <td style={{ padding: '8px 8px', textAlign: 'center' }}>{it.po_qty}</td>
-                    <td style={{ padding: '8px 8px', textAlign: 'center' }}>{it.received_qty}</td>
-                    <td style={{ padding: '8px 8px', textAlign: 'center', color: '#059669', fontWeight: 700 }}>{it.accepted_qty}</td>
-                    <td style={{ padding: '8px 8px', textAlign: 'center', color: it.rejected_qty > 0 ? '#dc2626' : '#64748b' }}>{it.rejected_qty}</td>
-                    <td style={{ padding: '8px 10px', fontSize: '11px', color: '#475569', wordBreak: 'break-word' }}>{it.rejection_reason || 'Conforming to specs'}</td>
+                    <td style={{ padding: '8px 6px', color: '#64748b', whiteSpace: 'normal', height: 'auto' }}>{idx + 1}</td>
+                    <td style={{ padding: '8px 8px', fontWeight: 600, whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'anywhere', height: 'auto' }}>{it.description}</td>
+                    <td style={{ padding: '8px 6px', textAlign: 'center', whiteSpace: 'normal', height: 'auto' }}>{it.po_qty}</td>
+                    <td style={{ padding: '8px 6px', textAlign: 'center', whiteSpace: 'normal', height: 'auto' }}>{it.received_qty}</td>
+                    <td style={{ padding: '8px 6px', textAlign: 'center', color: '#059669', fontWeight: 700, whiteSpace: 'normal', height: 'auto' }}>{it.accepted_qty}</td>
+                    <td style={{ padding: '8px 6px', textAlign: 'center', color: it.rejected_qty > 0 ? '#dc2626' : '#64748b', whiteSpace: 'normal', height: 'auto' }}>{it.rejected_qty}</td>
+                    <td style={{ padding: '8px 8px', fontSize: '11px', color: '#475569', whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'anywhere', height: 'auto' }}>{it.rejection_reason || 'Conforming to specs'}</td>
                   </tr>
                 ))}
               </tbody>

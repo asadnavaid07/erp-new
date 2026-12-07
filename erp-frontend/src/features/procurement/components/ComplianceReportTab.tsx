@@ -1839,30 +1839,31 @@ export const ComplianceReportTab: React.FC<Props> = ({
               <div style={{ fontWeight: 700, fontSize: '14px', color: '#0f172a', marginBottom: '10px' }}>
                 Ten-Stage Verification Audit Ledger:
               </div>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <table style={{ width: '100%', minWidth: 0, tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '11.5px', border: '1px solid #cbd5e1' }}>
                 <thead>
                   <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
-                    <th style={{ padding: '8px', textAlign: 'center', width: '40px' }}>#</th>
-                    <th style={{ padding: '8px', textAlign: 'left' }}>Stage / SOP Gate</th>
-                    <th style={{ padding: '8px', textAlign: 'left' }}>SOP Clause</th>
-                    <th style={{ padding: '8px', textAlign: 'left' }}>Authorized Signatory</th>
-                    <th style={{ padding: '8px', textAlign: 'left' }}>Reference Doc</th>
-                    <th style={{ padding: '8px', textAlign: 'center' }}>Audit Status</th>
+                    <th style={{ padding: '8px 6px', textAlign: 'center', width: '6%', whiteSpace: 'normal', height: 'auto' }}>#</th>
+                    <th style={{ padding: '8px 8px', textAlign: 'left', width: '24%', whiteSpace: 'normal', height: 'auto' }}>Stage / SOP Gate</th>
+                    <th style={{ padding: '8px 8px', textAlign: 'left', width: '16%', whiteSpace: 'normal', height: 'auto' }}>SOP Clause</th>
+                    <th style={{ padding: '8px 8px', textAlign: 'left', width: '22%', whiteSpace: 'normal', height: 'auto' }}>Authorized Signatory</th>
+                    <th style={{ padding: '8px 8px', textAlign: 'left', width: '18%', whiteSpace: 'normal', height: 'auto' }}>Reference Doc</th>
+                    <th style={{ padding: '8px 6px', textAlign: 'center', width: '14%', whiteSpace: 'normal', height: 'auto' }}>Audit Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {dossier?.stages.map((s) => (
                     <tr key={s.stage_number} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                      <td style={{ padding: '8px', textAlign: 'center', fontWeight: 600 }}>{s.stage_number}</td>
-                      <td style={{ padding: '8px', fontWeight: 600 }}>{s.stage_name}</td>
-                      <td style={{ padding: '8px', color: '#64748b' }}>{s.sop_clause}</td>
-                      <td style={{ padding: '8px' }}>{s.actor || 'System Gate'}</td>
-                      <td style={{ padding: '8px', color: '#123f91', fontWeight: 500 }}>{s.reference_doc || '—'}</td>
-                      <td style={{ padding: '8px', textAlign: 'center' }}>
+                      <td style={{ padding: '7px 6px', textAlign: 'center', fontWeight: 600, whiteSpace: 'normal', height: 'auto' }}>{s.stage_number}</td>
+                      <td style={{ padding: '7px 8px', fontWeight: 600, whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{s.stage_name}</td>
+                      <td style={{ padding: '7px 8px', color: '#64748b', whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{s.sop_clause}</td>
+                      <td style={{ padding: '7px 8px', whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{s.actor || 'System Gate'}</td>
+                      <td style={{ padding: '7px 8px', color: '#123f91', fontWeight: 500, whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{s.reference_doc || '—'}</td>
+                      <td style={{ padding: '7px 6px', textAlign: 'center', whiteSpace: 'normal', height: 'auto' }}>
                         <span style={{
+                          display: 'inline-block',
                           padding: '2px 8px',
                           borderRadius: '10px',
-                          fontSize: '11px',
+                          fontSize: '10.5px',
                           fontWeight: 700,
                           background: s.status === 'Completed' ? '#dcfce7' : '#fef3c7',
                           color: s.status === 'Completed' ? '#16a34a' : '#d97706'
@@ -1980,7 +1981,7 @@ export const ComplianceReportTab: React.FC<Props> = ({
           badgeText={`${filteredRequisitions.length} File(s)`}
           printButtonLabel="Send to Printer"
           landscape
-          maxWidth={980}
+          maxWidth={1120}
           documentTitle="Official Master Purchase Log"
           documentSubtitle="Clause 15.2 Management & Internal Audit Ledger"
           referenceLabel="Active Files"
@@ -1991,30 +1992,30 @@ export const ComplianceReportTab: React.FC<Props> = ({
         >
 
             {/* Table */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', textAlign: 'left', marginBottom: '24px' }}>
+            <table style={{ width: '100%', minWidth: 0, tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '11px', textAlign: 'left', marginBottom: '24px', border: '1px solid #cbd5e1' }}>
               <thead>
                 <tr style={{ background: '#f8fafc', borderBottom: '2px solid #cbd5e1' }}>
-                  <th style={{ padding: '8px 10px' }}>File #</th>
-                  <th style={{ padding: '8px 10px' }}>Reference</th>
-                  <th style={{ padding: '8px 10px' }}>Department</th>
-                  <th style={{ padding: '8px 10px' }}>Awarded Vendor</th>
-                  <th style={{ padding: '8px 10px', textAlign: 'right' }}>Amount (PKR)</th>
-                  <th style={{ padding: '8px 10px' }}>Current Stage</th>
-                  <th style={{ padding: '8px 10px' }}>Date</th>
-                  <th style={{ padding: '8px 10px' }}>Audit Status</th>
+                  <th style={{ padding: '8px 6px', width: '11%', whiteSpace: 'normal', height: 'auto' }}>File #</th>
+                  <th style={{ padding: '8px 6px', width: '12%', whiteSpace: 'normal', height: 'auto' }}>Reference</th>
+                  <th style={{ padding: '8px 6px', width: '13%', whiteSpace: 'normal', height: 'auto' }}>Department</th>
+                  <th style={{ padding: '8px 6px', width: '18%', whiteSpace: 'normal', height: 'auto' }}>Awarded Vendor</th>
+                  <th style={{ padding: '8px 6px', width: '12%', textAlign: 'right', whiteSpace: 'normal', height: 'auto' }}>Amount (PKR)</th>
+                  <th style={{ padding: '8px 6px', width: '15%', whiteSpace: 'normal', height: 'auto' }}>Current Stage</th>
+                  <th style={{ padding: '8px 6px', width: '9%', whiteSpace: 'normal', height: 'auto' }}>Date</th>
+                  <th style={{ padding: '8px 6px', width: '10%', whiteSpace: 'normal', height: 'auto' }}>Audit Status</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredRequisitions.map((req) => (
                   <tr key={req.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                    <td style={{ padding: '8px 10px', fontWeight: 700, color: '#123f91' }}>{req.file_number}</td>
-                    <td style={{ padding: '8px 10px' }}>{getReferenceForReq(req)}</td>
-                    <td style={{ padding: '8px 10px' }}>{req.department}</td>
-                    <td style={{ padding: '8px 10px', fontWeight: 600 }}>{getVendorForReq(req)}</td>
-                    <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700 }}>{getAmountForReq(req)}</td>
-                    <td style={{ padding: '8px 10px' }}>{req.current_stage}</td>
-                    <td style={{ padding: '8px 10px' }}>{new Date(req.created_at).toLocaleDateString()}</td>
-                    <td style={{ padding: '8px 10px' }}>
+                    <td style={{ padding: '7px 6px', fontWeight: 700, color: '#123f91', whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{req.file_number}</td>
+                    <td style={{ padding: '7px 6px', whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{getReferenceForReq(req)}</td>
+                    <td style={{ padding: '7px 6px', whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{req.department}</td>
+                    <td style={{ padding: '7px 6px', fontWeight: 600, whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{getVendorForReq(req)}</td>
+                    <td style={{ padding: '7px 6px', textAlign: 'right', fontWeight: 700, whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{getAmountForReq(req)}</td>
+                    <td style={{ padding: '7px 6px', whiteSpace: 'normal', overflowWrap: 'anywhere', height: 'auto' }}>{req.current_stage}</td>
+                    <td style={{ padding: '7px 6px', whiteSpace: 'normal', height: 'auto' }}>{new Date(req.created_at).toLocaleDateString()}</td>
+                    <td style={{ padding: '7px 6px', whiteSpace: 'normal', height: 'auto' }}>
                       <span style={{ fontWeight: 700, color: req.approval_status === 'Approved' ? '#16a34a' : req.approval_status === 'Rejected' ? '#dc2626' : '#d97706' }}>
                         {req.approval_status}
                       </span>

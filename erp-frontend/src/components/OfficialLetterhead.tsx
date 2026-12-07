@@ -62,6 +62,22 @@ function getLetterheadBaseCss(landscape = false, extraCss = ''): string {
       border-radius: 0 !important;
       border: 1px solid #cbd5e1 !important;
     }
+    .official-letterhead-sheet table,
+    .po-print-sheet table {
+      width: 100% !important;
+      min-width: 0 !important;
+      border-collapse: collapse;
+    }
+    .official-letterhead-sheet th,
+    .official-letterhead-sheet td,
+    .po-print-sheet th,
+    .po-print-sheet td {
+      white-space: normal !important;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      height: auto !important;
+      vertical-align: top;
+    }
     .official-letterhead-sheet tr,
     .official-print-avoid-break,
     .po-print-sheet tr,
