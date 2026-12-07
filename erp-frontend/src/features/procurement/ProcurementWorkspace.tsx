@@ -193,14 +193,12 @@ export const ProcurementWorkspace: React.FC<Props> = ({
 
     const seg = (path || '').split('/')[2];
     if (!seg || seg === 'overview' || seg === 'dashboard') {
-      if (nextPersona === 'EMPLOYEE' || nextPersona === 'DEPT_HEAD') {
+      if (nextPersona === 'EMPLOYEE') {
         setActiveTab('requisitions');
-      } else if (nextPersona === 'ADMIN' || nextPersona === 'HIGHER_MGMT') {
+      } else if (nextPersona === 'DEPT_HEAD' || nextPersona === 'ADMIN' || nextPersona === 'HIGHER_MGMT' || nextPersona === 'FINANCE') {
         setActiveTab('approvals');
       } else if (nextPersona === 'PROCUREMENT') {
         setActiveTab('comparative');
-      } else if (nextPersona === 'FINANCE') {
-        setActiveTab('matching');
       } else if (nextPersona === 'STOCK') {
         setActiveTab('receipts');
       }
@@ -240,53 +238,42 @@ export const ProcurementWorkspace: React.FC<Props> = ({
     switch (persona) {
       case 'EMPLOYEE':
         return [
-          { key: 'requisitions', label: 'My Purchase Requests', icon: FileText },
-          { key: 'receipts', label: 'Goods Inspection & Receiving', icon: Truck },
-          { key: 'guide', label: 'How Purchasing Works', icon: HelpCircle }
+          { key: 'requisitions', label: 'My Purchase Requests', icon: FileText }
         ];
       case 'DEPT_HEAD':
         return [
-          { key: 'requisitions', label: 'Department Requests (To Approve)', icon: FileText },
-          { key: 'receipts', label: 'Physical Inspection Sign-off', icon: Truck },
-          { key: 'guide', label: 'How Purchasing Works', icon: HelpCircle }
+          { key: 'approvals', label: 'Approvals & Sign-offs', icon: FileCheck2 },
+          { key: 'receipts', label: 'Physical Inspection Sign-off', icon: Truck }
         ];
       case 'ADMIN':
         return [
           { key: 'approvals', label: 'Admin Review & Approvals', icon: Building2 },
           { key: 'requisitions', label: 'Company Purchase Requests', icon: FileText },
-          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck },
-          { key: 'guide', label: 'How Purchasing Works', icon: HelpCircle }
+          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck }
         ];
       case 'PROCUREMENT':
         return [
-          { key: 'comparative', label: 'Price Quotes & Sourcing', icon: Scale },
-          { key: 'approvals', label: 'Approvals & Sign-offs', icon: FileCheck2 },
+          { key: 'comparative', label: 'Quotes & Price Comparison', icon: Scale },
           { key: 'orders', label: 'Purchase Orders (PO)', icon: ShoppingBag },
-          { key: 'requisitions', label: 'Purchase Requests', icon: FileText },
           { key: 'vendors', label: 'Registered Suppliers', icon: Users },
           { key: 'inventory', label: 'Central Stores & Inventory', icon: Boxes },
-          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck },
-          { key: 'guide', label: 'How Purchasing Works', icon: HelpCircle }
+          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck }
         ];
       case 'FINANCE':
         return [
-          { key: 'approvals', label: 'CFO Scrutiny & Funds Reservation', icon: FileCheck2 },
+          { key: 'approvals', label: 'Approvals & Sign-offs', icon: FileCheck2 },
           { key: 'matching', label: 'Invoice & Payment Clearance', icon: CreditCard },
-          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck },
-          { key: 'guide', label: 'How Purchasing Works', icon: HelpCircle }
+          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck }
         ];
       case 'HIGHER_MGMT':
         return [
           { key: 'approvals', label: 'Executive Approvals Desk', icon: ShieldCheck },
-          { key: 'compliance', label: 'Company Spending & Audit', icon: ShieldCheck },
-          { key: 'requisitions', label: 'Company Purchase Requests', icon: FileText },
-          { key: 'guide', label: 'How Purchasing Works', icon: HelpCircle }
+          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck }
         ];
       case 'STOCK':
         return [
           { key: 'receipts', label: 'Goods Receiving & Inspection (GRN)', icon: Truck },
-          { key: 'inventory', label: 'Central Stores & Inventory Register', icon: Boxes },
-          { key: 'guide', label: 'How Purchasing Works', icon: HelpCircle }
+          { key: 'inventory', label: 'Central Stores & Inventory Register', icon: Boxes }
         ];
       case 'SUPERADMIN':
       default:
@@ -301,15 +288,14 @@ export const ProcurementWorkspace: React.FC<Props> = ({
           { key: 'inventory', label: 'Central Stores & Inventory', icon: Boxes },
           { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck },
           { key: 'vendors', label: 'Registered Suppliers', icon: Users },
-          { key: 'settings', label: 'Policies & Configuration', icon: Settings2 },
-          { key: 'guide', label: 'User Guide & Role Accounts', icon: HelpCircle }
+          { key: 'settings', label: 'Policies & Configuration', icon: Settings2 }
         ];
     }
   }, [persona]);
 
   // Role Access Guard: ensure non-superadmins are strictly locked to their allowed tabs
   useEffect(() => {
-    const isActualSuperAdmin = isSuperAdmin(roles) || currentUser?.username === 'khizra';
+    const isActualSuperAdmin = currentUser?.username?.toLowerCase() === 'khizra';
     const stageRoute = approvalStageForPath(path);
     const authorizedStageRoute = Boolean(stageRoute && PERSONA_APPROVAL_STAGES[persona].includes(stageRoute));
     if (!isActualSuperAdmin && persona !== 'SUPERADMIN') {

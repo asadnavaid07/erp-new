@@ -159,11 +159,6 @@
         "label": "Policies & Configuration",
         "target": "Settings",
         "kind": "Workspace"
-      },
-      {
-        "label": "User Guide & Role Accounts",
-        "target": "User Guide",
-        "kind": "Workspace"
       }
     ]
   },

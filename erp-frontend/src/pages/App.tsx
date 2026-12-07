@@ -54,61 +54,61 @@ function getProcurementItemsForUser(user: AuthUser | null, allItems: NavItem[]):
   const username = user.username?.toLowerCase() || '';
   const roles = user.roles || [];
 
-  if (username === 'khizra' || isSuperAdmin(roles)) {
+  if (username === 'khizra') {
     return allItems;
   }
 
   let allowedLabels: string[] = [];
   if (username === 'cfo' || roles.includes('CFO') || roles.includes('FINANCE_HEAD')) {
     allowedLabels = [
-      'Executive Dashboard', 'Approvals & Sign-offs', 'CFO Financial Review', 'Finance Funds Lock', 'Invoice & Payment Clearance', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
-      'Overview', 'Approval Engine', 'Invoice Clearance', 'Audit & Compliance', 'User Guide'
+      'Executive Dashboard', 'Approvals & Sign-offs', 'Finance Funds Lock', 'Invoice & Payment Clearance', 'Audit Trail & Activity Log',
+      'Overview', 'Approval Engine', 'Invoice Clearance', 'Audit & Compliance'
     ];
   } else if (roles.includes('FINANCE_EMPLOYEE')) {
     allowedLabels = [
-      'Purchase Requests', 'Goods Receiving & Inspection', 'Invoice & Payment Clearance', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Goods Receiving', 'Invoice Clearance', 'User Guide'
+      'Purchase Requests', 'Invoice & Payment Clearance',
+      'Purchase Requisitions', 'Invoice Clearance'
     ];
   } else if (username === 'procurement' || roles.includes('BUYING_HEAD')) {
     allowedLabels = [
-      'Executive Dashboard', 'Purchase Requests', 'Approvals & Sign-offs', 'Procurement Sourcing', 'Ready for Purchase Order', 'Quotes & Price Comparison',
-      'Purchase Orders (PO)', 'Registered Suppliers', 'Central Stores & Inventory', 'Audit Trail & Activity Log', 'User Guide & Role Accounts',
-      'Overview', 'Purchase Requisitions', 'Approval Engine', 'Comparative Statements', 'Purchase Orders', 'Vendor Due Diligence', 'Stores & Inventory', 'Audit & Compliance', 'User Guide'
+      'Quotes & Price Comparison',
+      'Purchase Orders (PO)', 'Registered Suppliers', 'Central Stores & Inventory', 'Audit Trail & Activity Log',
+      'Comparative Statements', 'Purchase Orders', 'Vendor Due Diligence', 'Stores & Inventory', 'Audit & Compliance'
     ];
   } else if (roles.includes('BUYING_EMPLOYEE')) {
     allowedLabels = [
-      'Purchase Requests', 'Quotes & Price Comparison', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Comparative Statements', 'User Guide'
+      'Purchase Requests', 'Quotes & Price Comparison',
+      'Purchase Requisitions', 'Comparative Statements'
     ];
   } else if (roles.includes('STOCK_HEAD') && username !== 'stock_keeper') {
     allowedLabels = [
-      'Purchase Requests', 'Approvals & Sign-offs', 'Goods Receiving & Inspection', 'Central Stores & Inventory', 'Completed Files', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Approval Engine', 'Goods Receiving', 'Inventory', 'Stores & Inventory', 'User Guide'
+      'Approvals & Sign-offs', 'Goods Receiving & Inspection', 'Central Stores & Inventory',
+      'Approval Engine', 'Goods Receiving', 'Inventory', 'Stores & Inventory'
     ];
   } else if (username === 'stock_keeper' || roles.includes('STOCK_EMPLOYEE')) {
     allowedLabels = [
-      'Purchase Requests', 'Goods Receiving & Inspection', 'Central Stores & Inventory', 'Completed Files', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Goods Receiving', 'Inventory', 'Stores & Inventory', 'User Guide'
+      'Goods Receiving & Inspection', 'Central Stores & Inventory',
+      'Goods Receiving', 'Inventory', 'Stores & Inventory'
     ];
   } else if (username === 'admin_officer' || roles.includes('ADMIN')) {
     allowedLabels = [
-      'Executive Dashboard', 'Approvals & Sign-offs', 'Admin Gatekeeping', 'Admin Completeness Audit', 'Purchase Requests', 'Audit Trail & Activity Log', 'Policies & Configuration', 'User Guide & Role Accounts',
-      'Overview', 'Approval Engine', 'Purchase Requisitions', 'Audit & Compliance', 'Settings', 'User Guide'
+      'Executive Dashboard', 'Approvals & Sign-offs', 'Admin Gatekeeping', 'Admin Completeness Audit', 'Purchase Requests', 'Audit Trail & Activity Log', 'Policies & Configuration',
+      'Overview', 'Approval Engine', 'Purchase Requisitions', 'Audit & Compliance', 'Settings'
     ];
   } else if (username === 'ceo' || roles.includes('CEO')) {
     allowedLabels = [
-      'Executive Dashboard', 'Approvals & Sign-offs', 'Executive Board Approval', 'Purchase Requests', 'Audit Trail & Activity Log', 'Policies & Configuration', 'User Guide & Role Accounts',
-      'Overview', 'Approval Engine', 'Purchase Requisitions', 'Audit & Compliance', 'Settings', 'User Guide'
+      'Approvals & Sign-offs', 'Audit Trail & Activity Log',
+      'Approval Engine', 'Audit & Compliance'
     ];
   } else if (roles.some((r: string) => r.endsWith('_HEAD'))) {
     allowedLabels = [
-      'Purchase Requests', 'Approvals & Sign-offs', 'Goods Receiving & Inspection', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Approval Engine', 'Goods Receiving', 'User Guide'
+      'Approvals & Sign-offs', 'Goods Receiving & Inspection',
+      'Approval Engine', 'Goods Receiving'
     ];
   } else {
     allowedLabels = [
-      'Purchase Requests', 'Goods Receiving & Inspection', 'User Guide & Role Accounts',
-      'Purchase Requisitions', 'Goods Receiving', 'User Guide'
+      'Purchase Requests',
+      'Purchase Requisitions'
     ];
   }
 
