@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   FileText,
   HelpCircle,
@@ -19,6 +19,12 @@ import {
   TrainingProgram,
 } from '../hrService';
 import { api } from '../../../services/api';
+import {
+  OfficialLetterheadSheet,
+  OFFICIAL_COMPANY_EMAIL,
+  OFFICIAL_COMPANY_NAME,
+  printOfficialSheetElement
+} from '../../../components/OfficialLetterhead';
 import { SalaryAdvanceItem } from './PayrollCompensationTab';
 import {
   HrPageHeader,
@@ -68,6 +74,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   const [issuedLetters, setIssuedLetters] = useState<CompanyLetter[]>([]);
   const [activeLetter, setActiveLetter] = useState<CompanyLetter | null>(null);
   const [generatingLetter, setGeneratingLetter] = useState(false);
+  const letterSheetRef = useRef<HTMLDivElement>(null);
 
   // Advances state
   const [advances, setAdvances] = useState<SalaryAdvanceItem[]>([]);
@@ -668,7 +675,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
       {/* MODAL: OFFICIAL LETTER PREVIEW & GENERATION */}
       {showLetterModal && (
         <div className="hrModalOverlay" onClick={() => setShowLetterModal(false)}>
-          <div className="hrModalContent" style={{ maxWidth: '650px' }} onClick={(e) => e.stopPropagation()}>
+          <div className="hrModalContent" style={{ maxWidth: previewLetter ? '860px' : '650px' }} onClick={(e) => e.stopPropagation()}>
             <div className="hrModalHeader">
               <h3>Generate Official Company Letter</h3>
               <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowLetterModal(false)}>
@@ -712,50 +719,56 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                   </div>
                 </>
               ) : (
-                <div style={{ background: '#fff', border: '1px solid #cbd5e1', padding: '24px', borderRadius: '6px', fontSize: '13px', lineHeight: '1.6', color: '#0f172a' }}>
-                  <div style={{ borderBottom: '2px solid #123f91', paddingBottom: '12px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <strong style={{ fontSize: '16px', color: '#123f91', letterSpacing: '0.5px' }}>ARG TEXTILES (PVT) LIMITED</strong>
-                      <p style={{ margin: '2px 0 0 0', fontSize: '11px', color: '#64748b' }}>Industrial Area, Kot Lakhpat, Lahore &bull; UAN: +92 42 111-ARG-ERP</p>
+                <OfficialLetterheadSheet
+                  sheetRef={letterSheetRef}
+                  documentTitle={(activeLetter?.letterType || letterType).toUpperCase()}
+                  documentSubtitle="Official Human Resources Directorate Communication"
+                  referenceLabel="Ref"
+                  referenceValue={activeLetter?.letterRef || 'ARG-HR-2026-PENDING'}
+                  dateValue={
+                    activeLetter
+                      ? new Date(activeLetter.issuedAt).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric'
+                        })
+                      : new Date().toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric'
+                        })
+                  }
+                >
+                  <div style={{ fontSize: '13px', lineHeight: 1.65, color: '#0f172a' }}>
+                    <p style={{ margin: '0 0 10px 0' }}><b>{activeLetter?.recipient || letterRecipient}</b></p>
+                    <p style={{ margin: '0 0 16px 0' }}><u><b>SUBJECT: {(activeLetter?.letterType || letterType).toUpperCase()}</b></u></p>
+
+                    <p>
+                      This is to formally certify that <b>{currentEmployee?.name ?? (activeLetter?.employeeName || currentUserName || 'the employee')}</b>{currentEmployee?.cnic ? <> (CNIC: {currentEmployee.cnic})</> : null} is a bonafide {currentEmployee?.employmentType ?? 'current'} employee of <b>{OFFICIAL_COMPANY_NAME}</b>, currently working as <b>{currentEmployee?.designation ?? '—'}</b> in our {currentEmployee?.department ?? (activeLetter?.department || '—')} Department since <b>{currentEmployee?.joiningDate ? new Date(`${currentEmployee.joiningDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</b>.
+                    </p>
+                    <p>
+                      His/her current gross remuneration is <b>PKR {currentEmployee?.baseSalary?.toLocaleString() ?? '—'}/-</b> per month. Employment status with our organization is <b>{currentEmployee?.status ?? 'Active'}</b>.
+                    </p>
+                    <p>
+                      This certificate is being issued upon specific request for <i>{activeLetter?.purpose || letterReason}</i> without any financial liability or third-party guarantee on part of the company.
+                    </p>
+
+                    <div className="official-print-avoid-break" style={{ marginTop: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                      <div>
+                        <p style={{ margin: 0, fontWeight: 700 }}>Syed Ali Shah</p>
+                        <small style={{ color: '#64748b' }}>Senior Administration &amp; HR Officer</small>
+                      </div>
+                      <div style={{ border: '1px dashed #cbd5e1', padding: '10px 14px', borderRadius: '4px', textAlign: 'center' }}>
+                        <span className="hrBadge success" style={{ fontSize: '10px' }}>OFFICIAL COMPANY SEAL</span>
+                        <small style={{ display: 'block', fontSize: '9px', color: '#64748b', marginTop: '2px' }}>{OFFICIAL_COMPANY_NAME}</small>
+                      </div>
                     </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#123f91', display: 'block' }}>
-                        Ref: {activeLetter?.letterRef || 'ARG-HR-2026-PENDING'}
-                      </span>
-                      <small style={{ color: '#64748b' }}>
-                        Date: {activeLetter ? new Date(activeLetter.issuedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                      </small>
+
+                    <div style={{ marginTop: '18px', borderTop: '1px solid #e2e8f0', paddingTop: '8px', fontSize: '10px', color: '#64748b', textAlign: 'center' }}>
+                      This document is digitally registered in ARG ERP. For verification, contact {OFFICIAL_COMPANY_EMAIL} quoting Ref: {activeLetter?.letterRef || 'ARG-HR-2026-PENDING'}.
                     </div>
                   </div>
-
-                  <p style={{ margin: '0 0 10px 0' }}><b>{activeLetter?.recipient || letterRecipient}</b></p>
-                  <p style={{ margin: '0 0 16px 0' }}><u><b>SUBJECT: {(activeLetter?.letterType || letterType).toUpperCase()}</b></u></p>
-
-                  <p>
-                    This is to formally certify that <b>{currentEmployee?.name ?? (activeLetter?.employeeName || currentUserName || 'the employee')}</b>{currentEmployee?.cnic ? <> (CNIC: {currentEmployee.cnic})</> : null} is a bonafide {currentEmployee?.employmentType ?? 'current'} employee of ARG Textiles (Pvt) Limited, currently working as <b>{currentEmployee?.designation ?? '—'}</b> in our {currentEmployee?.department ?? (activeLetter?.department || '—')} Department since <b>{currentEmployee?.joiningDate ? new Date(`${currentEmployee.joiningDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</b>.
-                  </p>
-                  <p>
-                    His current gross remuneration is <b>PKR {currentEmployee?.baseSalary?.toLocaleString() ?? '—'}/-</b> per month. His employment status with our organization is <b>{currentEmployee?.status ?? 'Active'}</b>.
-                  </p>
-                  <p>
-                    This certificate is being issued upon his specific request for <i>{activeLetter?.purpose || letterReason}</i> without any financial liability or third-party guarantee on part of the company.
-                  </p>
-
-                  <div style={{ marginTop: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                    <div>
-                      <p style={{ margin: 0, fontWeight: 700 }}>Syed Ali Shah</p>
-                      <small style={{ color: '#64748b' }}>Senior Administration &amp; HR Officer</small>
-                    </div>
-                    <div style={{ border: '1px dashed #cbd5e1', padding: '10px 14px', borderRadius: '4px', textAlign: 'center' }}>
-                      <span className="hrBadge success" style={{ fontSize: '10px' }}>OFFICIAL COMPANY SEAL</span>
-                      <small style={{ display: 'block', fontSize: '9px', color: '#64748b', marginTop: '2px' }}>ARG Textiles Lahore</small>
-                    </div>
-                  </div>
-
-                  <div style={{ marginTop: '20px', borderTop: '1px solid #f1f5f9', paddingTop: '8px', fontSize: '10px', color: '#94a3b8', textAlign: 'center' }}>
-                    This document is digitally registered in ARG ERP. For verification, contact hr@argtextiles.com quoting Ref: {activeLetter?.letterRef || 'ARG-HR-2026-PENDING'}.
-                  </div>
-                </div>
+                </OfficialLetterheadSheet>
               )}
             </div>
 
@@ -778,14 +791,10 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                     type="button"
                     className="hrBtnPrimary"
                     onClick={() => {
-                      const printable = window.open('', '_blank');
-                      if (!printable) {
-                        notify('Please allow pop-ups to print or save your letter as PDF.');
-                        return;
-                      }
-                      const content = document.querySelector('.hrModalBody');
-                      printable.document.write(`<!doctype html><html><head><title>${activeLetter?.letterType || letterType} - ${activeLetter?.letterRef || ''}</title><style>body{font:14px Arial,sans-serif;line-height:1.6;padding:40px;color:#0f172a}button{display:none}@media print{@page{margin:20mm}}</style></head><body>${content?.innerHTML ?? ''}<script>window.onload=()=>window.print()<\/script></body></html>`);
-                      printable.document.close();
+                      printOfficialSheetElement(letterSheetRef.current, {
+                        title: `${activeLetter?.letterType || letterType} - ${activeLetter?.letterRef || 'Draft'} | ${OFFICIAL_COMPANY_NAME}`,
+                        onError: notify
+                      });
                       notify('Print dialog opened. Choose Save as PDF to download the letter.');
                     }}
                   >

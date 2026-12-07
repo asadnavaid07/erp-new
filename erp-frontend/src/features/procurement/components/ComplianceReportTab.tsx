@@ -33,6 +33,7 @@ import {
   Camera,
   Download
 } from 'lucide-react';
+import { PrintableLetterheadModal } from '../../../components/OfficialLetterhead';
 import {
   ComplianceSummary,
   fetchComplianceSummary,
@@ -1804,76 +1805,18 @@ export const ComplianceReportTab: React.FC<Props> = ({
       {/* MODAL 1: PRINT OFFICIAL DOSSIER MODAL */}
       {/* ============================================================== */}
       {showPrintModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(15, 23, 42, 0.65)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 9999,
-          padding: '20px'
-        }}>
-          <div style={{
-            background: '#ffffff',
-            borderRadius: '14px',
-            width: '100%',
-            maxWidth: '850px',
-            maxHeight: '90vh',
-            overflowY: 'auto',
-            padding: '36px',
-            position: 'relative',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
-          }}>
-            <button
-              type="button"
-              onClick={() => setShowPrintModal(false)}
-              style={{
-                position: 'absolute',
-                top: '20px',
-                right: '20px',
-                background: '#f1f5f9',
-                border: 'none',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                color: '#64748b'
-              }}
-            >
-              <X size={18} />
-            </button>
-
-            {/* Print Header */}
-            <div style={{ textAlign: 'center', borderBottom: '2px solid #0f172a', paddingBottom: '20px', marginBottom: '24px' }}>
-              <div style={{ fontSize: '24px', fontWeight: 800, letterSpacing: '2px', color: '#0f172a' }}>
-                ARG TEXTILES (PVT) LIMITED
-              </div>
-              <div style={{ fontSize: '13px', color: '#64748b', marginTop: '2px', fontStyle: 'italic' }}>
-                Vision Beyond Horizon — Procurement & Sourcing Directorate
-              </div>
-              <div style={{
-                marginTop: '12px',
-                display: 'inline-block',
-                background: '#123f91',
-                color: '#ffffff',
-                padding: '4px 14px',
-                borderRadius: '4px',
-                fontSize: '12px',
-                fontWeight: 700,
-                letterSpacing: '1px',
-                textTransform: 'uppercase'
-              }}>
-                Official P2P Lifecycle Compliance Dossier (ARG-SOP-PRC-001)
-              </div>
-            </div>
+        <PrintableLetterheadModal
+          title="Official P2P Lifecycle Compliance Dossier"
+          badgeText="ARG-SOP-PRC-001"
+          printButtonLabel="Send to Printer"
+          documentTitle="Official P2P Lifecycle Compliance Dossier"
+          documentSubtitle="Procurement & Sourcing Governance Audit Trail (ARG-SOP-PRC-001)"
+          referenceLabel="Requisition #"
+          referenceValue={selectedReq?.file_number || dossier?.requisition_number}
+          dateValue={new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+          onClose={() => setShowPrintModal(false)}
+          notify={notify}
+        >
 
             {/* Dossier Meta Summary */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginBottom: '24px', fontSize: '13px' }}>
@@ -2023,46 +1966,7 @@ export const ComplianceReportTab: React.FC<Props> = ({
                 <div>Clause 6.2 Payment Release</div>
               </div>
             </div>
-
-            <div style={{ marginTop: '30px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-              <button
-                type="button"
-                onClick={() => setShowPrintModal(false)}
-                style={{
-                  padding: '9px 18px',
-                  borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                style={{
-                  padding: '9px 20px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  background: '#123f91',
-                  color: '#ffffff',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <Printer size={16} />
-                Send to Printer
-              </button>
-            </div>
-          </div>
-        </div>
+        </PrintableLetterheadModal>
       )}
 
 
@@ -2071,79 +1975,20 @@ export const ComplianceReportTab: React.FC<Props> = ({
       {/* MODAL 2: PRINT OFFICIAL PROCUREMENT MASTER PURCHASE LOG */}
       {/* ============================================================== */}
       {showPrintLogModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(15, 23, 42, 0.65)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 9999,
-          padding: '20px'
-        }}>
-          <div style={{
-            background: '#ffffff',
-            borderRadius: '14px',
-            width: '100%',
-            maxWidth: '960px',
-            maxHeight: '90vh',
-            overflowY: 'auto',
-            padding: '36px',
-            position: 'relative',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
-          }}>
-            <button
-              type="button"
-              onClick={() => setShowPrintLogModal(false)}
-              style={{
-                position: 'absolute',
-                top: '20px',
-                right: '20px',
-                background: '#f1f5f9',
-                border: 'none',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                color: '#64748b'
-              }}
-            >
-              <X size={18} />
-            </button>
-
-            {/* Letterhead */}
-            <div style={{ textAlign: 'center', borderBottom: '2px solid #0f172a', paddingBottom: '20px', marginBottom: '24px' }}>
-              <div style={{ fontSize: '24px', fontWeight: 800, letterSpacing: '2px', color: '#0f172a' }}>
-                ARG TEXTILES (PVT) LIMITED
-              </div>
-              <div style={{ fontSize: '13px', color: '#64748b', marginTop: '2px', fontStyle: 'italic' }}>
-                Internal Audit Directorate & Corporate Procurement Directorate
-              </div>
-              <div style={{
-                marginTop: '12px',
-                display: 'inline-block',
-                background: '#123f91',
-                color: '#ffffff',
-                padding: '4px 14px',
-                borderRadius: '4px',
-                fontSize: '12px',
-                fontWeight: 700,
-                letterSpacing: '1px',
-                textTransform: 'uppercase'
-              }}>
-                Official Master Purchase Log (Clause 15.2 Management & Auditor Ledger)
-              </div>
-              <div style={{ fontSize: '12px', color: '#475569', marginTop: '8px' }}>
-                Date of Record: <b>{new Date().toLocaleDateString('en-GB', { dateStyle: 'full' })}</b> | Total Active Files: <b>{filteredRequisitions.length}</b>
-              </div>
-            </div>
+        <PrintableLetterheadModal
+          title="Official Master Purchase Log"
+          badgeText={`${filteredRequisitions.length} File(s)`}
+          printButtonLabel="Send to Printer"
+          landscape
+          maxWidth={980}
+          documentTitle="Official Master Purchase Log"
+          documentSubtitle="Clause 15.2 Management & Internal Audit Ledger"
+          referenceLabel="Active Files"
+          referenceValue={String(filteredRequisitions.length)}
+          dateValue={new Date().toLocaleDateString('en-GB', { dateStyle: 'medium' })}
+          onClose={() => setShowPrintLogModal(false)}
+          notify={notify}
+        >
 
             {/* Table */}
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', textAlign: 'left', marginBottom: '24px' }}>
@@ -2206,46 +2051,7 @@ export const ComplianceReportTab: React.FC<Props> = ({
                 <div>Executive Management Authorization</div>
               </div>
             </div>
-
-            <div style={{ marginTop: '30px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-              <button
-                type="button"
-                onClick={() => setShowPrintLogModal(false)}
-                style={{
-                  padding: '9px 18px',
-                  borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                style={{
-                  padding: '9px 20px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  background: '#123f91',
-                  color: '#ffffff',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <Printer size={16} />
-                Send to Printer
-              </button>
-            </div>
-          </div>
-        </div>
+        </PrintableLetterheadModal>
       )}
 
 
@@ -2253,142 +2059,41 @@ export const ComplianceReportTab: React.FC<Props> = ({
       {/* MODAL 3: PRINT PHYSICAL SUPPLIER INVOICE & GATE RECORD */}
       {/* ============================================================== */}
       {showInvoicePrintModal && selectedInvoice && selectedInvoice.invoice_document_url && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(15, 23, 42, 0.75)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 10000,
-          padding: '20px'
-        }}>
-          <div style={{
-            background: '#ffffff',
-            borderRadius: '14px',
-            maxWidth: '850px',
-            maxHeight: '92vh',
-            width: '100%',
-            overflowY: 'auto',
-            padding: '32px',
-            position: 'relative',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
-          }}>
-            {/* Top Action Bar */}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              borderBottom: '1px solid #e2e8f0',
-              paddingBottom: '16px',
-              marginBottom: '20px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Camera size={18} color="#123f91" />
-                <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
-                  Auditor Invoice Verification & Print Record
-                </span>
-                <span style={{
-                  padding: '2px 8px',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  background: '#dcfce7',
-                  color: '#15803d'
-                }}>
-                  Verified at Central Stores
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <a
-                  href={selectedInvoice.invoice_document_url}
-                  download={selectedInvoice.invoice_document_name || 'supplier_invoice.png'}
-                  style={{
-                    padding: '7px 12px',
-                    borderRadius: '6px',
-                    border: '1px solid #cbd5e1',
-                    background: '#ffffff',
-                    color: '#0f172a',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px'
-                  }}
-                >
-                  <Download size={13} /> Download Photo
-                </a>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  style={{
-                    padding: '7px 16px',
-                    borderRadius: '6px',
-                    border: 'none',
-                    background: '#123f91',
-                    color: '#ffffff',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  <Printer size={13} /> Print Invoice
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowInvoicePrintModal(false)}
-                  style={{
-                    border: 'none',
-                    background: '#f1f5f9',
-                    borderRadius: '50%',
-                    width: '30px',
-                    height: '30px',
-                    fontSize: '16px',
-                    cursor: 'pointer',
-                    color: '#64748b',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-
-            {/* Printable Document Area */}
+        <PrintableLetterheadModal
+          title="Auditor Invoice Verification & Print Record"
+          badgeText="Verified at Central Stores"
+          printButtonLabel="Print Invoice"
+          maxWidth={880}
+          documentTitle="Official Supplier Physical Invoice & Gate Delivery Record"
+          documentSubtitle="Accounts Payable & Audit Verification Record"
+          referenceLabel="Invoice #"
+          referenceValue={selectedInvoice.supplier_invoice_number || 'INV-ATTACHED'}
+          dateValue={new Date(selectedInvoice.created_at || Date.now()).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+          extraToolbarActions={
+            <a
+              href={selectedInvoice.invoice_document_url}
+              download={selectedInvoice.invoice_document_name || 'supplier_invoice.png'}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '7px',
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: '#0f172a',
+                fontSize: '12px',
+                fontWeight: 600,
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <Download size={13} /> Download Photo
+            </a>
+          }
+          onClose={() => setShowInvoicePrintModal(false)}
+          notify={notify}
+        >
             <div id="printable-supplier-invoice">
-              {/* Document Header */}
-              <div style={{ textAlign: 'center', borderBottom: '2px solid #0f172a', paddingBottom: '16px', marginBottom: '20px' }}>
-                <div style={{ fontSize: '22px', fontWeight: 800, letterSpacing: '1px', color: '#0f172a' }}>
-                  ARG TEXTILES (PVT) LIMITED
-                </div>
-                <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
-                  Procurement & Sourcing Directorate • Accounts Payable & Audit Verification Record
-                </div>
-                <div style={{
-                  marginTop: '10px',
-                  display: 'inline-block',
-                  background: '#123f91',
-                  color: '#ffffff',
-                  padding: '3px 12px',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  letterSpacing: '1px',
-                  textTransform: 'uppercase'
-                }}>
-                  Official Supplier Physical Invoice & Gate Delivery Record
-                </div>
-              </div>
 
               {/* Invoice Meta Grid */}
               <div style={{
@@ -2498,8 +2203,7 @@ export const ComplianceReportTab: React.FC<Props> = ({
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+        </PrintableLetterheadModal>
       )}
     </div>
   );

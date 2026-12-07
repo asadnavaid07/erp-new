@@ -37,6 +37,7 @@ import {
   fetchPurchaseOrders
 } from '../procurementService';
 import { ProcurementStatusBadge } from './ProcurementStatusBadge';
+import { PrintableLetterheadModal } from '../../../components/OfficialLetterhead';
 
 interface Props {
   company: string;
@@ -999,24 +1000,20 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
 
       {/* MODAL 2: Printable Form 8 Document */}
       {selectedGrnForPrint && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-          <div style={{ background: '#ffffff', borderRadius: '12px', width: '100%', maxWidth: '850px', maxHeight: '90vh', overflowY: 'auto', padding: '36px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}>
-            {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #0f172a', paddingBottom: '16px', marginBottom: '20px' }}>
-              <div>
-                <div style={{ fontSize: '20px', fontWeight: 800, color: '#0f172a', letterSpacing: '0.05em' }}>ARG TEXTILES LAHORE</div>
-                <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>PROCUREMENT & MATERIALS MANAGEMENT DEPARTMENT</div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>24-KM Multan Road, Lahore, Pakistan | Tel: +92 42 37510000</div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '18px', fontWeight: 800, color: '#123f91' }}>FORM 8: GOODS RECEIPT NOTE</div>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>{selectedGrnForPrint.grn_number}</div>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>Date: {new Date(selectedGrnForPrint.created_at).toLocaleDateString()}</div>
-              </div>
-            </div>
-
+        <PrintableLetterheadModal
+          title="Form 8: Goods Receipt Note"
+          badgeText={selectedGrnForPrint.status}
+          printButtonLabel="Print Official Form 8"
+          documentTitle="Form 8: Goods Receipt Note (GRN)"
+          documentSubtitle="Procurement & Materials Management Joint Physical Inspection Record"
+          referenceLabel="GRN #"
+          referenceValue={selectedGrnForPrint.grn_number}
+          dateValue={new Date(selectedGrnForPrint.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+          onClose={() => setSelectedGrnForPrint(null)}
+          notify={notify}
+        >
             {/* GRN Details Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '20px', fontSize: '13px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #cbd5e1', marginBottom: '16px', fontSize: '12px', lineHeight: 1.55 }}>
               <div>
                 <div><strong>Purchase Order Reference:</strong> {selectedGrnForPrint.po_number}</div>
                 <div><strong>Supplier / Vendor:</strong> {selectedGrnForPrint.supplier_name}</div>
@@ -1035,8 +1032,8 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
                 background: '#eff6ff',
                 border: '1px solid #bfdbfe',
                 borderRadius: '8px',
-                padding: '12px 16px',
-                marginBottom: '20px',
+                padding: '10px 14px',
+                marginBottom: '16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -1044,12 +1041,12 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
                 gap: '10px'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Camera size={20} color="#1d4ed8" />
+                  <Camera size={18} color="#1d4ed8" />
                   <div>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#1e3a8a' }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#1e3a8a' }}>
                       Physical Supplier Invoice Photo Attached
                     </div>
-                    <div style={{ fontSize: '11px', color: '#64748b' }}>
+                    <div style={{ fontSize: '11px', color: '#475569' }}>
                       Invoice #{selectedGrnForPrint.supplier_invoice_number || 'N/A'} • Attached by {selectedGrnForPrint.store_officer_name}
                     </div>
                   </div>
@@ -1057,6 +1054,7 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
 
                 <button
                   type="button"
+                  className="no-print"
                   onClick={() => setPreviewPhotoModal({
                     url: selectedGrnForPrint.invoice_document_url!,
                     title: `Supplier Invoice: ${selectedGrnForPrint.supplier_invoice_number || selectedGrnForPrint.delivery_challan_number}`,
@@ -1082,76 +1080,56 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
             )}
 
             {/* Items Table */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', marginBottom: '24px' }}>
+            <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '11.5px', marginBottom: '20px', border: '1px solid #cbd5e1' }}>
               <thead>
-                <tr style={{ background: '#0f172a', color: '#ffffff', textAlign: 'left' }}>
-                  <th style={{ padding: '8px 12px' }}>#</th>
-                  <th style={{ padding: '8px 12px' }}>Item Description</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>PO Qty</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>Received</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>Accepted</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>Rejected</th>
-                  <th style={{ padding: '8px 12px' }}>Remarks</th>
+                <tr style={{ background: '#1b5fb2', color: '#ffffff', textAlign: 'left', fontSize: '10px', textTransform: 'uppercase' }}>
+                  <th style={{ padding: '8px 8px', width: '5%' }}>#</th>
+                  <th style={{ padding: '8px 10px', width: '36%' }}>Item Description</th>
+                  <th style={{ padding: '8px 8px', textAlign: 'center', width: '11%' }}>PO Qty</th>
+                  <th style={{ padding: '8px 8px', textAlign: 'center', width: '11%' }}>Received</th>
+                  <th style={{ padding: '8px 8px', textAlign: 'center', width: '11%' }}>Accepted</th>
+                  <th style={{ padding: '8px 8px', textAlign: 'center', width: '10%' }}>Rejected</th>
+                  <th style={{ padding: '8px 10px', width: '16%' }}>Remarks</th>
                 </tr>
               </thead>
               <tbody>
                 {selectedGrnForPrint.items.map((it, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                    <td style={{ padding: '8px 12px', color: '#64748b' }}>{idx + 1}</td>
-                    <td style={{ padding: '8px 12px', fontWeight: 600 }}>{it.description}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center' }}>{it.po_qty}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center' }}>{it.received_qty}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center', color: '#059669', fontWeight: 700 }}>{it.accepted_qty}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center', color: it.rejected_qty > 0 ? '#dc2626' : '#64748b' }}>{it.rejected_qty}</td>
-                    <td style={{ padding: '8px 12px', fontSize: '12px', color: '#64748b' }}>{it.rejection_reason || 'Conforming to specs'}</td>
+                    <td style={{ padding: '8px 8px', color: '#64748b' }}>{idx + 1}</td>
+                    <td style={{ padding: '8px 10px', fontWeight: 600, wordBreak: 'break-word' }}>{it.description}</td>
+                    <td style={{ padding: '8px 8px', textAlign: 'center' }}>{it.po_qty}</td>
+                    <td style={{ padding: '8px 8px', textAlign: 'center' }}>{it.received_qty}</td>
+                    <td style={{ padding: '8px 8px', textAlign: 'center', color: '#059669', fontWeight: 700 }}>{it.accepted_qty}</td>
+                    <td style={{ padding: '8px 8px', textAlign: 'center', color: it.rejected_qty > 0 ? '#dc2626' : '#64748b' }}>{it.rejected_qty}</td>
+                    <td style={{ padding: '8px 10px', fontSize: '11px', color: '#475569', wordBreak: 'break-word' }}>{it.rejection_reason || 'Conforming to specs'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
             {/* Joint Signatures per SOP Section 8 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px', marginTop: '30px', borderTop: '1px solid #cbd5e1', paddingTop: '20px' }}>
+            <div className="official-print-avoid-break" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px', marginTop: '20px', borderTop: '1px solid #cbd5e1', paddingTop: '16px' }}>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ minHeight: '60px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-                  <div style={{ fontStyle: 'italic', color: '#123f91', fontWeight: 600 }}>Signed Digitally in ARG ERP</div>
+                <div style={{ minHeight: '42px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <div style={{ fontStyle: 'italic', color: '#1b5fb2', fontWeight: 600, fontSize: '12px' }}>Signed Digitally in ARG ERP</div>
                 </div>
-                <div style={{ borderTop: '1px dashed #64748b', paddingTop: '6px', fontWeight: 700, fontSize: '13px' }}>
+                <div style={{ borderTop: '1px dashed #64748b', paddingTop: '6px', fontWeight: 700, fontSize: '12px' }}>
                   {selectedGrnForPrint.store_officer_name}
                 </div>
                 <small style={{ color: '#64748b' }}>Store In-Charge / Material Receiving Authority</small>
               </div>
 
               <div style={{ textAlign: 'center' }}>
-                <div style={{ minHeight: '60px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-                  <div style={{ fontStyle: 'italic', color: '#059669', fontWeight: 600 }}>Joint Inspection Verified</div>
+                <div style={{ minHeight: '42px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <div style={{ fontStyle: 'italic', color: '#059669', fontWeight: 600, fontSize: '12px' }}>Joint Inspection Verified</div>
                 </div>
-                <div style={{ borderTop: '1px dashed #64748b', paddingTop: '6px', fontWeight: 700, fontSize: '13px' }}>
+                <div style={{ borderTop: '1px dashed #64748b', paddingTop: '6px', fontWeight: 700, fontSize: '12px' }}>
                   {selectedGrnForPrint.requesting_dept_inspector}
                 </div>
                 <small style={{ color: '#64748b' }}>Requesting Department Technical Representative</small>
               </div>
             </div>
-
-            {/* Modal Controls */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '30px' }}>
-              <button
-                type="button"
-                className="button secondary"
-                onClick={() => setSelectedGrnForPrint(null)}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                className="button primary"
-                onClick={() => window.print()}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              >
-                <Printer size={16} /> Print Official Form 8
-              </button>
-            </div>
-          </div>
-        </div>
+        </PrintableLetterheadModal>
       )}
 
       {/* MODAL 3: Service Completion Certificate Creation */}

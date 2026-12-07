@@ -14,6 +14,7 @@ import {
 import { SalarySlip, hrService } from '../hrService';
 import { api } from '../../../services/api';
 import { exportPayrollToExcel, exportPayrollToPdf, exportIndividualPayslipPdf } from '../exportUtils';
+import { OfficialLetterheadSheet } from '../../../components/OfficialLetterhead';
 import {
   HrPageHeader,
   HrMetricStrip,
@@ -741,7 +742,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
       {/* MODAL: FORMAL SALARY SLIP VIEW & PRINT */}
       {selectedSlip && (
         <div className="hrModalOverlay" onClick={() => setSelectedSlip(null)}>
-          <div className="hrModalContent" style={{ maxWidth: '800px' }} onClick={(e) => e.stopPropagation()}>
+          <div className="hrModalContent" style={{ maxWidth: '880px' }} onClick={(e) => e.stopPropagation()}>
             <div className="hrModalHeader">
               <h3>Official Salary Slip — {selectedSlip.month} {selectedSlip.year}</h3>
               <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setSelectedSlip(null)}>
@@ -750,26 +751,15 @@ export const PayrollCompensationTab: React.FC<Props> = ({
             </div>
 
             <div className="hrModalBody">
-              <div className="hrPayslipPaper">
-                <div className="hrPayslipHeader">
-                  <div>
-                    <h2>ARG TEXTILES (PVT) LIMITED</h2>
-                    <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--hr-muted)' }}>
-                      Plot 42-B, Industrial Estate, Kot Lakhpat, Lahore, Pakistan
-                    </p>
-                    <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--hr-muted)' }}>
-                      NTN: 4829102-4 · STRN: 03-05-9999-123-45
-                    </p>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span className="hrBadge info">CONFIDENTIAL</span>
-                    <h4 style={{ margin: '6px 0 0', fontSize: 14 }}>
-                      PAYSLIP — {selectedSlip.month.toUpperCase()} {selectedSlip.year}
-                    </h4>
-                    <small style={{ color: 'var(--hr-muted)' }}>Slip Ref: {selectedSlip.slipNo}</small>
-                  </div>
-                </div>
-
+              <OfficialLetterheadSheet
+                documentTitle={`PAYSLIP — ${selectedSlip.month.toUpperCase()} ${selectedSlip.year}`}
+                documentSubtitle="Confidential Monthly Compensation Statement"
+                referenceLabel="Slip Ref"
+                referenceValue={selectedSlip.slipNo}
+                dateLabel="Disbursement"
+                dateValue="1st of Month"
+                contentPadding="14px 28px 18px 28px"
+              >
                 <div className="hrKvGrid" style={{ marginBottom: 14 }}>
                   <div className="hrKvItem">
                     <span>Employee Name</span>
@@ -904,7 +894,7 @@ export const PayrollCompensationTab: React.FC<Props> = ({
                   <span>System-generated payslip · No physical signature required</span>
                   <span>ARG ERP Payroll Module</span>
                 </div>
-              </div>
+              </OfficialLetterheadSheet>
             </div>
 
             <div className="hrModalFooter">

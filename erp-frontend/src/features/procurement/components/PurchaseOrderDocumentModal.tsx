@@ -7,12 +7,10 @@ import {
   RequisitionItem,
   VendorDueDiligenceItem
 } from '../procurementService';
-import argLogoImg from '../../../assets/letterhead/arg-logo.png';
-import cornerTopGoldImg from '../../../assets/letterhead/corner-top-gold.png';
-import cornerBottomBlueImg from '../../../assets/letterhead/corner-bottom-blue.png';
-import iconPinImg from '../../../assets/letterhead/icon-pin.png';
-import iconPhoneImg from '../../../assets/letterhead/icon-phone.png';
-import iconMailImg from '../../../assets/letterhead/icon-mail.png';
+import {
+  OfficialLetterheadSheet,
+  printOfficialSheetElement
+} from '../../../components/OfficialLetterhead';
 
 interface PurchaseOrderDocumentModalProps {
   po: PurchaseOrder;
@@ -155,7 +153,7 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
   onClose,
   notify
 }) => {
-  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   const resolvedData = useMemo(() => {
     const matchedVendor = vendors.find(
@@ -254,132 +252,10 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
   }, [po, vendors, requisitions, statements]);
 
   const handlePrintPO = () => {
-    if (!sheetRef.current) return;
-
-    const clone = sheetRef.current.cloneNode(true) as HTMLElement;
-    const imgs = clone.querySelectorAll('img');
-    imgs.forEach((img) => {
-      const src = img.getAttribute('src');
-      if (src) {
-        try {
-          img.setAttribute('src', new URL(src, window.location.href).href);
-        } catch {
-          // Leave data/inline URIs untouched
-        }
-      }
+    printOfficialSheetElement(sheetRef.current, {
+      title: `${po.po_number} - Official Purchase Order | Al-Rahim Group`,
+      onError: notify
     });
-
-    const htmlDoc = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>${po.po_number} - Official Purchase Order | Al-Rahim Group</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    @page {
-      size: A4 portrait;
-      margin: 6mm;
-    }
-    * {
-      box-sizing: border-box;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: #ffffff;
-      font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
-      color: #1e293b;
-    }
-    .po-print-sheet {
-      width: 100% !important;
-      max-width: none !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-      border: 1px solid #cbd5e1 !important;
-    }
-    .po-print-sheet tr,
-    .po-print-avoid-break {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-  </style>
-</head>
-<body>
-  ${clone.outerHTML}
-  <script>
-    (function () {
-      var done = false;
-      function trigger() {
-        if (done) return;
-        done = true;
-        setTimeout(function () {
-          window.focus();
-          window.print();
-        }, 250);
-      }
-      var imgs = Array.prototype.slice.call(document.images || []);
-      if (imgs.length === 0) {
-        trigger();
-        return;
-      }
-      var loaded = 0;
-      function mark() {
-        loaded += 1;
-        if (loaded >= imgs.length) trigger();
-      }
-      imgs.forEach(function (img) {
-        if (img.complete) mark();
-        else {
-          img.addEventListener('load', mark);
-          img.addEventListener('error', mark);
-        }
-      });
-      setTimeout(trigger, 1800);
-    })();
-  </script>
-</body>
-</html>`;
-
-    const printWin = window.open('', '_blank', 'width=980,height=1100');
-    if (printWin) {
-      printWin.document.open();
-      printWin.document.write(htmlDoc);
-      printWin.document.close();
-      return;
-    }
-
-    // Fallback hidden iframe if popups are blocked
-    const iframe = document.createElement('iframe');
-    iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = '0';
-    document.body.appendChild(iframe);
-    const idoc = iframe.contentWindow?.document;
-    if (!idoc || !iframe.contentWindow) {
-      document.body.removeChild(iframe);
-      notify?.('Unable to open print preview. Please allow popups for this site.');
-      return;
-    }
-    idoc.open();
-    idoc.write(htmlDoc);
-    idoc.close();
-    setTimeout(() => {
-      try {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-      } finally {
-        setTimeout(() => {
-          if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-        }, 1500);
-      }
-    }, 600);
   };
 
   const statusPill = getStatusPillStyle(po.status);
@@ -520,88 +396,7 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
         {/* ================================================================ */}
         {/* OFFICIAL ARG LETTERHEAD PURCHASE ORDER SHEET                     */}
         {/* ================================================================ */}
-        <div
-          ref={sheetRef}
-          className="po-print-sheet"
-          style={{
-            position: 'relative',
-            background: '#ffffff',
-            color: '#1e293b',
-            fontFamily: "'Poppins', 'Segoe UI', Arial, sans-serif",
-            overflow: 'hidden',
-            boxSizing: 'border-box'
-          }}
-        >
-          {/* Official Top-Right Gold Curved Corner */}
-          <img
-            src={cornerTopGoldImg}
-            alt=""
-            style={{
-              position: 'absolute',
-              top: 0,
-              right: 0,
-              width: '128px',
-              height: 'auto',
-              pointerEvents: 'none',
-              zIndex: 1
-            }}
-          />
-
-          {/* Official Letterhead Top Header */}
-          <div
-            style={{
-              position: 'relative',
-              zIndex: 2,
-              padding: '22px 36px 14px 36px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '16px'
-            }}
-          >
-            <img
-              src={argLogoImg}
-              alt="Al-Rahim Group Logo"
-              style={{
-                width: '138px',
-                height: 'auto',
-                objectFit: 'contain',
-                flexShrink: 0
-              }}
-            />
-
-            <div style={{ flex: 1, textAlign: 'center', paddingRight: '86px' }}>
-              <div
-                style={{
-                  fontFamily: "'Cinzel', Georgia, 'Times New Roman', serif",
-                  fontWeight: 700,
-                  fontSize: '21px',
-                  lineHeight: 1.25,
-                  color: '#1b5fb2',
-                  textDecoration: 'underline',
-                  textDecorationColor: '#1b5fb2',
-                  textDecorationThickness: '1.5px',
-                  textUnderlineOffset: '5px',
-                  letterSpacing: '0.03em'
-                }}
-              >
-                AL-RAHIM GROUP OF COMPANIES
-              </div>
-            </div>
-          </div>
-
-          {/* Letterhead Divider Rule */}
-          <div
-            style={{
-              margin: '0 36px',
-              borderTop: '2px solid #1b5fb2',
-              borderBottom: '1px solid #d4a638',
-              height: '4px'
-            }}
-          />
-
-          {/* Main PO Document Content */}
-          <div style={{ position: 'relative', zIndex: 2, padding: '16px 36px 20px 36px' }}>
+        <OfficialLetterheadSheet sheetRef={sheetRef}>
             {/* Core Identification Banner */}
             <div
               style={{
@@ -1226,76 +1021,7 @@ export const PurchaseOrderDocumentModal: React.FC<PurchaseOrderDocumentModalProp
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Official ARG Letterhead Bottom Footer */}
-          <div
-            style={{
-              position: 'relative',
-              zIndex: 2,
-              padding: '12px 36px 14px 136px',
-              minHeight: '64px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center'
-            }}
-          >
-            {/* Bottom-Left Blue Corner Graphic */}
-            <img
-              src={cornerBottomBlueImg}
-              alt=""
-              style={{
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                width: '126px',
-                height: 'auto',
-                pointerEvents: 'none',
-                zIndex: 1
-              }}
-            />
-
-            <div
-              style={{
-                borderTop: '1px solid #cbd5e1',
-                paddingTop: '8px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '4px',
-                fontSize: '10.5px',
-                fontWeight: 600,
-                color: '#2e2e2e'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <img src={iconPinImg} alt="Address" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
-                <span>2nd floor, Amir Trade Centre, Shahrah-e-Qaideen, Block 2 P.E.C.H.S, Karachi</span>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
-                  <img src={iconPhoneImg} alt="Phone" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
-                  <span>+92 21 111-111-432</span>
-                </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
-                  <img src={iconMailImg} alt="Email" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
-                  <span>info@alrahimgroup.com</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Official Bottom Blue-Gold Accent Bar */}
-          <div
-            style={{
-              position: 'relative',
-              zIndex: 2,
-              height: '5px',
-              width: '100%',
-              background: 'linear-gradient(90deg, #1b5fb2 0%, #2d53a1 65%, #c99e39 100%)'
-            }}
-          />
-        </div>
+        </OfficialLetterheadSheet>
       </div>
     </div>
   );

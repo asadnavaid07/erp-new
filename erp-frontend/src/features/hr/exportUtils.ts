@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { AttendanceRecord, Employee, LeaveRecord, SalarySlip } from './hrService';
+import { OFFICIAL_COMPANY_NAME, openOfficialHtmlPrintWindow } from '../../components/OfficialLetterhead';
 
 /**
  * Universal helper to export an array of row objects to an Excel (.xlsx) file.
@@ -27,11 +28,6 @@ export function openPrintPdfWindow(options: {
   summaryNotes?: string[];
 }) {
   const { title, subtitle, columns, rows, summaryNotes } = options;
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) {
-    alert('Please allow pop-ups to print or download PDF documents.');
-    return;
-  }
 
   const generatedDate = new Date().toLocaleDateString('en-PK', {
     day: '2-digit',
@@ -64,150 +60,76 @@ export function openPrintPdfWindow(options: {
        </div>`
     : '';
 
-  const html = `<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8" />
-  <title>${title} — ARG Textiles</title>
-  <style>
-    @page { size: A4 landscape; margin: 12mm 15mm; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      color: #0f172a;
-      background: #ffffff;
-      margin: 0;
-      padding: 18px 24px;
-      font-size: 11px;
-      line-height: 1.4;
-    }
-    .header {
-      border-bottom: 2px solid #123f91;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      color: #123f91;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: #475569;
-      font-weight: 500;
-    }
-    .doc-meta {
-      text-align: right;
-      font-size: 10px;
-      color: #64748b;
-    }
-    .doc-title {
-      margin: 12px 0 6px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #1e293b;
-    }
-    .doc-subtitle {
-      margin: 0 0 12px;
-      font-size: 11px;
-      color: #64748b;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 10.5px;
-    }
-    th {
-      background: #f1f5f9;
-      color: #1e293b;
-      font-weight: 600;
-      padding: 7px 8px;
-      border: 1px solid #cbd5e1;
-      white-space: nowrap;
-    }
-    td {
-      padding: 6px 8px;
-      border: 1px solid #e2e8f0;
-    }
-    .summary-box {
-      margin-top: 14px;
-      padding: 8px 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 4px;
-      font-size: 10px;
-      color: #334155;
-    }
-    .summary-box ul {
-      margin: 4px 0 0 16px;
-      padding: 0;
-    }
-    .footer {
-      margin-top: 24px;
-      padding-top: 10px;
-      border-top: 1px dashed #cbd5e1;
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      color: #94a3b8;
-    }
-    @media print {
-      body { padding: 0; }
-      .no-print { display: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div class="brand">
-      <h1>ARG TEXTILES (PVT) LTD</h1>
-      <p>Human Resources & Staff Operations • Lahore HQ</p>
+  const bodyHtml = `
+    <table class="hr-export-table">
+      <thead>
+        <tr>${tableHeaderHtml}</tr>
+      </thead>
+      <tbody>
+        ${tableRowsHtml}
+      </tbody>
+    </table>
+    ${summaryHtml}
+    <div class="hr-export-meta-footer">
+      <span>${OFFICIAL_COMPANY_NAME} · Human Resources Management System</span>
+      <span>Total Records: ${rows.length}</span>
     </div>
-    <div class="doc-meta">
-      <div>Generated: ${generatedDate} ${generatedTime}</div>
-      <div>Official Company System Record</div>
-      <div>Confidential • For Internal Use Only</div>
-    </div>
-  </div>
+  `;
 
-  <div class="doc-title">${title}</div>
-  ${subtitle ? `<div class="doc-subtitle">${subtitle}</div>` : ''}
-
-  <table>
-    <thead>
-      <tr>${tableHeaderHtml}</tr>
-    </thead>
-    <tbody>
-      ${tableRowsHtml}
-    </tbody>
-  </table>
-
-  ${summaryHtml}
-
-  <div class="footer">
-    <span>ARG ERP • Human Resources Management System</span>
-    <span>Total Records: ${rows.length}</span>
-    <span>Page 1 of 1</span>
-  </div>
-
-  <script>
-    window.onload = function() {
-      setTimeout(function() {
-        window.print();
-      }, 250);
-    };
-  <\/script>
-</body>
-</html>`;
-
-  printWindow.document.write(html);
-  printWindow.document.close();
+  openOfficialHtmlPrintWindow({
+    title: `${title} — ${OFFICIAL_COMPANY_NAME}`,
+    documentHeading: title,
+    documentSubtitle: subtitle,
+    documentMetaLines: [
+      `Generated: ${generatedDate} ${generatedTime}`,
+      'Official Company System Record',
+      'Confidential · Internal Use Only',
+    ],
+    bodyHtml,
+    landscape: true,
+    extraCss: `
+      .hr-export-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+        font-size: 10.5px;
+      }
+      .hr-export-table th {
+        background: #1b5fb2;
+        color: #ffffff;
+        font-weight: 600;
+        padding: 7px 8px;
+        border: 1px solid #1b5fb2;
+        white-space: nowrap;
+      }
+      .hr-export-table td {
+        padding: 6px 8px;
+        border: 1px solid #e2e8f0;
+      }
+      .summary-box {
+        margin-top: 14px;
+        padding: 8px 12px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 10.5px;
+        color: #334155;
+      }
+      .summary-box ul {
+        margin: 4px 0 0 16px;
+        padding: 0;
+      }
+      .hr-export-meta-footer {
+        margin-top: 16px;
+        padding-top: 8px;
+        border-top: 1px dashed #cbd5e1;
+        display: flex;
+        justify-content: space-between;
+        font-size: 9.5px;
+        color: #64748b;
+      }
+    `,
+  });
 }
 
 /**
@@ -329,145 +251,13 @@ export function exportPayrollToPdf(slips: SalarySlip[], subtitle = 'Official Mon
  * Download formal individual Salary Slip PDF
  */
 export function exportIndividualPayslipPdf(slip: SalarySlip) {
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) {
-    alert('Please allow pop-ups to download or print your payslip.');
-    return;
-  }
-
   const generatedDate = new Date().toLocaleDateString('en-PK', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
 
-  const html = `<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8" />
-  <title>Payslip_${slip.slipNo}_${slip.employeeName}</title>
-  <style>
-    @page { size: A4 portrait; margin: 15mm; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      color: #0f172a;
-      background: #ffffff;
-      margin: 0;
-      padding: 24px;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .slip-box {
-      border: 2px solid #123f91;
-      border-radius: 8px;
-      padding: 24px;
-    }
-    .header {
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 16px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-    .company h1 {
-      margin: 0;
-      font-size: 20px;
-      color: #123f91;
-    }
-    .company p {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: #64748b;
-    }
-    .slip-badge {
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 13px;
-      text-align: right;
-    }
-    .grid-info {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      background: #f8fafc;
-      padding: 12px 16px;
-      border-radius: 6px;
-      margin-bottom: 18px;
-      font-size: 11px;
-    }
-    .grid-info div { display: flex; justify-content: space-between; padding: 2px 0; }
-    .grid-info dt { color: #64748b; font-weight: 500; }
-    .grid-info dd { margin: 0; font-weight: 600; color: #1e293b; }
-    .table-section {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11px;
-    }
-    th {
-      background: #f1f5f9;
-      color: #1e293b;
-      padding: 8px 10px;
-      text-align: left;
-      border-bottom: 2px solid #cbd5e1;
-    }
-    td {
-      padding: 6px 10px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .total-row {
-      font-weight: 700;
-      background: #f8fafc;
-      border-top: 1px solid #cbd5e1;
-    }
-    .net-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 6px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-    .net-box span { font-size: 13px; color: #166534; font-weight: 600; }
-    .net-box strong { font-size: 20px; color: #15803d; }
-    .signatures {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      margin-top: 40px;
-      padding-top: 20px;
-      border-top: 1px dashed #cbd5e1;
-      text-align: center;
-      font-size: 11px;
-      color: #64748b;
-    }
-    .signatures div { border-top: 1px solid #94a3b8; padding-top: 6px; margin-top: 40px; }
-  </style>
-</head>
-<body>
-  <div class="slip-box">
-    <div class="header">
-      <div class="company">
-        <h1>ARG TEXTILES (PVT) LTD</h1>
-        <p>14-KM Raiwind Road, Lahore, Pakistan • Official Monthly Salary Slip</p>
-      </div>
-      <div class="slip-badge">
-        PAYSLIP FOR ${slip.month.toUpperCase()} ${slip.year}
-        <div style="font-size:10px;font-weight:normal;color:#64748b;margin-top:3px;">Slip #: ${slip.slipNo}</div>
-      </div>
-    </div>
-
+  const bodyHtml = `
     <div class="grid-info">
       <div><dt>Employee Name:</dt><dd>${slip.employeeName}</dd></div>
       <div><dt>Department:</dt><dd>${slip.department}</dd></div>
@@ -479,8 +269,8 @@ export function exportIndividualPayslipPdf(slip: SalarySlip) {
 
     <div class="table-section">
       <div>
-        <h4 style="margin:0 0 6px;color:#1e293b;">EARNINGS BREAKDOWN</h4>
-        <table>
+        <h4 style="margin:0 0 6px;color:#1e293b;font-size:11.5px;">EARNINGS BREAKDOWN</h4>
+        <table class="slip-table">
           <thead>
             <tr><th>Component</th><th style="text-align:right;">Amount (PKR)</th></tr>
           </thead>
@@ -495,8 +285,8 @@ export function exportIndividualPayslipPdf(slip: SalarySlip) {
       </div>
 
       <div>
-        <h4 style="margin:0 0 6px;color:#1e293b;">DEDUCTIONS BREAKDOWN</h4>
-        <table>
+        <h4 style="margin:0 0 6px;color:#1e293b;font-size:11.5px;">DEDUCTIONS BREAKDOWN</h4>
+        <table class="slip-table">
           <thead>
             <tr><th>Deduction Item</th><th style="text-align:right;">Amount (PKR)</th></tr>
           </thead>
@@ -517,23 +307,85 @@ export function exportIndividualPayslipPdf(slip: SalarySlip) {
     </div>
 
     <div class="signatures">
-      <div>Prepared & Verified by: HR Operations</div>
+      <div>Prepared &amp; Verified by: HR Operations</div>
       <div>Approved by: Chief Financial Officer (CFO)</div>
     </div>
-  </div>
+  `;
 
-  <script>
-    window.onload = function() {
-      setTimeout(function() {
-        window.print();
-      }, 250);
-    };
-  <\/script>
-</body>
-</html>`;
-
-  printWindow.document.write(html);
-  printWindow.document.close();
+  openOfficialHtmlPrintWindow({
+    title: `Payslip_${slip.slipNo}_${slip.employeeName} | ${OFFICIAL_COMPANY_NAME}`,
+    documentHeading: `PAYSLIP FOR ${slip.month.toUpperCase()} ${slip.year}`,
+    documentSubtitle: 'Official Monthly Compensation Statement',
+    documentMetaLines: [
+      `<strong>Slip #:</strong> ${slip.slipNo}`,
+      `<strong>Issue Date:</strong> ${generatedDate}`,
+    ],
+    bodyHtml,
+    extraCss: `
+      .grid-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 16px;
+        background: #f8fafc;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        margin-bottom: 16px;
+        font-size: 11px;
+      }
+      .grid-info div { display: flex; justify-content: space-between; padding: 2px 0; }
+      .grid-info dt { color: #64748b; font-weight: 500; }
+      .grid-info dd { margin: 0; font-weight: 600; color: #1e293b; }
+      .table-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .slip-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+      }
+      .slip-table th {
+        background: #1b5fb2;
+        color: #ffffff;
+        padding: 7px 10px;
+        text-align: left;
+      }
+      .slip-table td {
+        padding: 6px 10px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .total-row {
+        font-weight: 700;
+        background: #f8fafc;
+        border-top: 1px solid #cbd5e1;
+      }
+      .net-box {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 6px;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .net-box span { font-size: 12px; color: #166534; font-weight: 600; }
+      .net-box strong { font-size: 18px; color: #15803d; }
+      .signatures {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-top: 28px;
+        text-align: center;
+        font-size: 11px;
+        color: #475569;
+      }
+      .signatures div { border-top: 1px solid #94a3b8; padding-top: 6px; margin-top: 28px; }
+    `,
+  });
 }
 
 /**

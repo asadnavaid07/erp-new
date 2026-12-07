@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import './accounts.css';
+import { OFFICIAL_COMPANY_NAME, openOfficialHtmlPrintWindow } from '../../components/OfficialLetterhead';
 import {
   Activity,
   AlertCircle,
@@ -798,7 +799,7 @@ export default function AccountsWorkspace({
                                 entry_number: v.entry_number,
                                 voucher_type: v.voucher_type,
                                 posting_date: v.posting_date,
-                                company: 'ARG Textiles Lahore',
+                                company: OFFICIAL_COMPANY_NAME,
                                 reference_no: null,
                                 reference_date: null,
                                 total_debit: v.total_amount,
@@ -1380,7 +1381,30 @@ export default function AccountsWorkspace({
                 </button>
                 <button
                   className="button secondary"
-                  onClick={() => window.print()}
+                  onClick={() => {
+                    const renderSection = (secTitle: string, sections: { title: string; total: number; items: { account_code: string; account_name: string; amount: number }[] }[]) => `
+                      <h4 style="margin:12px 0 6px;font-size:12px;color:#1b5fb2;text-transform:uppercase;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">${secTitle}</h4>
+                      <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:8px;">
+                        ${sections.map((s) => `
+                          <tr style="background:#f8fafc;"><td colspan="2" style="padding:5px 8px;font-weight:700;">${s.title}</td><td style="padding:5px 8px;text-align:right;font-weight:700;">${money(s.total)}</td></tr>
+                          ${s.items.map((it) => `<tr><td style="padding:4px 8px;width:18%;">${it.account_code}</td><td style="padding:4px 8px;width:54%;">${it.account_name}</td><td style="padding:4px 8px;text-align:right;width:28%;">${money(it.amount)}</td></tr>`).join('')}
+                        `).join('')}
+                      </table>
+                    `;
+                    openOfficialHtmlPrintWindow({
+                      title: `Balance Sheet (${bsAsOfDate}) | ${OFFICIAL_COMPANY_NAME}`,
+                      documentHeading: 'Statement of Financial Position (Balance Sheet)',
+                      documentSubtitle: `As of ${bsAsOfDate}`,
+                      documentMetaLines: [
+                        `<strong>Total Assets:</strong> ${money(balanceSheet.total_assets)}`,
+                        `<strong>Liabilities & Equity:</strong> ${money(balanceSheet.total_liabilities_and_equity)}`,
+                      ],
+                      bodyHtml:
+                        renderSection(`Assets (Total: ${money(balanceSheet.total_assets)})`, balanceSheet.assets) +
+                        renderSection(`Liabilities (Total: ${money(balanceSheet.total_liabilities)})`, balanceSheet.liabilities) +
+                        renderSection(`Equity (Total: ${money(balanceSheet.total_equity)})`, balanceSheet.equity),
+                    });
+                  }}
                 >
                   <Printer size={15} /> Print
                 </button>
@@ -1520,7 +1544,23 @@ export default function AccountsWorkspace({
                 </button>
                 <button
                   className="button secondary"
-                  onClick={() => window.print()}
+                  onClick={() => {
+                    const rowsHtml = [
+                      ...pnlReport.revenue_sections.flatMap((s) => s.items.map((i) => `<tr><td style="padding:5px 8px;">Operating Revenue</td><td style="padding:5px 8px;">${i.account_code} · ${i.account_name}</td><td style="padding:5px 8px;text-align:right;">${money(i.amount)}</td></tr>`)),
+                      `<tr style="background:#f8fafc;font-weight:700;"><td colspan="2" style="padding:6px 8px;">Total Operating Revenue</td><td style="padding:6px 8px;text-align:right;">${money(pnlReport.total_revenue)}</td></tr>`,
+                      ...pnlReport.cogs_sections.flatMap((s) => s.items.map((i) => `<tr><td style="padding:5px 8px;">Cost of Goods Sold</td><td style="padding:5px 8px;">${i.account_code} · ${i.account_name}</td><td style="padding:5px 8px;text-align:right;">(${money(i.amount)})</td></tr>`)),
+                      `<tr style="background:#ecfdf5;font-weight:700;"><td colspan="2" style="padding:6px 8px;">Gross Profit (${pnlReport.gross_margin_pct}%)</td><td style="padding:6px 8px;text-align:right;">${money(pnlReport.gross_profit)}</td></tr>`,
+                      ...pnlReport.expense_sections.flatMap((s) => s.items.map((i) => `<tr><td style="padding:5px 8px;">Operating Expense</td><td style="padding:5px 8px;">${i.account_code} · ${i.account_name}</td><td style="padding:5px 8px;text-align:right;">(${money(i.amount)})</td></tr>`)),
+                      `<tr style="background:#eff6ff;font-weight:700;color:#1b5fb2;"><td colspan="2" style="padding:6px 8px;">Net Profit for the Period</td><td style="padding:6px 8px;text-align:right;">${money(pnlReport.net_profit)}</td></tr>`,
+                    ].join('');
+                    openOfficialHtmlPrintWindow({
+                      title: `Profit and Loss Statement (${pnlReport.period}) | ${OFFICIAL_COMPANY_NAME}`,
+                      documentHeading: 'Statement of Profit and Loss',
+                      documentSubtitle: `For the period: ${pnlReport.period}`,
+                      documentMetaLines: [`<strong>Net Profit:</strong> ${money(pnlReport.net_profit)}`],
+                      bodyHtml: `<table style="width:100%;border-collapse:collapse;font-size:11px;border:1px solid #cbd5e1;"><thead><tr style="background:#1b5fb2;color:#fff;"><th style="padding:7px 8px;text-align:left;">Category</th><th style="padding:7px 8px;text-align:left;">Account</th><th style="padding:7px 8px;text-align:right;">Amount (PKR)</th></tr></thead><tbody>${rowsHtml}</tbody></table>`,
+                    });
+                  }}
                 >
                   <Printer size={15} /> Print
                 </button>
@@ -1534,7 +1574,7 @@ export default function AccountsWorkspace({
             {/* Income Statement Document Card */}
             <div className="card pnlReportCard">
               <div className="reportHeading">
-                <h2>ARG Textiles Lahore</h2>
+                <h2>{OFFICIAL_COMPANY_NAME}</h2>
                 <h3>Statement of Profit and Loss</h3>
                 <p>For the period: {pnlReport.period}</p>
               </div>
@@ -2188,7 +2228,51 @@ export default function AccountsWorkspace({
             </div>
 
             <div className="modalActions">
-              <button className="button secondary" onClick={() => window.print()}>
+              <button
+                className="button secondary"
+                onClick={() => {
+                  const linesHtml = (selectedVoucher.items || []).map((item) => `
+                    <tr>
+                      <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;"><b>${item.account_code}</b> · ${item.account_name}</td>
+                      <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${item.party || '—'}</td>
+                      <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${item.user_remark || '—'}</td>
+                      <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:right;">${item.debit > 0 ? money(Number(item.debit)) : '—'}</td>
+                      <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:right;">${item.credit > 0 ? money(Number(item.credit)) : '—'}</td>
+                    </tr>
+                  `).join('');
+                  openOfficialHtmlPrintWindow({
+                    title: `${selectedVoucher.entry_number} - Journal Voucher | ${OFFICIAL_COMPANY_NAME}`,
+                    documentHeading: `${selectedVoucher.voucher_type} Voucher`,
+                    documentSubtitle: `Remarks: ${selectedVoucher.user_remarks || '—'}`,
+                    documentMetaLines: [
+                      `<strong>Voucher #:</strong> ${selectedVoucher.entry_number}`,
+                      `<strong>Posting Date:</strong> ${selectedVoucher.posting_date}`,
+                      `<strong>Status:</strong> ${selectedVoucher.status}`,
+                    ],
+                    bodyHtml: `
+                      <table style="width:100%;border-collapse:collapse;font-size:11px;border:1px solid #cbd5e1;">
+                        <thead>
+                          <tr style="background:#1b5fb2;color:#fff;">
+                            <th style="padding:7px 8px;text-align:left;">Account</th>
+                            <th style="padding:7px 8px;text-align:left;">Party</th>
+                            <th style="padding:7px 8px;text-align:left;">Line Remark</th>
+                            <th style="padding:7px 8px;text-align:right;">Debit (PKR)</th>
+                            <th style="padding:7px 8px;text-align:right;">Credit (PKR)</th>
+                          </tr>
+                        </thead>
+                        <tbody>${linesHtml}</tbody>
+                        <tfoot>
+                          <tr style="background:#f8fafc;font-weight:700;">
+                            <td colspan="3" style="padding:7px 8px;">Total</td>
+                            <td style="padding:7px 8px;text-align:right;">${money(Number(selectedVoucher.total_debit))}</td>
+                            <td style="padding:7px 8px;text-align:right;">${money(Number(selectedVoucher.total_credit))}</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    `,
+                  });
+                }}
+              >
                 <Printer size={15} /> Print Voucher
               </button>
 

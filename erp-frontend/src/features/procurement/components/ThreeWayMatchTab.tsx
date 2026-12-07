@@ -39,6 +39,7 @@ import {
   fetchGoodsReceipts
 } from '../procurementService';
 import { ProcurementStatusBadge } from './ProcurementStatusBadge';
+import { PrintableLetterheadModal } from '../../../components/OfficialLetterhead';
 
 interface Props {
   company: string;
@@ -1160,20 +1161,19 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
 
       {/* MODAL 3: View Match Matrix Details */}
       {selectedMatchDetails && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-          <div style={{ background: '#ffffff', borderRadius: '12px', width: '100%', maxWidth: '850px', maxHeight: '90vh', overflowY: 'auto', padding: '30px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #0f172a', paddingBottom: '16px', marginBottom: '20px' }}>
-              <div>
-                <div style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>ARG TEXTILES LAHORE</div>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>ACCOUNTS PAYABLE & THREE-WAY RECONCILIATION CERTIFICATE</div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '16px', fontWeight: 800, color: '#123f91' }}>{selectedMatchDetails.match_number}</div>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>Date: {new Date(selectedMatchDetails.created_at).toLocaleDateString()}</div>
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '20px', fontSize: '13px' }}>
+        <PrintableLetterheadModal
+          title="Three-Way Reconciliation Certificate"
+          badgeText={selectedMatchDetails.match_status}
+          printButtonLabel="Print Certificate"
+          documentTitle="Three-Way Reconciliation Certificate"
+          documentSubtitle="Accounts Payable & Control Matrix (ARG-SOP-PRC-001 Section 11)"
+          referenceLabel="Match Ref"
+          referenceValue={selectedMatchDetails.match_number}
+          dateValue={new Date(selectedMatchDetails.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+          onClose={() => setSelectedMatchDetails(null)}
+          notify={notify}
+        >
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', background: '#f8fafc', padding: '14px', borderRadius: '6px', border: '1px solid #cbd5e1', marginBottom: '16px', fontSize: '11.5px', lineHeight: 1.55 }}>
               <div>
                 <div><strong>Purchase Order:</strong> {selectedMatchDetails.purchase_order_reference}</div>
                 <div><strong>Goods Receipt:</strong> {selectedMatchDetails.purchase_receipt_reference || 'SCC Certified'}</div>
@@ -1186,33 +1186,33 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
               </div>
             </div>
 
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', marginBottom: '20px' }}>
+            <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '11px', marginBottom: '20px', border: '1px solid #cbd5e1' }}>
               <thead>
-                <tr style={{ background: '#0f172a', color: '#ffffff', textAlign: 'left' }}>
-                  <th style={{ padding: '8px 12px' }}>Item Code</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>PO Qty</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>GRN Qty</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>Invoice Qty</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>PO Rate</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>Invoice Rate</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'right' }}>Variance</th>
-                  <th style={{ padding: '8px 12px', textAlign: 'center' }}>Status</th>
+                <tr style={{ background: '#1b5fb2', color: '#ffffff', textAlign: 'left', fontSize: '10px', textTransform: 'uppercase' }}>
+                  <th style={{ padding: '8px 8px', width: '18%' }}>Item Code</th>
+                  <th style={{ padding: '8px 6px', textAlign: 'center', width: '9%' }}>PO Qty</th>
+                  <th style={{ padding: '8px 6px', textAlign: 'center', width: '9%' }}>GRN Qty</th>
+                  <th style={{ padding: '8px 6px', textAlign: 'center', width: '10%' }}>Inv Qty</th>
+                  <th style={{ padding: '8px 8px', textAlign: 'right', width: '14%' }}>PO Rate</th>
+                  <th style={{ padding: '8px 8px', textAlign: 'right', width: '14%' }}>Inv Rate</th>
+                  <th style={{ padding: '8px 8px', textAlign: 'right', width: '14%' }}>Variance</th>
+                  <th style={{ padding: '8px 6px', textAlign: 'center', width: '12%' }}>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {selectedMatchDetails.items.map((it, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                    <td style={{ padding: '8px 12px', fontWeight: 600 }}>{it.item_code}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center' }}>{it.po_qty}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center', color: '#059669', fontWeight: 700 }}>{it.receipt_qty}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center' }}>{it.invoice_qty}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center' }}>PKR {it.po_rate.toLocaleString()}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center' }}>PKR {it.invoice_rate.toLocaleString()}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: it.variance_amount !== 0 ? '#dc2626' : '#059669' }}>
+                    <td style={{ padding: '8px 8px', fontWeight: 600, wordBreak: 'break-word' }}>{it.item_code}</td>
+                    <td style={{ padding: '8px 6px', textAlign: 'center' }}>{it.po_qty}</td>
+                    <td style={{ padding: '8px 6px', textAlign: 'center', color: '#059669', fontWeight: 700 }}>{it.receipt_qty}</td>
+                    <td style={{ padding: '8px 6px', textAlign: 'center' }}>{it.invoice_qty}</td>
+                    <td style={{ padding: '8px 8px', textAlign: 'right' }}>PKR {it.po_rate.toLocaleString()}</td>
+                    <td style={{ padding: '8px 8px', textAlign: 'right' }}>PKR {it.invoice_rate.toLocaleString()}</td>
+                    <td style={{ padding: '8px 8px', textAlign: 'right', fontWeight: 700, color: it.variance_amount !== 0 ? '#dc2626' : '#059669' }}>
                       PKR {it.variance_amount.toLocaleString()}
                     </td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center' }}>
-                      <span style={{ fontSize: '11px', fontWeight: 600, color: it.status === 'Matched' ? '#166534' : '#dc2626' }}>
+                    <td style={{ padding: '8px 6px', textAlign: 'center' }}>
+                      <span style={{ fontSize: '10.5px', fontWeight: 600, color: it.status === 'Matched' ? '#166534' : '#dc2626' }}>
                         {it.status}
                       </span>
                     </td>
@@ -1221,25 +1221,21 @@ export const ThreeWayMatchTab: React.FC<Props> = ({ company, onRefresh, notify }
               </tbody>
             </table>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-              <button
-                type="button"
-                className="button secondary"
-                onClick={() => setSelectedMatchDetails(null)}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                className="button primary"
-                onClick={() => window.print()}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              >
-                <Printer size={16} /> Print Certificate
-              </button>
+            <div className="official-print-avoid-break" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', borderTop: '1px solid #cbd5e1', paddingTop: '16px', marginTop: '8px', textAlign: 'center', fontSize: '10.5px', color: '#475569' }}>
+              <div>
+                <div style={{ fontWeight: 700, color: '#0f172a' }}>{selectedMatchDetails.verified_by_name || 'Finance Officer'}</div>
+                <small>Accounts Payable Verification</small>
+              </div>
+              <div>
+                <div style={{ fontWeight: 700, color: '#0f172a' }}>Internal Audit Review</div>
+                <small>PO ⟷ GRN ⟷ Invoice Checked</small>
+              </div>
+              <div>
+                <div style={{ fontWeight: 700, color: '#0f172a' }}>Chief Financial Officer</div>
+                <small>Payment Release Authorization</small>
+              </div>
             </div>
-          </div>
-        </div>
+        </PrintableLetterheadModal>
       )}
 
       {/* MODAL 4: INVOICE PHOTO LIGHTBOX MODAL */}

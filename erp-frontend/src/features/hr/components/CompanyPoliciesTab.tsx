@@ -12,6 +12,7 @@ import { CompanyPolicyDoc, hrService } from '../hrService';
 import { api } from '../../../services/api';
 import type { HrPersona } from '../HRWorkspace';
 import { HrPageHeader, HrEmptyState } from './HrUiPrimitives';
+import { OFFICIAL_COMPANY_NAME, openOfficialHtmlPrintWindow } from '../../../components/OfficialLetterhead';
 
 interface Props {
   currentRole?: string;
@@ -110,7 +111,35 @@ export const CompanyPoliciesTab: React.FC<Props> = ({
   };
 
   const handlePrint = () => {
-    window.print();
+    const sectionsHtml = [
+      `<div style="margin-bottom:14px;">
+        <h3 style="margin:0 0 6px;font-size:13px;color:#1b5fb2;text-transform:uppercase;">1. Purpose &amp; Scope</h3>
+        <p style="margin:0 0 6px;font-size:11.5px;line-height:1.55;">${cleanPolicyText(policy.purpose)}</p>
+        <div style="font-size:11px;color:#475569;"><strong>Applicable To:</strong> ${cleanPolicyText(policy.applicableTo)} | <strong>Issued By:</strong> ${cleanPolicyText(policy.issuedBy)}</div>
+      </div>`,
+      `<div style="margin-bottom:14px;">
+        <h3 style="margin:0 0 6px;font-size:13px;color:#1b5fb2;text-transform:uppercase;">2. Core Rules &amp; Responsibilities</h3>
+        ${policy.coreRules.map((r) => `<p style="margin:4px 0;font-size:11.5px;line-height:1.5;"><strong>${r.id}. ${r.title}:</strong> ${cleanPolicyText(r.description)}</p>`).join('')}
+      </div>`,
+      `<div style="margin-bottom:14px;">
+        <h3 style="margin:0 0 6px;font-size:13px;color:#1b5fb2;text-transform:uppercase;">3. Zero-Tolerance &amp; Governance</h3>
+        <p style="margin:0 0 6px;font-size:11.5px;line-height:1.5;">${cleanPolicyText(policy.zeroTolerance.statement)}</p>
+        <p style="margin:0;font-size:11.5px;line-height:1.5;"><strong>Disciplinary Policy:</strong> ${cleanPolicyText(policy.disciplinaryMeasures.statement)}</p>
+      </div>`,
+    ].join('');
+
+    openOfficialHtmlPrintWindow({
+      title: `${policy.docCode} - ${policy.title} | ${OFFICIAL_COMPANY_NAME}`,
+      documentHeading: cleanPolicyText(policy.title),
+      documentSubtitle: `${policy.issuedBy || OFFICIAL_COMPANY_NAME}`,
+      documentMetaLines: [
+        `<strong>Doc Ref:</strong> ${policy.docCode} (v${policy.version})`,
+        `<strong>Effective:</strong> ${policy.effectiveDate}`,
+        `<strong>Review Date:</strong> ${policy.reviewDate}`,
+      ],
+      bodyHtml: sectionsHtml,
+      onBlocked: () => notify('Please allow pop-ups to print company policy.'),
+    });
   };
 
   const handleDownload = () => {

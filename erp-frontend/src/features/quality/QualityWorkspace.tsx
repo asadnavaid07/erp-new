@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import './quality.css';
+import { PrintableLetterheadModal } from '../../components/OfficialLetterhead';
 
 interface QualityWorkspaceProps {
   path: string;
@@ -916,99 +917,84 @@ export default function QualityWorkspace({ path, onNavigate, notify }: QualityWo
           MODAL 1: Inspection Details & Certificate View
           ========================================================================= */}
       {selectedInspection && (
-        <div className="qModalShade" onClick={() => setSelectedInspection(null)}>
-          <div className="qModal" onClick={e => e.stopPropagation()}>
-            <div className="qModalHeader">
-              <div>
-                <h2>Inspection Certificate · {selectedInspection.inspection_no}</h2>
-                <small style={{ color: 'var(--muted, #64748b)' }}>
-                  {selectedInspection.item_name} ({selectedInspection.item_code})
-                </small>
-              </div>
-              <button className="iconButton" onClick={() => setSelectedInspection(null)}>
-                <X size={18} />
-              </button>
+        <PrintableLetterheadModal
+          title={`Inspection Certificate · ${selectedInspection.inspection_no}`}
+          badgeText={selectedInspection.status}
+          printButtonLabel="Print Certificate"
+          documentTitle="Quality Inspection Certificate"
+          documentSubtitle={`${selectedInspection.item_name} (${selectedInspection.item_code})`}
+          referenceLabel="Certificate #"
+          referenceValue={selectedInspection.inspection_no}
+          dateValue={selectedInspection.inspection_date}
+          onClose={() => setSelectedInspection(null)}
+          notify={notify}
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: '#f8fafc', padding: '12px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', marginBottom: '16px', fontSize: '12px', lineHeight: 1.55 }}>
+            <div>
+              <div><strong>Inspection Type:</strong> {selectedInspection.inspection_type}</div>
+              <div><strong>Batch / Lot Reference:</strong> {selectedInspection.batch_no}</div>
             </div>
-            <div className="qModalBody">
-              <div className="qFormRow">
-                <div>
-                  <span style={{ fontSize: '12px', color: 'var(--muted, #64748b)' }}>Inspection Type:</span>
-                  <br />
-                  <b>{selectedInspection.inspection_type}</b>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: 'var(--muted, #64748b)' }}>Batch / Lot Reference:</span>
-                  <br />
-                  <b>{selectedInspection.batch_no}</b>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: 'var(--muted, #64748b)' }}>Date & Inspector:</span>
-                  <br />
-                  <b>{selectedInspection.inspection_date} · {selectedInspection.inspected_by}</b>
-                </div>
-                <div>
-                  <span style={{ fontSize: '12px', color: 'var(--muted, #64748b)' }}>Overall Decision:</span>
-                  <br />
-                  <span className={`qBadge ${selectedInspection.status.toLowerCase()}`}>
-                    {selectedInspection.status}
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <h4 style={{ margin: '14px 0 8px 0', fontSize: '14px', fontWeight: 650 }}>
-                  Lab Parameter Readings & Tolerances:
-                </h4>
-                <table className="qParamTable">
-                  <thead>
-                    <tr>
-                      <th>Test Parameter</th>
-                      <th>Specification</th>
-                      <th>Reading</th>
-                      <th>Result</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {parseParams(selectedInspection.parameters_json).map((p: any, idx: number) => (
-                      <tr key={idx}>
-                        <td><b>{p.name}</b></td>
-                        <td>{p.specification}</td>
-                        <td><b>{p.reading}</b></td>
-                        <td>
-                          <span className={`qBadge ${p.status === 'Pass' ? 'accepted' : 'rejected'}`}>
-                            {p.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                    {parseParams(selectedInspection.parameters_json).length === 0 && (
-                      <tr>
-                        <td colSpan={4} style={{ textAlign: 'center', color: 'var(--muted, #64748b)' }}>
-                          No specific line readings logged.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              {selectedInspection.remarks && (
-                <div style={{ background: 'var(--surface-sunken, #f8fafc)', padding: '12px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle, #e2e8f0)', fontSize: '13px' }}>
-                  <b>Inspector Remarks:</b>
-                  <p style={{ margin: '4px 0 0 0', color: 'var(--muted, #475569)' }}>{selectedInspection.remarks}</p>
-                </div>
-              )}
-            </div>
-            <div className="qModalFooter">
-              <button className="button secondary" onClick={() => notify('Printing Certificate...')}>
-                Print Certificate
-              </button>
-              <button className="button primary" onClick={() => setSelectedInspection(null)}>
-                Close
-              </button>
+            <div>
+              <div><strong>Inspector:</strong> {selectedInspection.inspected_by}</div>
+              <div><strong>Sample Size:</strong> {selectedInspection.sample_size} units</div>
             </div>
           </div>
-        </div>
+
+          <div>
+            <h4 style={{ margin: '0 0 8px 0', fontSize: '12.5px', fontWeight: 700, color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              Lab Parameter Readings &amp; Tolerances
+            </h4>
+            <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '11.5px', border: '1px solid #cbd5e1', marginBottom: '16px' }}>
+              <thead>
+                <tr style={{ background: '#1b5fb2', color: '#ffffff', textAlign: 'left', fontSize: '10px', textTransform: 'uppercase' }}>
+                  <th style={{ padding: '8px 10px', width: '32%' }}>Test Parameter</th>
+                  <th style={{ padding: '8px 10px', width: '32%' }}>Specification</th>
+                  <th style={{ padding: '8px 10px', width: '20%' }}>Reading</th>
+                  <th style={{ padding: '8px 10px', width: '16%', textAlign: 'center' }}>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {parseParams(selectedInspection.parameters_json).map((p: any, idx: number) => (
+                  <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                    <td style={{ padding: '8px 10px', fontWeight: 600 }}>{p.name}</td>
+                    <td style={{ padding: '8px 10px' }}>{p.specification}</td>
+                    <td style={{ padding: '8px 10px', fontWeight: 600 }}>{p.reading}</td>
+                    <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                      <span style={{ fontWeight: 700, color: p.status === 'Pass' ? '#15803d' : '#b91c1c' }}>
+                        {p.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+                {parseParams(selectedInspection.parameters_json).length === 0 && (
+                  <tr>
+                    <td colSpan={4} style={{ padding: '14px', textAlign: 'center', color: '#64748b' }}>
+                      No specific line readings logged.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {selectedInspection.remarks && (
+            <div style={{ background: '#f8fafc', padding: '10px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11.5px', marginBottom: '20px' }}>
+              <strong>Inspector Remarks:</strong>
+              <p style={{ margin: '4px 0 0 0', color: '#334155' }}>{selectedInspection.remarks}</p>
+            </div>
+          )}
+
+          <div className="official-print-avoid-break" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px', borderTop: '1px solid #cbd5e1', paddingTop: '14px', textAlign: 'center', fontSize: '11px', color: '#475569' }}>
+            <div>
+              <div style={{ fontWeight: 700, color: '#0f172a' }}>{selectedInspection.inspected_by}</div>
+              <small>Quality Control Inspector</small>
+            </div>
+            <div>
+              <div style={{ fontWeight: 700, color: '#0f172a' }}>Head of Quality Assurance</div>
+              <small>Certification Approval</small>
+            </div>
+          </div>
+        </PrintableLetterheadModal>
       )}
 
       {/* =========================================================================

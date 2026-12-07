@@ -1279,10 +1279,10 @@ export const INITIAL_COMPANY_POLICY: CompanyPolicyDoc = {
   rightOfTermination: "ARG reserves the right to terminate or discontinue the engagement of any mentee or intern before the completion of the stated programme period if the individual fails to meet the Company's expectations or violates organisational policies. This includes, but is not limited to, disciplinary breaches, non-compliance with work requirements, or any conduct prejudicial to the interests of the Group.",
   cctvSurveillance: 'For safety, security, and asset protection purposes, office premises are under continuous CCTV surveillance. Covered individuals are required to cooperate with all office security protocols and procedures.',
   contactInfo: {
-    department: 'HR Department, Al-Rahim Group of Companies (ARG)',
-    email: 'hr@alrahimgroup.com',
+    department: 'HR Department, Al-Rahim Group of Companies',
+    email: 'info@alrahimgroup.com',
     complaintPortal: 'Accessible via Employee Self-Service / HR Portal',
-    headOffice: 'Al-Rahim Tower, Lahore, Pakistan'
+    headOffice: '2nd floor, Amir Trade Centre, Shahrah-e-Qaideen, Block 2 P.E.C.H.S, Karachi'
   }
 };
 
