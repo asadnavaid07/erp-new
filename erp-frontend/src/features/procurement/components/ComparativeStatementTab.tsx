@@ -32,6 +32,7 @@ import {
   VendorDueDiligenceItem,
   createComparativeStatement,
   createException,
+  executeApprovalAction,
   fetchComparativeStatements,
   fetchExceptions,
   reviewException
@@ -91,6 +92,9 @@ export const ComparativeStatementTab: React.FC<Props> = ({
   const [selectedStatement, setSelectedStatement] = useState<ComparativeStatement | null>(null);
   const [exceptionModal, setExceptionModal] = useState(false);
   const [createExceptionModal, setCreateExceptionModal] = useState(false);
+  const [reforwardReq, setReforwardReq] = useState<RequisitionItem | null>(null);
+  const [reforwardRemarks, setReforwardRemarks] = useState('');
+  const [submittingReforward, setSubmittingReforward] = useState(false);
 
   // Form 3 Builder State
   const [selectedReqId, setSelectedReqId] = useState<number | undefined>(undefined);
@@ -640,30 +644,56 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                       </td>
 
                       <td style={{ padding: '14px 16px' }}>
-                        <ProcurementStatusBadge status="Pending Sourcing" />
+                        <ProcurementStatusBadge status={r.approval_status === 'Returned for Revision' ? 'Returned' : 'Pending Sourcing'} />
                       </td>
 
                       <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleSelectRequisition(r.id);
-                            setCreateModal(true);
-                          }}
-                          className="button primary"
-                          style={{
-                            padding: '6px 14px',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            whiteSpace: 'nowrap'
-                          }}
-                        >
-                          <Plus size={13} /> Prepare Form 3
-                        </button>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                          {r.approval_status === 'Returned for Revision' && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setReforwardReq(r);
+                                setReforwardRemarks('');
+                              }}
+                              className="button primary"
+                              style={{
+                                padding: '6px 12px',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                background: '#059669',
+                                borderColor: '#059669',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                whiteSpace: 'nowrap'
+                              }}
+                            >
+                              <CheckCircle2 size={13} /> Re-forward to CFO
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSelectRequisition(r.id);
+                              setCreateModal(true);
+                            }}
+                            className="button primary"
+                            style={{
+                              padding: '6px 14px',
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              whiteSpace: 'nowrap'
+                            }}
+                          >
+                            <Plus size={13} /> Prepare Form 3
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1684,6 +1714,103 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                 />
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: RE-FORWARD RETURNED STAGE 3 FILE TO CFO (STEP 6) */}
+      {reforwardReq && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.6)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 10000,
+            padding: '20px'
+          }}
+        >
+          <div style={{ background: '#ffffff', borderRadius: '12px', width: '100%', maxWidth: '520px', overflow: 'hidden', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)' }}>
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+                  Re-forward {reforwardReq.file_number} to CFO
+                </h3>
+                <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+                  Submit procurement clarification and forward back to Stage 4: CFO Review.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReforwardReq(null)}
+                style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer', color: '#64748b' }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!reforwardRemarks.trim()) {
+                  notify('Please enter clarification remarks before forwarding to CFO.');
+                  return;
+                }
+                setSubmittingReforward(true);
+                const res = await executeApprovalAction(reforwardReq.id, {
+                  action: 'APPROVE',
+                  action_by_user_id: 99,
+                  action_by_name: 'Bilal Ahmed (Director Procurement)',
+                  approver_role: 'PROCUREMENT_MANAGER',
+                  comments: reforwardRemarks.trim()
+                });
+                setSubmittingReforward(false);
+                if (res.success && res.data) {
+                  notify(`File ${res.data.file_number} re-forwarded to ${res.data.current_stage}.`);
+                  setReforwardReq(null);
+                  setReforwardRemarks('');
+                  loadData();
+                  onRefresh();
+                } else {
+                  notify(`Error: ${res.error || 'Failed to forward file to CFO'}`);
+                }
+              }}
+              style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}
+            >
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                  Clarification / Negotiation Remarks *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={reforwardRemarks}
+                  onChange={(e) => setReforwardRemarks(e.target.value)}
+                  placeholder="Enter vendor negotiation details / clarification for CFO..."
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', resize: 'vertical' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => setReforwardReq(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="button primary"
+                  disabled={submittingReforward}
+                  style={{ background: '#059669', borderColor: '#059669' }}
+                >
+                  {submittingReforward ? 'Forwarding...' : 'Approve & Forward to CFO'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

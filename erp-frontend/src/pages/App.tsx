@@ -54,7 +54,7 @@ function getProcurementItemsForUser(user: AuthUser | null, allItems: NavItem[]):
   const username = user.username?.toLowerCase() || '';
   const roles = user.roles || [];
 
-  if (username === 'khizra') {
+  if (username === 'khizra' || username === 'admin_officer') {
     return allItems;
   }
 
@@ -102,8 +102,8 @@ function getProcurementItemsForUser(user: AuthUser | null, allItems: NavItem[]):
     ];
   } else if (roles.some((r: string) => r.endsWith('_HEAD'))) {
     allowedLabels = [
-      'Approvals & Sign-offs', 'Goods Receiving & Inspection',
-      'Approval Engine', 'Goods Receiving'
+      'Purchase Requests',
+      'Purchase Requisitions'
     ];
   } else {
     allowedLabels = [

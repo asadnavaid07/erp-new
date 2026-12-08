@@ -90,6 +90,7 @@ interface Props {
 }
 
 const PERSONA_ALLOWED_STAGES: Record<string, string[]> = {
+  DEPT_HEAD: [],
   ADMIN: ['Stage 2', 'Stage 7'],
   PROCUREMENT: ['Stage 3', 'Stage 8'],
   FINANCE: ['Stage 4', 'Stage 6'],

@@ -193,9 +193,9 @@ export const ProcurementWorkspace: React.FC<Props> = ({
 
     const seg = (path || '').split('/')[2];
     if (!seg || seg === 'overview' || seg === 'dashboard') {
-      if (nextPersona === 'EMPLOYEE') {
+      if (nextPersona === 'EMPLOYEE' || nextPersona === 'DEPT_HEAD') {
         setActiveTab('requisitions');
-      } else if (nextPersona === 'DEPT_HEAD' || nextPersona === 'ADMIN' || nextPersona === 'HIGHER_MGMT' || nextPersona === 'FINANCE') {
+      } else if (nextPersona === 'ADMIN' || nextPersona === 'HIGHER_MGMT' || nextPersona === 'FINANCE') {
         setActiveTab('approvals');
       } else if (nextPersona === 'PROCUREMENT') {
         setActiveTab('comparative');
@@ -242,14 +242,21 @@ export const ProcurementWorkspace: React.FC<Props> = ({
         ];
       case 'DEPT_HEAD':
         return [
-          { key: 'approvals', label: 'Approvals & Sign-offs', icon: FileCheck2 },
-          { key: 'receipts', label: 'Physical Inspection Sign-off', icon: Truck }
+          { key: 'requisitions', label: 'Department Requests (To Approve)', icon: FileText }
         ];
       case 'ADMIN':
         return [
+          { key: 'overview', label: 'Executive Dashboard', icon: FolderOpen },
+          { key: 'requisitions', label: 'Purchase Requests', icon: FileText },
           { key: 'approvals', label: 'Admin Review & Approvals', icon: Building2 },
-          { key: 'requisitions', label: 'Company Purchase Requests', icon: FileText },
-          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck }
+          { key: 'comparative', label: 'Quotes & Price Comparison', icon: Scale },
+          { key: 'orders', label: 'Purchase Orders (PO)', icon: ShoppingBag },
+          { key: 'receipts', label: 'Goods Receiving & Inspection', icon: Truck },
+          { key: 'matching', label: 'Invoice & Payment Clearance', icon: CreditCard },
+          { key: 'inventory', label: 'Central Stores & Inventory', icon: Boxes },
+          { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck },
+          { key: 'vendors', label: 'Registered Suppliers', icon: Users },
+          { key: 'settings', label: 'Policies & Configuration', icon: Settings2 }
         ];
       case 'PROCUREMENT':
         return [
@@ -295,7 +302,8 @@ export const ProcurementWorkspace: React.FC<Props> = ({
 
   // Role Access Guard: ensure non-superadmins are strictly locked to their allowed tabs
   useEffect(() => {
-    const isActualSuperAdmin = currentUser?.username?.toLowerCase() === 'khizra';
+    const uname = currentUser?.username?.toLowerCase() || '';
+    const isActualSuperAdmin = uname === 'khizra' || uname === 'admin_officer';
     const stageRoute = approvalStageForPath(path);
     const authorizedStageRoute = Boolean(stageRoute && PERSONA_APPROVAL_STAGES[persona].includes(stageRoute));
     if (!isActualSuperAdmin && persona !== 'SUPERADMIN') {
