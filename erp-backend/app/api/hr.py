@@ -13,9 +13,9 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.cash_management import AuditLog
 from app.models.hr import (
-    HrAttendanceRecord, HrCompanyLetter, HrEmployee, HrExpenseClaim, HrHelpdeskTicket,
-    HrLeaveRequest, HrPayrollEntry, HrPayrollPeriod, HrPayrollRun, HrPortalSnapshot,
-    HrSalaryAdvance, HrSalaryComponent, HrTravelRequest, TaxDeclaration,
+    HrAttendanceRecord, HrCompanyLetter, HrEmployee, HrExpenseClaim, HrGovernanceFormRecord,
+    HrHelpdeskTicket, HrLeaveRequest, HrPayrollEntry, HrPayrollPeriod, HrPayrollRun,
+    HrPortalSnapshot, HrSalaryAdvance, HrSalaryComponent, HrTravelRequest, TaxDeclaration,
 )
 from app.models.security import User
 from app.security import EMPLOYEE_ROLE_NAMES, require_employee, require_roles
@@ -1571,6 +1571,135 @@ def apply_salary_advance(
     }
 
 
+# ---------------------------------------------------------------------------
+# Phase 1 HR Governance Forms (F01, F02, F04-F08, F09, F14, F15, F16, F26)
+# ---------------------------------------------------------------------------
+
+class GovernanceFormCreatePayload(BaseModel):
+    form_code: str = Field(min_length=3, max_length=30)
+    title: str = Field(min_length=2, max_length=200)
+    subject_name: str = Field(min_length=1, max_length=150)
+    subject_code: str = Field(default="", max_length=60)
+    department: str = Field(default="General", max_length=100)
+    status: str = Field(default="Submitted", max_length=40)
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class GovernanceFormUpdatePayload(BaseModel):
+    status: str | None = Field(default=None, max_length=40)
+    payload: dict[str, Any] | None = None
+
+
+def _governance_form_response(item: HrGovernanceFormRecord) -> dict:
+    return {
+        "id": item.id,
+        "form_code": item.form_code,
+        "title": item.title,
+        "subject_name": item.subject_name,
+        "subject_code": item.subject_code,
+        "department": item.department,
+        "status": item.status,
+        "submitted_by": item.submitted_by,
+        "submitted_by_user_id": item.submitted_by_user_id,
+        "payload": item.payload or {},
+        "created_at": item.created_at.isoformat() if item.created_at else None,
+        "updated_at": item.updated_at.isoformat() if item.updated_at else None,
+    }
+
+
+@router.get("/governance-forms")
+def list_governance_forms(
+    form_code: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    role_names = {r.name for r in user.roles}
+    is_manager = bool(role_names & HR_REVIEWER_ROLES) or any(r.endswith("_HEAD") for r in role_names) or "DEPT_HEAD" in role_names
+    query = db.query(HrGovernanceFormRecord)
+    if form_code:
+        query = query.filter(HrGovernanceFormRecord.form_code == form_code)
+    if not is_manager:
+        emp_name, _ = _resolve_employee_context(user, db)
+        query = query.filter(
+            (HrGovernanceFormRecord.submitted_by_user_id == user.id)
+            | (HrGovernanceFormRecord.subject_name.ilike(emp_name))
+        )
+    items = query.order_by(HrGovernanceFormRecord.id.desc()).all()
+    return {"items": [_governance_form_response(item) for item in items]}
+
+
+@router.post("/governance-forms", status_code=status.HTTP_201_CREATED)
+def create_governance_form(
+    body: GovernanceFormCreatePayload,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    emp_name, _ = _resolve_employee_context(user, db)
+    record = HrGovernanceFormRecord(
+        form_code=body.form_code.strip(),
+        title=body.title.strip(),
+        subject_name=body.subject_name.strip(),
+        subject_code=body.subject_code.strip(),
+        department=body.department.strip() or "General",
+        status=body.status.strip() or "Submitted",
+        submitted_by=emp_name or user.username,
+        submitted_by_user_id=user.id,
+        payload=body.payload or {},
+    )
+    db.add(record)
+    db.flush()
+    db.add(
+        AuditLog(
+            user_id=user.id,
+            action="CREATE",
+            entity_type="HrGovernanceFormRecord",
+            entity_id=str(record.id),
+            details=f"{record.form_code} ({record.title}) for {record.subject_name}",
+        )
+    )
+    db.commit()
+    db.refresh(record)
+    return {"ok": True, "item": _governance_form_response(record)}
+
+
+@router.patch("/governance-forms/{record_id}")
+def update_governance_form(
+    record_id: int,
+    body: GovernanceFormUpdatePayload,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    record = db.get(HrGovernanceFormRecord, record_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="HR form record not found")
+
+    role_names = {r.name for r in user.roles}
+    is_manager = bool(role_names & HR_REVIEWER_ROLES) or any(r.endswith("_HEAD") for r in role_names) or "DEPT_HEAD" in role_names
+    if not is_manager and record.submitted_by_user_id != user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to update this form record")
+
+    if body.status is not None:
+        record.status = body.status.strip()
+    if body.payload is not None:
+        merged = dict(record.payload or {})
+        merged.update(body.payload)
+        record.payload = merged
+    record.updated_at = datetime.utcnow()
+
+    db.add(
+        AuditLog(
+            user_id=user.id,
+            action="UPDATE",
+            entity_type="HrGovernanceFormRecord",
+            entity_id=str(record.id),
+            details=f"{record.form_code} updated to {record.status}",
+        )
+    )
+    db.commit()
+    db.refresh(record)
+    return {"ok": True, "item": _governance_form_response(record)}
+
+
 @router.get("/payroll/advances")
 def list_salary_advances(
     db: Session = Depends(get_db),
@@ -1684,4 +1813,133 @@ def update_salary_advance_status(
             "approved_by": adv.approved_by,
         }
     }
+
+
+# ---------------------------------------------------------------------------
+# Phase 1 HR Governance Forms (F01, F02, F04-F08, F09, F14, F15, F16, F26)
+# ---------------------------------------------------------------------------
+
+class GovernanceFormCreatePayload(BaseModel):
+    form_code: str = Field(min_length=3, max_length=30)
+    title: str = Field(min_length=2, max_length=200)
+    subject_name: str = Field(min_length=1, max_length=150)
+    subject_code: str = Field(default="", max_length=60)
+    department: str = Field(default="General", max_length=100)
+    status: str = Field(default="Submitted", max_length=40)
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class GovernanceFormUpdatePayload(BaseModel):
+    status: str | None = Field(default=None, max_length=40)
+    payload: dict[str, Any] | None = None
+
+
+def _governance_form_response(item: HrGovernanceFormRecord) -> dict:
+    return {
+        "id": item.id,
+        "form_code": item.form_code,
+        "title": item.title,
+        "subject_name": item.subject_name,
+        "subject_code": item.subject_code,
+        "department": item.department,
+        "status": item.status,
+        "submitted_by": item.submitted_by,
+        "submitted_by_user_id": item.submitted_by_user_id,
+        "payload": item.payload or {},
+        "created_at": item.created_at.isoformat() if item.created_at else None,
+        "updated_at": item.updated_at.isoformat() if item.updated_at else None,
+    }
+
+
+@router.get("/governance-forms")
+def list_governance_forms(
+    form_code: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    role_names = {r.name for r in user.roles}
+    is_manager = bool(role_names & HR_REVIEWER_ROLES) or any(r.endswith("_HEAD") for r in role_names) or "DEPT_HEAD" in role_names
+    query = db.query(HrGovernanceFormRecord)
+    if form_code:
+        query = query.filter(HrGovernanceFormRecord.form_code == form_code)
+    if not is_manager:
+        emp_name, _ = _resolve_employee_context(user, db)
+        query = query.filter(
+            (HrGovernanceFormRecord.submitted_by_user_id == user.id)
+            | (HrGovernanceFormRecord.subject_name.ilike(emp_name))
+        )
+    items = query.order_by(HrGovernanceFormRecord.id.desc()).all()
+    return {"items": [_governance_form_response(item) for item in items]}
+
+
+@router.post("/governance-forms", status_code=status.HTTP_201_CREATED)
+def create_governance_form(
+    body: GovernanceFormCreatePayload,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    emp_name, _ = _resolve_employee_context(user, db)
+    record = HrGovernanceFormRecord(
+        form_code=body.form_code.strip(),
+        title=body.title.strip(),
+        subject_name=body.subject_name.strip(),
+        subject_code=body.subject_code.strip(),
+        department=body.department.strip() or "General",
+        status=body.status.strip() or "Submitted",
+        submitted_by=emp_name or user.username,
+        submitted_by_user_id=user.id,
+        payload=body.payload or {},
+    )
+    db.add(record)
+    db.flush()
+    db.add(
+        AuditLog(
+            user_id=user.id,
+            action="CREATE",
+            entity_type="HrGovernanceFormRecord",
+            entity_id=str(record.id),
+            details=f"{record.form_code} ({record.title}) for {record.subject_name}",
+        )
+    )
+    db.commit()
+    db.refresh(record)
+    return {"ok": True, "item": _governance_form_response(record)}
+
+
+@router.patch("/governance-forms/{record_id}")
+def update_governance_form(
+    record_id: int,
+    body: GovernanceFormUpdatePayload,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_hr_portal_user),
+):
+    record = db.get(HrGovernanceFormRecord, record_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="HR form record not found")
+
+    role_names = {r.name for r in user.roles}
+    is_manager = bool(role_names & HR_REVIEWER_ROLES) or any(r.endswith("_HEAD") for r in role_names) or "DEPT_HEAD" in role_names
+    if not is_manager and record.submitted_by_user_id != user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to update this form record")
+
+    if body.status is not None:
+        record.status = body.status.strip()
+    if body.payload is not None:
+        merged = dict(record.payload or {})
+        merged.update(body.payload)
+        record.payload = merged
+    record.updated_at = datetime.utcnow()
+
+    db.add(
+        AuditLog(
+            user_id=user.id,
+            action="UPDATE",
+            entity_type="HrGovernanceFormRecord",
+            entity_id=str(record.id),
+            details=f"{record.form_code} updated to {record.status}",
+        )
+    )
+    db.commit()
+    db.refresh(record)
+    return {"ok": True, "item": _governance_form_response(record)}
 

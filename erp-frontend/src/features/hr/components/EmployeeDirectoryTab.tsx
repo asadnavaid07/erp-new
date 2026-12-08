@@ -13,6 +13,12 @@ import { Employee, EmployeeAppraisal, TrainingProgram, hrService } from '../hrSe
 import { api } from '../../../services/api';
 import { exportEmployeesToExcel, exportEmployeesToPdf } from '../exportUtils';
 import {
+  HrGovernanceFormRecord,
+  createGovernanceForm,
+  fetchGovernanceForms,
+  printGovernanceForm,
+} from './HrGovernanceFormsShared';
+import {
   HrPageHeader,
   HrSubNav,
   HrFilterToolbar,
@@ -44,11 +50,58 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
   const [deptFilter, setDeptFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [selectedEmp, setSelectedEmp] = useState<Employee | null>(null);
-  const [viewMode, setViewMode] = useState<'table' | 'cards' | 'orgChart' | 'deptHierarchy'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'cards' | 'orgChart' | 'deptHierarchy' | 'assets' | 'exitClearance'>('table');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showFnfModal, setShowFnfModal] = useState(false);
+
+  const [dirGovForms, setDirGovForms] = useState<HrGovernanceFormRecord[]>([]);
+  const [showF09Modal, setShowF09Modal] = useState(false);
+  const [showF26Modal, setShowF26Modal] = useState(false);
+  const [savingDirForm, setSavingDirForm] = useState(false);
+
+  // F09 Asset Issuance / Return state
+  const [f09EmpCode, setF09EmpCode] = useState('');
+  const [f09Date, setF09Date] = useState(new Date().toISOString().slice(0, 10));
+  const [f09Officer, setF09Officer] = useState('HR / Admin Officer');
+  const [f09ItemDesc, setF09ItemDesc] = useState('Dell Latitude Laptop + Charger');
+  const [f09AssetTag, setF09AssetTag] = useState('ARG-IT-0042');
+  const [f09Qty, setF09Qty] = useState('1');
+  const [f09Condition, setF09Condition] = useState('Good / Working');
+  const [f09Action, setF09Action] = useState<'Issue' | 'Return'>('Issue');
+
+  // F26 Exit Clearance state
+  const F26_ITEMS = [
+    'ID Card returned',
+    'Uniforms / PPE returned',
+    'Laptop & accessories returned',
+    'Mobile / SIM returned',
+    'Keys / Access cards returned',
+    'Vehicle / fuel card (if any)',
+    'Documents / data / IP returned',
+    'Knowledge handover completed',
+    'Advances / loans cleared',
+    'Exit interview (voluntary)',
+    'Final settlement inputs provided',
+  ];
+  const [f26EmpCode, setF26EmpCode] = useState('');
+  const [f26LastDay, setF26LastDay] = useState(new Date().toISOString().slice(0, 10));
+  const [f26Reason, setF26Reason] = useState<'Resignation' | 'Termination' | 'End of Contract' | 'Other'>('Resignation');
+  const [f26LineManager, setF26LineManager] = useState('Muhammad Usman');
+  const [f26FinanceBy, setF26FinanceBy] = useState('Farhan Zaidi (CFO)');
+  const [f26Checks, setF26Checks] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(F26_ITEMS.map((it) => [it, true]))
+  );
+
+  const loadDirGovForms = async () => {
+    const items = await fetchGovernanceForms();
+    setDirGovForms(items);
+  };
+
+  useEffect(() => {
+    loadDirGovForms();
+  }, []);
 
   useEffect(() => {
     if (initialSearch) {
@@ -298,6 +351,8 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
           { id: 'cards', label: 'Profile Cards' },
           { id: 'orgChart', label: 'Reporting Tree' },
           { id: 'deptHierarchy', label: 'Departments', count: departmentGroups.length },
+          { id: 'assets', label: 'Asset Issuance (F09)', count: dirGovForms.filter((f) => f.form_code === 'ARG-HR-F09').length },
+          { id: 'exitClearance', label: 'Exit Clearance (F26)', count: dirGovForms.filter((f) => f.form_code === 'ARG-HR-F26').length },
         ]}
         activeTab={viewMode}
         onChange={(id) => setViewMode(id as typeof viewMode)}
@@ -469,6 +524,121 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
         </section>
       )}
 
+      {viewMode === 'assets' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Company Asset &amp; Accessories Issuance / Return (ARG-HR-F09)</h3>
+              <p>Track laptops, chargers, ID cards, SIMs, and equipment issued to or returned by staff.</p>
+            </div>
+            <button
+              type="button"
+              className="hrBtnPrimary hrBtnSm"
+              onClick={() => {
+                if (!f09EmpCode && employees[0]) setF09EmpCode(employees[0].code);
+                setShowF09Modal(true);
+              }}
+            >
+              <Laptop size={14} /> Issue / Return Asset (F09)
+            </button>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Form</th>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Item &amp; Asset Tag</th>
+                  <th>Status</th>
+                  <th>Print</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dirGovForms
+                  .filter((f) => f.form_code === 'ARG-HR-F09')
+                  .map((rec) => (
+                    <tr key={rec.id}>
+                      <td className="nowrap"><span className="hrBadge info">{rec.form_code}</span></td>
+                      <td><strong>{rec.subject_name}</strong><div style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>{rec.subject_code}</div></td>
+                      <td>{rec.department}</td>
+                      <td>
+                        {rec.payload?.items?.[0]?.description || 'Company Asset'}{' '}
+                        <span style={{ color: 'var(--hr-muted)', fontSize: 11.5 }}>({rec.payload?.items?.[0]?.assetTag || '—'})</span>
+                      </td>
+                      <td><span className="hrBadge success">{rec.status}</span></td>
+                      <td className="nowrap">
+                        <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => printGovernanceForm(rec, notify)}>
+                          <Printer size={13} /> Print F09
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                {dirGovForms.filter((f) => f.form_code === 'ARG-HR-F09').length === 0 && (
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--hr-muted)', padding: 20 }}>No Asset Issuance / Return records yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {viewMode === 'exitClearance' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Employee Exit Clearance Form (ARG-HR-F26)</h3>
+              <p>Complete departmental, IT, HR, and Finance clearance before full and final settlement.</p>
+            </div>
+            <button
+              type="button"
+              className="hrBtnPrimary hrBtnSm"
+              onClick={() => {
+                if (!f26EmpCode && employees[0]) setF26EmpCode(employees[0].code);
+                setShowF26Modal(true);
+              }}
+            >
+              <CheckCircle size={14} /> New Exit Clearance (F26)
+            </button>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Form</th>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Last Working Day / Reason</th>
+                  <th>Status</th>
+                  <th>Print</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dirGovForms
+                  .filter((f) => f.form_code === 'ARG-HR-F26')
+                  .map((rec) => (
+                    <tr key={rec.id}>
+                      <td className="nowrap"><span className="hrBadge info">{rec.form_code}</span></td>
+                      <td><strong>{rec.subject_name}</strong><div style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>{rec.subject_code}</div></td>
+                      <td>{rec.department}</td>
+                      <td>{rec.payload?.lastWorkingDay || '—'} · {rec.payload?.reasonForExit || 'Resignation'}</td>
+                      <td><span className="hrBadge success">{rec.status}</span></td>
+                      <td className="nowrap">
+                        <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => printGovernanceForm(rec, notify)}>
+                          <Printer size={13} /> Print F26
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                {dirGovForms.filter((f) => f.form_code === 'ARG-HR-F26').length === 0 && (
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--hr-muted)', padding: 20 }}>No Exit Clearance records yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       {viewMode === 'orgChart' && (
         <section className="hrPanel">
           <div className="hrPanelHead">
@@ -543,6 +713,121 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
         </section>
       )}
 
+      {viewMode === 'assets' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Company Asset &amp; Accessories Issuance / Return (ARG-HR-F09)</h3>
+              <p>Track laptops, chargers, ID cards, SIMs, and equipment issued to or returned by staff.</p>
+            </div>
+            <button
+              type="button"
+              className="hrBtnPrimary hrBtnSm"
+              onClick={() => {
+                if (!f09EmpCode && employees[0]) setF09EmpCode(employees[0].code);
+                setShowF09Modal(true);
+              }}
+            >
+              <Laptop size={14} /> Issue / Return Asset (F09)
+            </button>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Form</th>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Item &amp; Asset Tag</th>
+                  <th>Status</th>
+                  <th>Print</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dirGovForms
+                  .filter((f) => f.form_code === 'ARG-HR-F09')
+                  .map((rec) => (
+                    <tr key={rec.id}>
+                      <td className="nowrap"><span className="hrBadge info">{rec.form_code}</span></td>
+                      <td><strong>{rec.subject_name}</strong><div style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>{rec.subject_code}</div></td>
+                      <td>{rec.department}</td>
+                      <td>
+                        {rec.payload?.items?.[0]?.description || 'Company Asset'}{' '}
+                        <span style={{ color: 'var(--hr-muted)', fontSize: 11.5 }}>({rec.payload?.items?.[0]?.assetTag || '—'})</span>
+                      </td>
+                      <td><span className="hrBadge success">{rec.status}</span></td>
+                      <td className="nowrap">
+                        <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => printGovernanceForm(rec, notify)}>
+                          <Printer size={13} /> Print F09
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                {dirGovForms.filter((f) => f.form_code === 'ARG-HR-F09').length === 0 && (
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--hr-muted)', padding: 20 }}>No Asset Issuance / Return records yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {viewMode === 'exitClearance' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Employee Exit Clearance Form (ARG-HR-F26)</h3>
+              <p>Complete departmental, IT, HR, and Finance clearance before full and final settlement.</p>
+            </div>
+            <button
+              type="button"
+              className="hrBtnPrimary hrBtnSm"
+              onClick={() => {
+                if (!f26EmpCode && employees[0]) setF26EmpCode(employees[0].code);
+                setShowF26Modal(true);
+              }}
+            >
+              <CheckCircle size={14} /> New Exit Clearance (F26)
+            </button>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Form</th>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Last Working Day / Reason</th>
+                  <th>Status</th>
+                  <th>Print</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dirGovForms
+                  .filter((f) => f.form_code === 'ARG-HR-F26')
+                  .map((rec) => (
+                    <tr key={rec.id}>
+                      <td className="nowrap"><span className="hrBadge info">{rec.form_code}</span></td>
+                      <td><strong>{rec.subject_name}</strong><div style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>{rec.subject_code}</div></td>
+                      <td>{rec.department}</td>
+                      <td>{rec.payload?.lastWorkingDay || '—'} · {rec.payload?.reasonForExit || 'Resignation'}</td>
+                      <td><span className="hrBadge success">{rec.status}</span></td>
+                      <td className="nowrap">
+                        <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => printGovernanceForm(rec, notify)}>
+                          <Printer size={13} /> Print F26
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                {dirGovForms.filter((f) => f.form_code === 'ARG-HR-F26').length === 0 && (
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--hr-muted)', padding: 20 }}>No Exit Clearance records yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       {viewMode === 'deptHierarchy' && (
         <section className="hrPanel">
           <div className="hrPanelHead">
@@ -598,6 +883,121 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
                     </td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {viewMode === 'assets' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Company Asset &amp; Accessories Issuance / Return (ARG-HR-F09)</h3>
+              <p>Track laptops, chargers, ID cards, SIMs, and equipment issued to or returned by staff.</p>
+            </div>
+            <button
+              type="button"
+              className="hrBtnPrimary hrBtnSm"
+              onClick={() => {
+                if (!f09EmpCode && employees[0]) setF09EmpCode(employees[0].code);
+                setShowF09Modal(true);
+              }}
+            >
+              <Laptop size={14} /> Issue / Return Asset (F09)
+            </button>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Form</th>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Item &amp; Asset Tag</th>
+                  <th>Status</th>
+                  <th>Print</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dirGovForms
+                  .filter((f) => f.form_code === 'ARG-HR-F09')
+                  .map((rec) => (
+                    <tr key={rec.id}>
+                      <td className="nowrap"><span className="hrBadge info">{rec.form_code}</span></td>
+                      <td><strong>{rec.subject_name}</strong><div style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>{rec.subject_code}</div></td>
+                      <td>{rec.department}</td>
+                      <td>
+                        {rec.payload?.items?.[0]?.description || 'Company Asset'}{' '}
+                        <span style={{ color: 'var(--hr-muted)', fontSize: 11.5 }}>({rec.payload?.items?.[0]?.assetTag || '—'})</span>
+                      </td>
+                      <td><span className="hrBadge success">{rec.status}</span></td>
+                      <td className="nowrap">
+                        <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => printGovernanceForm(rec, notify)}>
+                          <Printer size={13} /> Print F09
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                {dirGovForms.filter((f) => f.form_code === 'ARG-HR-F09').length === 0 && (
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--hr-muted)', padding: 20 }}>No Asset Issuance / Return records yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {viewMode === 'exitClearance' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Employee Exit Clearance Form (ARG-HR-F26)</h3>
+              <p>Complete departmental, IT, HR, and Finance clearance before full and final settlement.</p>
+            </div>
+            <button
+              type="button"
+              className="hrBtnPrimary hrBtnSm"
+              onClick={() => {
+                if (!f26EmpCode && employees[0]) setF26EmpCode(employees[0].code);
+                setShowF26Modal(true);
+              }}
+            >
+              <CheckCircle size={14} /> New Exit Clearance (F26)
+            </button>
+          </div>
+          <div className="hrTableWrap">
+            <table className="hrDataTable">
+              <thead>
+                <tr>
+                  <th>Form</th>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Last Working Day / Reason</th>
+                  <th>Status</th>
+                  <th>Print</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dirGovForms
+                  .filter((f) => f.form_code === 'ARG-HR-F26')
+                  .map((rec) => (
+                    <tr key={rec.id}>
+                      <td className="nowrap"><span className="hrBadge info">{rec.form_code}</span></td>
+                      <td><strong>{rec.subject_name}</strong><div style={{ fontSize: 11.5, color: 'var(--hr-muted)' }}>{rec.subject_code}</div></td>
+                      <td>{rec.department}</td>
+                      <td>{rec.payload?.lastWorkingDay || '—'} · {rec.payload?.reasonForExit || 'Resignation'}</td>
+                      <td><span className="hrBadge success">{rec.status}</span></td>
+                      <td className="nowrap">
+                        <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => printGovernanceForm(rec, notify)}>
+                          <Printer size={13} /> Print F26
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                {dirGovForms.filter((f) => f.form_code === 'ARG-HR-F26').length === 0 && (
+                  <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--hr-muted)', padding: 20 }}>No Exit Clearance records yet.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -905,6 +1305,183 @@ export const EmployeeDirectoryTab: React.FC<Props> = ({
                 {forwardingFnf ? 'Forwarding…' : 'Send to HR & Finance'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: F09 ASSET ISSUANCE / RETURN */}
+      {showF09Modal && (
+        <div className="hrModalOverlay" onClick={() => setShowF09Modal(false)}>
+          <div className="hrModalContent" style={{ maxWidth: 620 }} onClick={(e) => e.stopPropagation()}>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const emp = employees.find((x) => x.code === f09EmpCode) || employees[0];
+                if (!emp) return;
+                setSavingDirForm(true);
+                try {
+                  await createGovernanceForm({
+                    form_code: 'ARG-HR-F09',
+                    title: '9. Company Asset and Accessories Issuance / Return Form',
+                    subject_name: emp.name,
+                    subject_code: emp.code,
+                    department: emp.department,
+                    status: f09Action === 'Issue' ? 'Issued' : 'Returned',
+                    payload: {
+                      designation: emp.designation,
+                      actionDate: f09Date,
+                      issuingOfficer: f09Officer,
+                      items: [
+                        {
+                          description: f09ItemDesc,
+                          assetTag: f09AssetTag,
+                          qty: Number(f09Qty) || 1,
+                          condition: f09Condition,
+                          action: f09Action,
+                        },
+                      ],
+                    },
+                  });
+                  notify(`Asset ${f09Action} form (ARG-HR-F09) saved for ${emp.name}.`);
+                  setShowF09Modal(false);
+                  await loadDirGovForms();
+                } catch (err: any) {
+                  notify(err?.message || 'Failed to save asset form');
+                } finally {
+                  setSavingDirForm(false);
+                }
+              }}
+            >
+              <div className="hrModalHeader">
+                <h3>ARG-HR-F09: Company Asset Issuance / Return</h3>
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowF09Modal(false)}><X size={16} /></button>
+              </div>
+              <div className="hrModalBody">
+                <div className="hrFormRow">
+                  <div className="hrFormGroup">
+                    <label>Employee *</label>
+                    <select value={f09EmpCode} onChange={(e) => setF09EmpCode(e.target.value)}>
+                      {employees.map((emp) => (
+                        <option key={emp.code} value={emp.code}>{emp.name} ({emp.code})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="hrFormGroup">
+                    <label>Action *</label>
+                    <select value={f09Action} onChange={(e) => setF09Action(e.target.value as 'Issue' | 'Return')}>
+                      <option value="Issue">Issue Asset</option>
+                      <option value="Return">Return Asset</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="hrFormRow">
+                  <div className="hrFormGroup"><label>Item Description *</label><input required value={f09ItemDesc} onChange={(e) => setF09ItemDesc(e.target.value)} /></div>
+                  <div className="hrFormGroup"><label>Asset Tag / Serial *</label><input required value={f09AssetTag} onChange={(e) => setF09AssetTag(e.target.value)} /></div>
+                </div>
+                <div className="hrFormRow">
+                  <div className="hrFormGroup"><label>Quantity *</label><input type="number" min={1} required value={f09Qty} onChange={(e) => setF09Qty(e.target.value)} /></div>
+                  <div className="hrFormGroup"><label>Condition *</label><input required value={f09Condition} onChange={(e) => setF09Condition(e.target.value)} /></div>
+                </div>
+                <div className="hrFormRow">
+                  <div className="hrFormGroup"><label>Date *</label><input type="date" required value={f09Date} onChange={(e) => setF09Date(e.target.value)} /></div>
+                  <div className="hrFormGroup"><label>Issuing Officer *</label><input required value={f09Officer} onChange={(e) => setF09Officer(e.target.value)} /></div>
+                </div>
+              </div>
+              <div className="hrModalFooter">
+                <button type="button" className="hrBtnSecondary" onClick={() => setShowF09Modal(false)}>Cancel</button>
+                <button type="submit" className="hrBtnPrimary" disabled={savingDirForm}>{savingDirForm ? 'Saving...' : 'Save Asset Form (F09)'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: F26 EXIT CLEARANCE */}
+      {showF26Modal && (
+        <div className="hrModalOverlay" onClick={() => setShowF26Modal(false)}>
+          <div className="hrModalContent" style={{ maxWidth: 660 }} onClick={(e) => e.stopPropagation()}>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const emp = employees.find((x) => x.code === f26EmpCode) || employees[0];
+                if (!emp) return;
+                setSavingDirForm(true);
+                const allCleared = F26_ITEMS.every((it) => f26Checks[it]);
+                try {
+                  await createGovernanceForm({
+                    form_code: 'ARG-HR-F26',
+                    title: '26. Employee Exit Clearance Form',
+                    subject_name: emp.name,
+                    subject_code: emp.code,
+                    department: emp.department,
+                    status: allCleared ? 'Cleared' : 'In Progress',
+                    payload: {
+                      designation: emp.designation,
+                      lastWorkingDay: f26LastDay,
+                      reasonForExit: f26Reason,
+                      lineManager: f26LineManager,
+                      financeClearedBy: f26FinanceBy,
+                      checklist: F26_ITEMS.map((item) => ({
+                        item,
+                        cleared: !!f26Checks[item],
+                        clearedBy: f26Checks[item] ? 'HR / Admin' : 'Pending',
+                        dateSign: f26Checks[item] ? new Date().toLocaleDateString('en-GB') : '—',
+                      })),
+                    },
+                  });
+                  notify(`Exit Clearance (ARG-HR-F26) saved for ${emp.name}.`);
+                  setShowF26Modal(false);
+                  await loadDirGovForms();
+                } catch (err: any) {
+                  notify(err?.message || 'Failed to save exit clearance');
+                } finally {
+                  setSavingDirForm(false);
+                }
+              }}
+            >
+              <div className="hrModalHeader">
+                <h3>ARG-HR-F26: Employee Exit Clearance</h3>
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setShowF26Modal(false)}><X size={16} /></button>
+              </div>
+              <div className="hrModalBody">
+                <div className="hrFormRow">
+                  <div className="hrFormGroup">
+                    <label>Employee *</label>
+                    <select value={f26EmpCode} onChange={(e) => setF26EmpCode(e.target.value)}>
+                      {employees.map((emp) => (
+                        <option key={emp.code} value={emp.code}>{emp.name} ({emp.code})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="hrFormGroup"><label>Last Working Day *</label><input type="date" required value={f26LastDay} onChange={(e) => setF26LastDay(e.target.value)} /></div>
+                </div>
+                <div className="hrFormRow">
+                  <div className="hrFormGroup">
+                    <label>Reason for Exit *</label>
+                    <select value={f26Reason} onChange={(e) => setF26Reason(e.target.value as typeof f26Reason)}>
+                      <option value="Resignation">Resignation</option>
+                      <option value="Termination">Termination</option>
+                      <option value="End of Contract">End of Contract</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div className="hrFormGroup"><label>Line Manager</label><input value={f26LineManager} onChange={(e) => setF26LineManager(e.target.value)} /></div>
+                </div>
+                <div className="hrFormGroup"><label>Finance Sign-off Name</label><input value={f26FinanceBy} onChange={(e) => setF26FinanceBy(e.target.value)} /></div>
+                <div style={{ maxHeight: 210, overflowY: 'auto', border: '1px solid var(--hr-border)', borderRadius: 6, padding: 10 }}>
+                  {F26_ITEMS.map((item) => (
+                    <label key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: 12.5 }}>
+                      <input type="checkbox" checked={!!f26Checks[item]} onChange={(e) => setF26Checks((prev) => ({ ...prev, [item]: e.target.checked }))} />
+                      <span>{item}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="hrModalFooter">
+                <button type="button" className="hrBtnSecondary" onClick={() => setShowF26Modal(false)}>Cancel</button>
+                <button type="submit" className="hrBtnPrimary" disabled={savingDirForm}>{savingDirForm ? 'Saving...' : 'Save Exit Clearance (F26)'}</button>
+              </div>
+            </form>
           </div>
         </div>
       )}

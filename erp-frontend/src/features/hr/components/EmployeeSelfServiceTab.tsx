@@ -25,6 +25,12 @@ import {
   OFFICIAL_COMPANY_NAME,
   printOfficialSheetElement
 } from '../../../components/OfficialLetterhead';
+import {
+  HrGovernanceFormRecord,
+  createGovernanceForm,
+  fetchGovernanceForms,
+  printGovernanceForm,
+} from './HrGovernanceFormsShared';
 import { SalaryAdvanceItem } from './PayrollCompensationTab';
 import {
   HrPageHeader,
@@ -63,7 +69,70 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   switchTab,
   workspaceControls,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'tickets' | 'letters' | 'advances'>('tickets');
+  const [activeSubTab, setActiveSubTab] = useState<'tickets' | 'letters' | 'advances' | 'undertakings'>('tickets');
+
+  // Undertakings Pack (F04, F05, F06, F07, F08, F14)
+  const UNDERTAKINGS_DEFS = [
+    {
+      code: 'ARG-HR-F04',
+      title: '4. Background Verification Consent Form',
+      summary: 'Consent to identity, education, employment history, reference, and role-relevant security verification checks.',
+      declarationText:
+        'I hereby give my free and informed consent to Al-Rahim Group of Companies (and its authorised agents) to conduct pre-employment and, where justified by role, ongoing background verification checks. I confirm that I have not been asked to disclose personal passwords and original CNIC/passport will not be retained.',
+    },
+    {
+      code: 'ARG-HR-F05',
+      title: '5. Confidentiality & Non-Disclosure Agreement (NDA)',
+      summary: 'Protect Group commercial, technical, client, supplier, IT, and employee confidential information (survives 3 years).',
+      declarationText:
+        'I undertake to hold all Confidential Information belonging to Al-Rahim Group of Companies, its clients, partners, and employees in strict confidence, use it solely for authorised duties, never disclose it without prior written authorisation, and return/delete all copies upon separation.',
+    },
+    {
+      code: 'ARG-HR-F06',
+      title: '6. Conflict of Interest Declaration',
+      summary: 'Disclose any actual, potential, or perceived personal, family, or financial conflict of interest.',
+      declarationText:
+        'I declare that I have disclosed any actual, potential, or perceived conflict of interest arising from personal, family, financial, or other relationships that could affect my objectivity at Al-Rahim Group of Companies, and I undertake to update this promptly if circumstances change.',
+    },
+    {
+      code: 'ARG-HR-F07',
+      title: '7. IT & Information Security Undertaking',
+      summary: 'Comply with password hygiene, authorised software/device rules, data protection, and system monitoring policies.',
+      declarationText:
+        'I acknowledge that Group IT systems, networks, devices, email, and data are granted solely for authorised business purposes. I undertake to use strong unique passwords, never share credentials or install unauthorised software, protect confidential data, and return all devices/credentials on separation.',
+    },
+    {
+      code: 'ARG-HR-F08',
+      title: '8. Employee Code of Conduct Acknowledgement',
+      summary: 'Confirm receipt and compliance with ARG HR Governance Framework, Workplace Etiquette, and Anti-Harassment provisions.',
+      declarationText:
+        'I confirm that I have received, read, and understood the ARG HR Governance Framework (including Code of Conduct, Workplace Etiquette, Disciplinary Policy, and Anti-Harassment provisions) and the Employee Handbook, and agree to comply with all applicable policies.',
+    },
+    {
+      code: 'ARG-HR-F14',
+      title: '14. CCTV Monitoring & Privacy Notice Acknowledgement',
+      summary: 'Acknowledge designated security CCTV monitoring (never in private areas) and lawful access controls.',
+      declarationText:
+        'I acknowledge that Al-Rahim Group of Companies operates CCTV cameras in designated areas for security, safety, access control, and incident investigation (excluding bathrooms, changing rooms, and prayer areas), with restricted access and lawful review controls.',
+    },
+  ];
+  const [undertakingRecords, setUndertakingRecords] = useState<HrGovernanceFormRecord[]>([]);
+  const [selectedUndertaking, setSelectedUndertaking] = useState<(typeof UNDERTAKINGS_DEFS)[number] | null>(null);
+  const [undertakingCnic, setUndertakingCnic] = useState('');
+  const [coiHasConflict, setCoiHasConflict] = useState<'none' | 'declared'>('none');
+  const [coiDetails, setCoiDetails] = useState('');
+  const [undertakingAgreed, setUndertakingAgreed] = useState(true);
+  const [savingUndertaking, setSavingUndertaking] = useState(false);
+
+  const loadUndertakings = async () => {
+    const all = await fetchGovernanceForms();
+    const codes = new Set(UNDERTAKINGS_DEFS.map((d) => d.code));
+    setUndertakingRecords(all.filter((r) => codes.has(r.form_code)));
+  };
+
+  useEffect(() => {
+    loadUndertakings();
+  }, []);
 
   // Letters state
   const [showLetterModal, setShowLetterModal] = useState(false);
@@ -365,6 +434,7 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
           { id: 'tickets', label: 'HR Helpdesk Queue', count: myTickets.length },
           { id: 'letters', label: 'Official Company Letters', count: issuedLetters.length },
           { id: 'advances', label: 'Salary Advances & Loans', count: advances.length },
+          { id: 'undertakings', label: 'Undertakings (F04–F08, F14)', count: undertakingRecords.length },
         ]}
         activeTab={activeSubTab}
         onChange={(id) => setActiveSubTab(id as typeof activeSubTab)}
@@ -873,6 +943,142 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                 <button type="submit" className="hrBtnPrimary" disabled={submittingTicket}>
                   {submittingTicket ? 'Submitting…' : 'Submit Ticket to HR'}
                 </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {activeSubTab === 'undertakings' && (
+        <section className="hrPanel">
+          <div className="hrPanelHead">
+            <div className="hrPanelTitleWrap">
+              <h3>Onboarding &amp; Annual Employee Undertakings (F04–F08, F14)</h3>
+              <p>Review, digitally sign, and print official declarations saved to your HR personnel file.</p>
+            </div>
+          </div>
+
+          <div className="hrPanelBody" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 14 }}>
+            {UNDERTAKINGS_DEFS.map((def) => {
+              const signed = undertakingRecords.find((r) => r.form_code === def.code);
+              return (
+                <div key={def.code} style={{ border: '1px solid var(--hr-border)', borderRadius: 8, padding: 14, background: 'var(--hr-surface-alt)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                      <span className="hrBadge info">{def.code}</span>
+                      {signed ? (
+                        <span className="hrBadge success">Signed</span>
+                      ) : (
+                        <span className="hrBadge warning">Pending Signature</span>
+                      )}
+                    </div>
+                    <strong style={{ display: 'block', fontSize: 13.5, marginBottom: 4 }}>{def.title}</strong>
+                    <p style={{ margin: 0, fontSize: 12, color: 'var(--hr-muted)', lineHeight: 1.45 }}>{def.summary}</p>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', paddingTop: 8, borderTop: '1px solid var(--hr-border-subtle)' }}>
+                    {signed ? (
+                      <button type="button" className="hrBtnSecondary hrBtnSm" onClick={() => printGovernanceForm(signed, notify)}>
+                        <Download size={13} /> Print Signed Copy
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="hrBtnPrimary hrBtnSm"
+                        onClick={() => {
+                          setSelectedUndertaking(def);
+                          setUndertakingAgreed(true);
+                          setCoiHasConflict('none');
+                          setCoiDetails('');
+                        }}
+                      >
+                        Review &amp; Sign
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {selectedUndertaking && (
+        <div className="hrModalOverlay" onClick={() => setSelectedUndertaking(null)}>
+          <div className="hrModalContent" style={{ maxWidth: 600 }} onClick={(e) => e.stopPropagation()}>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!undertakingAgreed) {
+                  notify('Please check the confirmation box to sign this undertaking.');
+                  return;
+                }
+                setSavingUndertaking(true);
+                try {
+                  await createGovernanceForm({
+                    form_code: selectedUndertaking.code,
+                    title: selectedUndertaking.title,
+                    subject_name: currentEmployee?.name || currentUserName || 'ERP Employee',
+                    subject_code: currentEmployee?.code || currentUserId,
+                    department: currentEmployee?.department || 'General',
+                    status: 'Signed',
+                    payload: {
+                      cnicOrPassport: undertakingCnic || currentEmployee?.cnic || 'On File',
+                      designation: currentEmployee?.designation || 'Staff',
+                      declarationText: selectedUndertaking.declarationText,
+                      ...(selectedUndertaking.code === 'ARG-HR-F06'
+                        ? {
+                            conflictDeclaration:
+                              coiHasConflict === 'none'
+                                ? 'No conflict of interest to declare.'
+                                : `Declared: ${coiDetails}`,
+                          }
+                        : {}),
+                      signedDate: new Date().toLocaleDateString('en-GB'),
+                    },
+                  });
+                  notify(`${selectedUndertaking.code} signed and saved to HR records.`);
+                  setSelectedUndertaking(null);
+                  await loadUndertakings();
+                } catch (err: any) {
+                  notify(err?.message || 'Failed to save undertaking');
+                } finally {
+                  setSavingUndertaking(false);
+                }
+              }}
+            >
+              <div className="hrModalHeader">
+                <h3>{selectedUndertaking.code}: {selectedUndertaking.title}</h3>
+                <button type="button" className="hrBtnIcon" style={{ width: 28, height: 28 }} onClick={() => setSelectedUndertaking(null)}><X size={16} /></button>
+              </div>
+              <div className="hrModalBody">
+                <div style={{ padding: 12, borderRadius: 6, background: 'var(--hr-surface-alt)', border: '1px solid var(--hr-border)', fontSize: 12.5, lineHeight: 1.55 }}>
+                  {selectedUndertaking.declarationText}
+                </div>
+                <div className="hrFormGroup">
+                  <label>CNIC / Passport No. (optional if on file)</label>
+                  <input value={undertakingCnic} onChange={(e) => setUndertakingCnic(e.target.value)} placeholder={currentEmployee?.cnic || '42101-xxxxxxx-x'} />
+                </div>
+                {selectedUndertaking.code === 'ARG-HR-F06' && (
+                  <div className="hrFormGroup">
+                    <label>Conflict of Interest Declaration *</label>
+                    <select value={coiHasConflict} onChange={(e) => setCoiHasConflict(e.target.value as 'none' | 'declared')}>
+                      <option value="none">I have no conflict of interest to declare.</option>
+                      <option value="declared">I declare a conflict of interest (specify below)</option>
+                    </select>
+                    {coiHasConflict === 'declared' && (
+                      <textarea rows={3} required value={coiDetails} onChange={(e) => setCoiDetails(e.target.value)} placeholder="Describe relationship, nature of interest, and parties involved..." style={{ marginTop: 8 }} />
+                    )}
+                  </div>
+                )}
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 600 }}>
+                  <input type="checkbox" checked={undertakingAgreed} onChange={(e) => setUndertakingAgreed(e.target.checked)} />
+                  I confirm I have read, understood, and digitally sign this undertaking ({currentEmployee?.name || currentUserName}).
+                </label>
+              </div>
+              <div className="hrModalFooter">
+                <button type="button" className="hrBtnSecondary" onClick={() => setSelectedUndertaking(null)}>Cancel</button>
+                <button type="submit" className="hrBtnPrimary" disabled={savingUndertaking}>{savingUndertaking ? 'Signing...' : 'Sign & Save Undertaking'}</button>
               </div>
             </form>
           </div>

@@ -313,3 +313,22 @@ class HrSalaryAdvance(Base):
     requested_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
     approved_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
+
+class HrGovernanceFormRecord(Base):
+    """Persisted HR Governance & Undertaking forms (F01, F02, F04-F08, F09, F14, F15, F16, F26)."""
+
+    __tablename__ = "hr_governance_forms"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    form_code: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    subject_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    subject_code: Mapped[str] = mapped_column(String(60), nullable=False, default="")
+    department: Mapped[str] = mapped_column(String(100), nullable=False, default="General")
+    status: Mapped[str] = mapped_column(String(40), nullable=False, default="Submitted")
+    submitted_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    submitted_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True)
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
