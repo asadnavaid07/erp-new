@@ -97,19 +97,9 @@ export function canAccessModule(roles: string[] = [], moduleKey: string): boolea
   // Settings is strictly for CEO / Admin
   if (moduleKey === 'erpnext_settings') return false;
 
-  // Other tools (VoiceScribe) strictly for HR Officer and Admins
-  if (moduleKey === 'other_tools') {
-    return roles.includes('HR_OFFICER');
-  }
-
-  // ARG Projects for Department Heads and Admins
-  if (moduleKey === 'arg_projects') {
-    return roles.some(r => r.endsWith('_HEAD') || r === 'CFO');
-  }
-
-  // Procurement and HR portal are accessible to all authenticated ERP staff
-  // (Internal sub-screens are filtered based on role)
-  if (moduleKey === 'procurement' || moduleKey === 'hr') {
+  // Procurement, HR portal, ARG Projects, and Other Tools are accessible to all authenticated ERP staff
+  // (Internal sub-screens in Procurement/HR are filtered based on role)
+  if (moduleKey === 'procurement' || moduleKey === 'hr' || moduleKey === 'arg_projects' || moduleKey === 'other_tools') {
     return true;
   }
 
