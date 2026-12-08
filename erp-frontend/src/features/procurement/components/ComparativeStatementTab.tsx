@@ -181,14 +181,16 @@ export const ComparativeStatementTab: React.FC<Props> = ({
     const reader = new FileReader();
     reader.onload = () => {
       const base64 = reader.result as string;
-      const updated = [...quoteItems];
-      updated[index] = {
-        ...updated[index],
-        quotation_document_url: base64,
-        quotation_document_name: file.name
-      };
-      setQuoteItems(updated);
-      notify(`Quotation document "${file.name}" attached for ${updated[index].supplier_name || `Vendor #${index + 1}`}.`);
+      setQuoteItems(prev => {
+        const updated = [...prev];
+        updated[index] = {
+          ...updated[index],
+          quotation_document_url: base64,
+          quotation_document_name: file.name
+        };
+        notify(`Quotation document "${file.name}" attached for ${updated[index].supplier_name || `Vendor #${index + 1}`}.`);
+        return updated;
+      });
     };
     reader.readAsDataURL(file);
   };
@@ -292,6 +294,12 @@ export const ComparativeStatementTab: React.FC<Props> = ({
 
     if (distinctSuppliers.size < 3 && !fewerQuotesReason.trim()) {
       notify('SOP Clause 6.1 requires at least 3 distinct quotations or an approved Single-Source / Fewer Quotes justification.');
+      return;
+    }
+
+    const missingQuote = quoteItems.find(it => !it.quotation_document_url);
+    if (missingQuote) {
+      notify(`Mandatory Document Missing: Please upload the quotation (PDF or Image) for "${missingQuote.supplier_name || 'all vendors'}".`);
       return;
     }
 
@@ -961,7 +969,7 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                       <th style={{ padding: '8px 10px', width: '120px' }}>Total Amount</th>
                       <th style={{ padding: '8px 10px', width: '80px' }}>Days</th>
                       <th style={{ padding: '8px 10px' }}>Terms & Warranty</th>
-                      <th style={{ padding: '8px 10px', width: '140px' }}>Attach Quote (PNG/PDF)</th>
+                      <th style={{ padding: '8px 10px', width: '150px' }}>Attach Quote (PDF/Img) *</th>
                       <th style={{ padding: '8px 10px', width: '40px' }}></th>
                     </tr>
                   </thead>
@@ -1091,10 +1099,10 @@ export const ComparativeStatementTab: React.FC<Props> = ({
                                 cursor: 'pointer',
                                 padding: '5px 8px',
                                 background: '#f8fafc',
-                                border: '1px dashed #cbd5e1',
+                                border: '1px dashed #dc2626',
                                 borderRadius: '4px',
                                 fontSize: '11px',
-                                color: '#475569',
+                                color: '#b91c1c',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '4px',

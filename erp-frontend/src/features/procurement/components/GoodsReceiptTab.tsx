@@ -194,6 +194,11 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
       return;
     }
 
+    if (!invoicePhotoUrl) {
+      notify('Mandatory Document Missing: Please upload the Supplier Physical Invoice / Delivery Bill (PNG, JPG, or PDF).');
+      return;
+    }
+
     // Validate rejected items have reason
     for (const it of grnItems) {
       if (it.rejected_qty > 0 && !it.rejection_reason?.trim()) {
@@ -762,7 +767,7 @@ export const GoodsReceiptTab: React.FC<Props> = ({ company, onRefresh, notify })
 
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
-                      Upload Invoice Photo / Document (PNG, JPG, PDF)
+                      Upload Invoice Photo / Document (PNG, JPG, PDF) *
                     </label>
                     <input
                       type="file"

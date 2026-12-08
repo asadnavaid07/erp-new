@@ -165,11 +165,9 @@ export const ComplianceReportTab: React.FC<Props> = ({
     loadData(searchReqId.trim());
   };
 
-  // Helper resolver to find physical supplier invoice for a purchase requisition
+  // Helper resolver to find physical supplier invoice strictly for this purchase requisition's flow
   const getInvoiceForReq = (req: RequisitionItem | null): GoodsReceipt | null => {
-    if (!req) {
-      return grns.find(g => !!g.invoice_document_url) || null;
-    }
+    if (!req) return null;
     // Match via linked Purchase Order
     const relatedPo = pos.find(p => p.approval_file_id === req.id || p.approval_file_number === req.file_number);
     if (relatedPo) {
@@ -183,11 +181,7 @@ export const ComplianceReportTab: React.FC<Props> = ({
         (grn.delivery_challan_number && grn.delivery_challan_number.includes(req.file_number))
       )
     );
-    if (matchedByRef) return matchedByRef;
-
-    // Fallback: return any uploaded invoice so testing and verification are always accessible
-    const anyInv = grns.find(grn => !!grn.invoice_document_url);
-    return anyInv || null;
+    return matchedByRef || null;
   };
 
   const handleOpenInvoiceModal = (req: RequisitionItem | null) => {
@@ -1925,11 +1919,20 @@ export const ComplianceReportTab: React.FC<Props> = ({
                       <span><strong>Invoice #:</strong> {inv.supplier_invoice_number || 'INV-ATTACHED'} | <strong>Challan #:</strong> {inv.delivery_challan_number}</span>
                       <span><strong>GRN:</strong> {inv.grn_number} | <strong>Store Officer:</strong> {inv.store_officer_name || 'Store In-Charge'}</span>
                     </div>
-                    <img
-                      src={inv.invoice_document_url}
-                      alt="Supplier Invoice Scan"
-                      style={{ maxWidth: '100%', maxHeight: '420px', objectFit: 'contain', borderRadius: '4px', border: '1px solid #e2e8f0', background: '#ffffff' }}
-                    />
+                    {inv.invoice_document_url.startsWith('data:image') ||
+                     /\.(png|jpg|jpeg|webp)$/i.test(inv.invoice_document_name || inv.invoice_document_url) ? (
+                      <img
+                        src={inv.invoice_document_url}
+                        alt="Supplier Invoice Scan"
+                        style={{ maxWidth: '100%', maxHeight: '420px', objectFit: 'contain', borderRadius: '4px', border: '1px solid #e2e8f0', background: '#ffffff' }}
+                      />
+                    ) : (
+                      <iframe
+                        src={inv.invoice_document_url}
+                        title="Supplier Invoice PDF"
+                        style={{ width: '100%', height: '420px', border: '1px solid #e2e8f0', borderRadius: '4px', background: '#ffffff' }}
+                      />
+                    )}
                   </div>
                 </div>
               );
