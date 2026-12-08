@@ -9,7 +9,7 @@ class InvoiceCreate(BaseModel):
     party_name: str = Field(min_length=2, max_length=200)
     posting_date: date | None = None
     due_date: date | None = None
-    company: str = Field(default="ARG Textiles Lahore", max_length=100)
+    company: str = Field(default="Al-Rahim Group of Companies", max_length=100)
     currency: str = Field(default="PKR", max_length=10)
     net_total: Decimal = Field(default=Decimal("0.00"), ge=0)
     tax_rate: Decimal = Field(default=Decimal("18.00"), ge=0)

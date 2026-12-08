@@ -225,7 +225,7 @@ class HrPayrollRun(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     run_number: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
     period_id: Mapped[int] = mapped_column(ForeignKey("hr_payroll_periods.id", ondelete="RESTRICT"), nullable=False, index=True)
-    company: Mapped[str] = mapped_column(String(120), nullable=False, default="ARG Textiles Lahore")
+    company: Mapped[str] = mapped_column(String(120), nullable=False, default="Al-Rahim Group of Companies")
     department: Mapped[str | None] = mapped_column(String(120), nullable=True)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="Draft")  # Draft, Pending Review, Approved, Paid
     total_employees: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

@@ -68,7 +68,7 @@ export const SopGuideTab: React.FC<Props> = ({ onSwitchPersona, notify }) => {
           <span style={{ fontSize: '12px', opacity: 0.9 }}>ARG-SOP-PRC-001 Version 1.1</span>
         </div>
         <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 700 }}>
-          How Procurement & Approvals Work at ARG Textiles
+          How Procurement & Approvals Work at Al-Rahim Group of Companies
         </h2>
         <p style={{ margin: '8px 0 0 0', fontSize: '14px', opacity: 0.95, maxWidth: '850px', lineHeight: 1.5 }}>
           Yeh procurement system bilkul transparent aur automated hai. Kisi bhi cheez ki khareedari (purchasing) 4 simple marahal se guzarti hai taake company ka budget mehfooz rahay aur koi ghair-zaruri kharcha na ho.

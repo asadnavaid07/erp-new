@@ -157,7 +157,7 @@ class VendorDueDiligenceResponse(BaseModel):
 # ==============================================================
 
 class RequisitionCreateRequest(BaseModel):
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
     department: str
     requester_user_id: int
     requester_name: str
@@ -314,7 +314,7 @@ class ApprovalDelegationCreate(BaseModel):
     original_approver_id: int
     delegate_user_id: int
     applicable_role: str
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
     department: Optional[str] = None
     start_date: datetime
     end_date: datetime
@@ -414,7 +414,7 @@ class ComparativeStatementCreate(BaseModel):
     approval_file_id: Optional[int] = None
     rfq_reference: Optional[str] = None
     material_request_reference: Optional[str] = None
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
     department: Optional[str] = None
     prepared_by_user_id: int
     prepared_by_name: str
@@ -453,7 +453,7 @@ class ComparativeStatementResponse(BaseModel):
 class ProcurementExceptionCreate(BaseModel):
     exception_type: str = Field(description="Single Source, Emergency Procurement, Fewer than 3 Quotes, or Exceeds Budget")
     approval_file_id: Optional[int] = None
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
     department: str
     requested_by_user_id: int
     requested_by_name: str
@@ -511,12 +511,12 @@ class PurchaseOrderCreateRequest(BaseModel):
     comparative_statement_id: Optional[int] = None
     supplier_id: Optional[int] = None
     supplier_name: str
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
     delivery_date: datetime
     delivery_warehouse: str = "Central Stores - Lahore Plant"
     payment_terms: str = "30 Days Credit"
     delivery_terms: str = "Free on Board (FOB) / Freight Included"
-    billing_address: str = "ARG Textiles Lahore, 24-KM Multan Road, Lahore"
+    billing_address: str = "Al-Rahim Group of Companies, 2nd floor, Amir Trade Centre, Shahrah-e-Qaideen, Block 2 P.E.C.H.S, Karachi"
     special_notes: Optional[str] = None
     officer_name: str = "Tariq Mahmood (Procurement Manager)"
     officer_user_id: int = 99
@@ -571,7 +571,7 @@ class GoodsReceiptCreateRequest(BaseModel):
     po_id: int
     po_number: str
     supplier_name: str
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
     delivery_challan_number: str
     delivery_challan_date: datetime
     supplier_invoice_number: Optional[str] = None
@@ -623,7 +623,7 @@ class ServiceCompletionCreateRequest(BaseModel):
     purchase_order_reference: str
     supplier_id: Optional[int] = None
     supplier_name: str
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
     department: str = "Plant Operations & Weaving"
     service_description: str
     completion_date: datetime
@@ -672,7 +672,7 @@ class ThreeWayMatchItemSchema(BaseModel):
 
 
 class ThreeWayMatchCreateRequest(BaseModel):
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
     supplier_name: str
     supplier_id: Optional[int] = None
     purchase_order_reference: str

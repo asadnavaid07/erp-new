@@ -416,7 +416,7 @@ export const AttendanceRosterTab: React.FC<Props> = ({
           <div className="hrPanelHead">
             <div className="hrPanelTitleWrap">
               <h3>Official Corporate &amp; Gazetted Holidays (2026–27)</h3>
-              <p>Approved holiday calendar applicable across ARG Textiles Lahore &amp; Karachi operations.</p>
+              <p>Approved holiday calendar applicable across Al-Rahim Group of Companies &amp; Karachi operations.</p>
             </div>
           </div>
           <div className="hrTableWrap">

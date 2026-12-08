@@ -77,7 +77,7 @@ def create_invoice(
         party_type=_get_party_type(payload.invoice_type),
         posting_date=post_date,
         due_date=due_date,
-        company=payload.company or "ARG Textiles Lahore",
+        company=payload.company or "Al-Rahim Group of Companies",
         currency=payload.currency or "PKR",
         net_total=net_total,
         tax_rate=tax_rate,

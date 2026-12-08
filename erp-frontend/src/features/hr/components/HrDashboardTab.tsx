@@ -94,7 +94,7 @@ export const HrDashboardTab: React.FC<Props> = ({
   switchTab,
   onRefresh,
   notify,
-  companyName = 'ARG Textiles Lahore',
+  companyName = 'Al-Rahim Group of Companies',
   workspaceControls,
 }) => {
   const isEmployee = currentRole === 'EMPLOYEE';

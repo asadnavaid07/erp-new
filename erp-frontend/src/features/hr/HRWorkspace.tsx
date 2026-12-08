@@ -133,7 +133,7 @@ export const HRWorkspace: React.FC<Props> = ({
   const [loading, setLoading] = useState(false);
 
   const activeUserId = currentUser ? String(currentUser.id) : 'emp-001';
-  const companyLabel = company || 'ARG Textiles Lahore';
+  const companyLabel = company || 'Al-Rahim Group of Companies';
   const canPreviewRoles = isSuperAdmin(roles) || currentUser?.username === 'khizra';
 
   useEffect(() => {

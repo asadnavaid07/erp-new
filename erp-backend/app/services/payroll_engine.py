@@ -310,7 +310,7 @@ def generate_monthly_payroll_run(
     month_name: str,
     year: int,
     department: str | None = None,
-    company: str = "ARG Textiles Lahore",
+    company: str = "Al-Rahim Group of Companies",
 ) -> dict[str, Any]:
     """
     Executes end-of-month payroll calculation across all eligible employees

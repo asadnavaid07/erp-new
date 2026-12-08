@@ -14,7 +14,7 @@ class AccountBase(BaseModel):
     currency: str = Field(default="PKR", max_length=10)
     is_group: bool = False
     balance: Decimal = Decimal("0.00")
-    company: str = Field(default="ARG Textiles Lahore", max_length=100)
+    company: str = Field(default="Al-Rahim Group of Companies", max_length=100)
     status: str = Field(default="Active", max_length=30)
 
 
@@ -67,7 +67,7 @@ class JournalEntryItemResponse(JournalEntryItemBase):
 class JournalEntryBase(BaseModel):
     voucher_type: str = Field(default="Journal Entry", max_length=50)
     posting_date: date = Field(default_factory=date.today)
-    company: str = Field(default="ARG Textiles Lahore", max_length=100)
+    company: str = Field(default="Al-Rahim Group of Companies", max_length=100)
     reference_no: str | None = None
     reference_date: date | None = None
     user_remarks: str | None = None

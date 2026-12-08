@@ -153,7 +153,7 @@ class PayrollGenerateRequest(BaseModel):
     month: str = "November"
     year: int = 2026
     department: str | None = None
-    company: str = "ARG Textiles Lahore"
+    company: str = "Al-Rahim Group of Companies"
 
 
 class SalaryAdvanceRequest(BaseModel):

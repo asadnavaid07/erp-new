@@ -430,7 +430,7 @@ def seed_quality_demo_if_empty(db: Session) -> None:
             chairperson="Chief Executive Officer",
             objective_score=94,
             status="Completed",
-            summary="ARG Textiles achieved 98.4% first-pass yield in Q3. Zero export claims recorded across domestic and European shipments.",
+            summary="Al-Rahim Group of Companies achieved 98.4% first-pass yield in Q3. Zero export claims recorded across domestic and European shipments.",
         )
     ]
     db.add_all(reviews)

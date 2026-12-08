@@ -56,7 +56,7 @@ class Invoice(Base):
     company: Mapped[str] = mapped_column(
         String(100),
         nullable=False,
-        default="ARG Textiles Lahore"
+        default="Al-Rahim Group of Companies"
     )
 
     currency: Mapped[str] = mapped_column(

@@ -244,7 +244,7 @@ export const RequisitionManagementTab: React.FC<Props> = ({
 
     setSubmitting(true);
     const payload: RequisitionCreatePayload = {
-      company: company || 'ARG Textiles Lahore',
+      company: company || 'Al-Rahim Group of Companies',
       department,
       requester_user_id: currentUser?.id || 1,
       requester_name: requesterName,
@@ -608,7 +608,7 @@ export const RequisitionManagementTab: React.FC<Props> = ({
                   <input
                     type="text"
                     disabled
-                    value={company || 'ARG Textiles Lahore'}
+                    value={company || 'Al-Rahim Group of Companies'}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', marginTop: '4px', background: '#f8fafc' }}
                   />
                 </label>

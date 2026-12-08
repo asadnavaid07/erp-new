@@ -373,7 +373,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                 <span className="procPortalBadge">MANAGEMENT PORTAL</span>
-                <span className="procHeaderMeta">ARG Textiles Lahore — FY 2026</span>
+                <span className="procHeaderMeta">Al-Rahim Group of Companies — FY 2026</span>
               </div>
               <h2>Purchasing & Expenditure Management</h2>
               <p>Standard corporate procurement flow across all plant departments, approval hierarchies, and vendor disbursements.</p>
@@ -463,7 +463,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
         <RequisitionManagementTab
           requisitions={requisitions}
           categories={categories}
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           onRefresh={loadData}
           notify={notify}
           persona={persona}
@@ -475,7 +475,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
       {activeTab === 'approvals' && (
         <ApprovalEngineTab
           requisitions={requisitions}
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           onRefresh={loadData}
           notify={notify}
           persona={persona}
@@ -489,7 +489,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
         <ComparativeStatementTab
           requisitions={requisitions}
           vendors={vendors}
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           onRefresh={loadData}
           notify={notify}
         />
@@ -500,7 +500,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
         <PurchaseOrderTab
           requisitions={requisitions}
           vendors={vendors}
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           onRefresh={loadData}
           notify={notify}
         />
@@ -509,7 +509,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
       {/* Tab: Goods Receipt & Joint Inspection (Form 8) */}
       {activeTab === 'receipts' && (
         <GoodsReceiptTab
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           onRefresh={loadData}
           notify={notify}
         />
@@ -518,7 +518,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
       {/* Tab: Three-Way Match & Payments (Stage 9) */}
       {activeTab === 'matching' && (
         <ThreeWayMatchTab
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           onRefresh={loadData}
           notify={notify}
         />
@@ -527,7 +527,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
       {/* Tab: Inventory & Assets (Stage 9 Capitalisation) */}
       {activeTab === 'inventory' && (
         <InventoryAssetTab
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           onRefresh={loadData}
           notify={notify}
         />
@@ -536,7 +536,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
       {/* Tab: Compliance & Audit Trail (Phase 10) */}
       {activeTab === 'compliance' && (
         <ComplianceReportTab
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           notify={notify}
           onNavigateToTab={(tab) => switchTab(tab)}
         />
@@ -616,7 +616,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
         <RequisitionManagementTab
           requisitions={requisitions}
           categories={categories}
-          company={company || settings?.company || 'ARG Textiles Lahore'}
+          company={company || settings?.company || 'Al-Rahim Group of Companies'}
           onRefresh={loadData}
           notify={notify}
           persona={persona}

@@ -282,7 +282,7 @@ def register_vendor_due_diligence(
 
     log_audit_event(
         db=db,
-        company="ARG Textiles Lahore",
+        company="Al-Rahim Group of Companies",
         reference_doctype="ARG Vendor Due Diligence",
         reference_document=vdd.due_diligence_number,
         event_type="VENDOR_REGISTERED",
@@ -344,7 +344,7 @@ def verify_vendor_due_diligence(
 
     log_audit_event(
         db=db,
-        company="ARG Textiles Lahore",
+        company="Al-Rahim Group of Companies",
         reference_doctype="ARG Vendor Due Diligence",
         reference_document=vdd.due_diligence_number,
         event_type="VENDOR_STATUS_UPDATED",
@@ -2236,7 +2236,7 @@ def post_stock_ledger_entry(
 
     log_audit_event(
         db=db,
-        company="ARG Textiles Lahore",
+        company="Al-Rahim Group of Companies",
         reference_doctype="Stock Ledger Entry",
         reference_document=f"SLE-{entry_id}",
         event_type="STOCK_LEDGER_POSTED",
@@ -2328,7 +2328,7 @@ def register_capital_asset_from_procurement(
 
     log_audit_event(
         db=db,
-        company="ARG Textiles Lahore",
+        company="Al-Rahim Group of Companies",
         reference_doctype="Asset",
         reference_document=asset_code,
         event_type="FIXED_ASSET_REGISTERED",
@@ -2673,7 +2673,7 @@ def get_procurement_lifecycle_dossier(db: Session, identifier: str) -> Optional[
         title=req.business_purpose[:60] if req.business_purpose else f"Requisition {req.file_number}",
         requesting_department=req.department,
         estimated_total=float(req.estimated_amount or 0.0),
-        company=req.company or "ARG Textiles Lahore",
+        company=req.company or "Al-Rahim Group of Companies",
         current_status=req.approval_status,
         stages=stages,
         sod_passed=True,

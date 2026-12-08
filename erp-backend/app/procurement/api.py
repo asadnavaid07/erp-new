@@ -262,7 +262,7 @@ def create_purchase_category(
 
     log_audit_event(
         db=db,
-        company="ARG Textiles Lahore",
+        company="Al-Rahim Group of Companies",
         reference_doctype="ARG Purchase Category",
         reference_document=cat.category_code,
         event_type="CATEGORY_CREATED",
