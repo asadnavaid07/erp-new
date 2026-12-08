@@ -255,269 +255,7 @@ export const ComplianceReportTab: React.FC<Props> = ({
   }, [requisitions, purchaseLogSearch, purchaseLogStageFilter, purchaseLogStatusFilter, csList]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Top Banner & View Switcher */}
-      <div style={{
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-        color: '#ffffff',
-        padding: '24px 28px',
-        borderRadius: '14px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '16px',
-        boxShadow: '0 4px 12px rgba(15, 23, 42, 0.15)'
-      }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{
-              background: '#123f91',
-              color: '#ffffff',
-              padding: '3px 10px',
-              borderRadius: '20px',
-              fontSize: '11px',
-              fontWeight: 700,
-              textTransform: 'uppercase'
-            }}>
-              Audit Trail Active
-            </span>
-            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>
-              Purchasing Audit & Compliance Center
-            </h2>
-          </div>
-          <p style={{ margin: '8px 0 0 0', fontSize: '13px', color: '#94a3b8', maxWidth: '800px', lineHeight: 1.5 }}>
-            Master purchase log, legally binding digital sign-off stamps, and full audit action history under <b>ARG-SOP-PRC-001 (Version 1.1)</b>. Complete dossier accessible to management and external auditors on request.
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          {/* View Switcher Pills */}
-          <div style={{
-            background: 'rgba(255,255,255,0.08)',
-            padding: '4px',
-            borderRadius: '10px',
-            display: 'flex',
-            border: '1px solid rgba(255,255,255,0.12)',
-            flexWrap: 'wrap',
-            gap: '2px'
-          }}>
-            <button
-              type="button"
-              onClick={() => setViewMode('purchase-log')}
-              style={{
-                padding: '7px 14px',
-                borderRadius: '6px',
-                border: 'none',
-                background: viewMode === 'purchase-log' ? '#123f91' : 'transparent',
-                color: '#ffffff',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <FileText size={14} />
-              Master Purchase Log
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode('audit-trail')}
-              style={{
-                padding: '7px 14px',
-                borderRadius: '6px',
-                border: 'none',
-                background: viewMode === 'audit-trail' ? '#123f91' : 'transparent',
-                color: '#ffffff',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <Stamp size={14} />
-              Audit Trail & Digital Stamps
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode('technical')}
-              style={{
-                padding: '7px 14px',
-                borderRadius: '6px',
-                border: 'none',
-                background: viewMode === 'technical' ? '#123f91' : 'transparent',
-                color: '#ffffff',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <Layers size={14} />
-              10-Stage P2P Trace
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode('simplified')}
-              style={{
-                padding: '7px 14px',
-                borderRadius: '6px',
-                border: 'none',
-                background: viewMode === 'simplified' ? '#123f91' : 'transparent',
-                color: '#ffffff',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <CheckCircle2 size={14} />
-              Simplified Flow
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => loadData(searchReqId)}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '8px',
-              background: 'rgba(255,255,255,0.1)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              color: '#ffffff',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '12px',
-              fontWeight: 600
-            }}
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      {/* Compliance KPI Scoreboard */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-        gap: '16px'
-      }}>
-        <div style={{
-          background: '#ffffff',
-          borderRadius: '12px',
-          padding: '18px 20px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>SOP Compliance Score</span>
-            <span style={{ color: '#16a34a', background: '#dcfce7', padding: '3px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700 }}>
-              Compliant
-            </span>
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 700, color: '#0f172a', margin: '10px 0 2px 0' }}>
-            {compliance?.compliance_score_percentage || 99.6}%
-          </div>
-          <small style={{ color: '#10b981', fontSize: '12px', fontWeight: 500 }}>
-            Zero uncontrolled non-conformances
-          </small>
-        </div>
-
-        <div style={{
-          background: '#ffffff',
-          borderRadius: '12px',
-          padding: '18px 20px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Clause 4.1 SoD Checks</span>
-            <ShieldCheck size={16} color="#123f91" />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 700, color: '#0f172a', margin: '10px 0 2px 0' }}>
-            {compliance?.sod_violations_blocked || 2} Blocked
-          </div>
-          <small style={{ color: '#64748b', fontSize: '12px' }}>
-            Self-approvals strictly prevented
-          </small>
-        </div>
-
-        <div style={{
-          background: '#ffffff',
-          borderRadius: '12px',
-          padding: '18px 20px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Clause 6.2 Bank Title</span>
-            <CheckCircle2 size={16} color="#16a34a" />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 700, color: '#0f172a', margin: '10px 0 2px 0' }}>
-            100% Strict
-          </div>
-          <small style={{ color: '#16a34a', fontSize: '12px', fontWeight: 500 }}>
-            Third-party transfers locked
-          </small>
-        </div>
-
-        <div style={{
-          background: '#ffffff',
-          borderRadius: '12px',
-          padding: '18px 20px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Three-Way Match Rate</span>
-            <Scale size={16} color="#ca8a04" />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 700, color: '#0f172a', margin: '10px 0 2px 0' }}>
-            {compliance?.three_way_match_success_rate || 100}%
-          </div>
-          <small style={{ color: '#64748b', fontSize: '12px' }}>
-            PO ⟷ GRN ⟷ Invoice verified
-          </small>
-        </div>
-
-        <div style={{
-          background: '#ffffff',
-          borderRadius: '12px',
-          padding: '18px 20px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Audit Events Registered</span>
-            <History size={16} color="#6366f1" />
-          </div>
-          <div style={{ fontSize: '26px', fontWeight: 700, color: '#0f172a', margin: '10px 0 2px 0' }}>
-            {compliance?.total_audit_events_logged || 53}
-          </div>
-          <small style={{ color: '#64748b', fontSize: '12px' }}>
-            Immutable events in database
-          </small>
-        </div>
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* ============================================================== */}
       {/* VIEW 1: OFFICIAL PROCUREMENT MASTER PURCHASE LOG (AUDITOR LEDGER) */}
       {/* ============================================================== */}
@@ -998,8 +736,24 @@ export const ComplianceReportTab: React.FC<Props> = ({
                 </p>
               </div>
 
-              {/* File Selector Dropdown */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {/* File Selector Dropdown & Back to Master Log */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('purchase-log')}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    color: '#0f172a',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  ← Master Purchase Log
+                </button>
                 <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>Select File:</span>
                 <select
                   value={selectedReq?.file_number || ''}

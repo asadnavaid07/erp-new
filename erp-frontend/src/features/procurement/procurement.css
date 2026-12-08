@@ -5,12 +5,12 @@
 
 /* ---- Workspace Container ---- */
 .procWorkspace {
-  padding: 24px;
+  padding: 20px 24px;
   max-width: 1440px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 /* ---- Welcome / Role Banner ---- */
@@ -94,39 +94,40 @@
   flex-wrap: wrap;
 }
 
-/* ---- KPI Metric Grid ---- */
+/* ---- KPI Metric Grid (clean executive style matching HR Portal) ---- */
 .procKpiGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
 }
 .procKpiCard {
   background: #ffffff;
-  padding: 18px 20px;
-  border-radius: 12px;
-  border: 1px solid #dbe5f0;
-  border-top: 3px solid var(--accent, #123f91);
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 .procKpiCard .procKpiLabel {
   font-size: 11px;
-  color: #64778d;
+  color: #64748b;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
   display: block;
 }
 .procKpiCard .procKpiValue {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
-  color: #152b43;
-  margin-top: 6px;
+  color: #0f172a;
+  margin-top: 4px;
   display: block;
+  letter-spacing: -0.015em;
 }
 .procKpiCard .procKpiSub {
-  font-size: 12px;
-  color: #64778d;
+  font-size: 11.5px;
+  color: #64748b;
   display: block;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 .procKpiCard.kpiBlue { --accent: #123f91; }
 .procKpiCard.kpiBlue .procKpiValue { color: #123f91; }

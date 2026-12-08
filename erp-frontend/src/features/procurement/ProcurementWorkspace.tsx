@@ -62,11 +62,13 @@ export type ProcurementPersona =
   | 'SUPERADMIN';      // Khizra (Full Access)
 
 const APPROVAL_STAGE_ROUTES: Record<string, string> = {
+  'stock-budget-review-stage-2': 'Stage 2',
   'admin-gatekeeping': 'Stage 2',
   'procurement-sourcing': 'Stage 3',
   'cfo-financial-review': 'Stage 4',
   'executive-board-approval': 'Stage 5',
   'finance-funds-lock': 'Stage 6',
+  'final-audit-before-po-stage-7': 'Stage 7',
   'admin-completeness-audit': 'Stage 7',
   'ready-for-purchase-order': 'Stage 8',
   'completed-files': 'Stage 9'
@@ -121,7 +123,7 @@ interface Props {
 
 export const pathToTab = (pathname: string): string => {
   const seg = (pathname || '').split('/')[2]?.toLowerCase() || '';
-  if (!seg || seg === 'overview' || seg === 'dashboard' || seg === 'executive-dashboard') return 'overview';
+  if (!seg || seg === 'overview' || seg === 'dashboard' || seg === 'executive-dashboard') return 'requisitions';
   if (seg === 'purchase-requests' || seg === 'purchase-requisitions' || seg === 'requisitions') return 'requisitions';
   if (seg === 'approvals-sign-offs' || seg === 'approval-engine' || seg === 'approvals' || APPROVAL_STAGE_ROUTES[seg]) return 'approvals';
   if (seg === 'quotes-price-comparison' || seg === 'comparative-statements' || seg === 'comparative') return 'comparative';
@@ -246,7 +248,6 @@ export const ProcurementWorkspace: React.FC<Props> = ({
         ];
       case 'ADMIN':
         return [
-          { key: 'overview', label: 'Executive Dashboard', icon: FolderOpen },
           { key: 'requisitions', label: 'Purchase Requests', icon: FileText },
           { key: 'approvals', label: 'Admin Review & Approvals', icon: Building2 },
           { key: 'comparative', label: 'Quotes & Price Comparison', icon: Scale },
@@ -255,8 +256,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
           { key: 'matching', label: 'Invoice & Payment Clearance', icon: CreditCard },
           { key: 'inventory', label: 'Central Stores & Inventory', icon: Boxes },
           { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck },
-          { key: 'vendors', label: 'Registered Suppliers', icon: Users },
-          { key: 'settings', label: 'Policies & Configuration', icon: Settings2 }
+          { key: 'vendors', label: 'Registered Suppliers', icon: Users }
         ];
       case 'PROCUREMENT':
         return [
@@ -285,7 +285,6 @@ export const ProcurementWorkspace: React.FC<Props> = ({
       case 'SUPERADMIN':
       default:
         return [
-          { key: 'overview', label: 'Executive Dashboard', icon: FolderOpen },
           { key: 'requisitions', label: 'Purchase Requests', icon: FileText },
           { key: 'approvals', label: 'Approvals & Sign-offs', icon: FileCheck2 },
           { key: 'comparative', label: 'Quotes & Price Comparison', icon: Scale },
@@ -294,8 +293,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
           { key: 'matching', label: 'Invoice & Payment Clearance', icon: CreditCard },
           { key: 'inventory', label: 'Central Stores & Inventory', icon: Boxes },
           { key: 'compliance', label: 'Audit Trail & Activity Log', icon: ShieldCheck },
-          { key: 'vendors', label: 'Registered Suppliers', icon: Users },
-          { key: 'settings', label: 'Policies & Configuration', icon: Settings2 }
+          { key: 'vendors', label: 'Registered Suppliers', icon: Users }
         ];
     }
   }, [persona]);
@@ -325,138 +323,7 @@ export const ProcurementWorkspace: React.FC<Props> = ({
 
   return (
     <div className="procWorkspace">
-      {/* Role-Specific Non-Tech Human Welcome Card */}
-      {persona !== 'SUPERADMIN' && (
-        <div className="procWelcomeBanner">
-          <div>
-            <span className="procRoleTag">
-              {persona === 'EMPLOYEE' && 'Employee'}
-              {persona === 'DEPT_HEAD' && 'Department Head'}
-              {persona === 'ADMIN' && 'Admin Officer'}
-              {persona === 'PROCUREMENT' && 'Procurement'}
-              {persona === 'FINANCE' && 'CFO / Finance'}
-              {persona === 'HIGHER_MGMT' && 'Group CEO'}
-              {persona === 'STOCK' && 'Store In-Charge'}
-            </span>
-            <h3>
-              {persona === 'EMPLOYEE' && 'Employee Portal — Tariq Khan (Yarn Spinning)'}
-              {persona === 'DEPT_HEAD' && 'Department Head Desk — Muhammad Usman (Head of Production)'}
-              {persona === 'ADMIN' && 'Admin Verification Desk — Syed Ali Shah (Administration & Stores)'}
-              {persona === 'PROCUREMENT' && 'Procurement & Sourcing — Bilal Ahmed (Director Procurement)'}
-              {persona === 'FINANCE' && 'Finance & Treasury — Farhan Zaidi (Chief Financial Officer)'}
-              {persona === 'HIGHER_MGMT' && 'Executive Office — Mian Muhammad (Group CEO / Chairman)'}
-              {persona === 'STOCK' && 'Central Stores Desk — Hamid Raza (Store In-Charge)'}
-            </h3>
-            <p>
-              {persona === 'EMPLOYEE' && 'You can raise new purchase requests for your department and track their approval status in real time.'}
-              {persona === 'DEPT_HEAD' && 'Review purchase demands from your team, verify genuine need, and forward approved requests to Admin.'}
-              {persona === 'ADMIN' && 'Check central store inventory and budget availability (Form 2) to avoid duplicate purchasing.'}
-              {persona === 'PROCUREMENT' && 'Collect at least 3 quotations from verified vendors, prepare Comparative Statement, and issue PO on approved file.'}
-              {persona === 'FINANCE' && 'Review budget impact, reserve funds, and release payment voucher after completing 3-Way Match verification.'}
-              {persona === 'HIGHER_MGMT' && 'Sign off high-value purchase files with formal Executive Approval (Form 5).'}
-              {persona === 'STOCK' && 'Inspect vendor deliveries physically (Form 8), issue Goods Receipt Note, and record items in inventory register.'}
-            </p>
-          </div>
-          <button type="button" className="procRefreshBtn" onClick={loadData}>
-            <RefreshCw size={14} /> Refresh Data
-          </button>
-        </div>
-      )}
-
       {/* TAB CONTENTS */}
-
-      {/* Tab: Overview (Executive Dashboard & Purchasing Roadmap) */}
-      {activeTab === 'overview' && (
-        <div className="procSection">
-          {/* Executive Header */}
-          <div className="procPageHeader">
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <span className="procPortalBadge">MANAGEMENT PORTAL</span>
-                <span className="procHeaderMeta">Al-Rahim Group of Companies — FY 2026</span>
-              </div>
-              <h2>Purchasing & Expenditure Management</h2>
-              <p>Standard corporate procurement flow across all plant departments, approval hierarchies, and vendor disbursements.</p>
-            </div>
-            <div className="procHeaderActions">
-              <button type="button" className="button primary" onClick={() => switchTab('requisitions')} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <FileText size={16} /> New Purchase Request
-              </button>
-              <button type="button" className="button secondary" onClick={loadData} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
-              </button>
-            </div>
-          </div>
-
-          {/* 4 Key Business Metrics */}
-          <div className="procKpiGrid">
-            <div className="procKpiCard kpiBlue">
-              <span className="procKpiLabel">Total Purchase Demands</span>
-              <span className="procKpiValue">{requisitions.length} Requests</span>
-              <span className="procKpiSub">PKR {totalCommittedSpend.toLocaleString(undefined, { maximumFractionDigits: 0 })} Total Estimated</span>
-            </div>
-            <div className="procKpiCard kpiAmber">
-              <span className="procKpiLabel">Awaiting Approvals</span>
-              <span className="procKpiValue">{pendingHodCount + pendingAdminCount} Action Items</span>
-              <span className="procKpiSub">{pendingHodCount} with HOD · {pendingAdminCount} with Admin</span>
-            </div>
-            <div className="procKpiCard kpiGreen">
-              <span className="procKpiLabel">Registered Suppliers</span>
-              <span className="procKpiValue">{verifiedVendorsCount} Verified Vendors</span>
-              <span className="procKpiSub">100% verified legal bank accounts</span>
-            </div>
-            <div className="procKpiCard kpiPurple">
-              <span className="procKpiLabel">Company Policy Adherence</span>
-              <span className="procKpiValue">100% Compliant</span>
-              <span className="procKpiSub">SOP ARG-SOP-PRC-001 v1.1</span>
-            </div>
-          </div>
-
-          {/* Clean 5-Stage Corporate Purchasing Journey */}
-          <div className="procJourneyCard">
-            <h3>Standard Purchasing Journey (5 Key Milestones)</h3>
-            <p>How every purchase request moves safely from initial demand to vendor payment.</p>
-            <div className="procStepsGrid">
-              {[
-                { step: '1', title: 'Department Request', role: 'Staff & Dept Head', desc: 'Employee raises demand on Form 1; HOD verifies genuine operational need.', color: '#123f91' },
-                { step: '2', title: 'Store & Budget Check', role: 'Admin Department', desc: 'Admin verifies item is not in stock in warehouse & budget is available.', color: '#0369a1' },
-                { step: '3', title: 'Vendor Sourcing', role: 'Procurement Team', desc: 'At least 3 competitive quotations gathered & Comparative Statement made.', color: '#059669' },
-                { step: '4', title: 'Executive Approvals', role: 'CFO & Group CEO', desc: 'Financial tax scrutiny by CFO followed by executive sign-off and funds reservation.', color: '#b45309' },
-                { step: '5', title: 'Delivery & Payment', role: 'Store, Dept & Accounts', desc: 'Joint physical goods inspection (GRN) & 3-way matched payment release.', color: '#6366f1' }
-              ].map(s => (
-                <div key={s.step} className="procStep">
-                  <div className="procStepHeader">
-                    <span className="procStepNum" style={{ background: s.color }}>{s.step}</span>
-                    <span className="procStepTitle">{s.title}</span>
-                  </div>
-                  <div className="procStepRole" style={{ color: s.color }}>{s.role}</div>
-                  <p className="procStepDesc">{s.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Quick Shortcuts */}
-          <div className="procShortcutsGrid">
-            <div className="procShortcut" onClick={() => switchTab('requisitions')}>
-              <div className="procShortcutIcon" style={{ background: '#edf3ff' }}><FileText size={22} color="#123f91" /></div>
-              <div><span className="procShortcutTitle">Browse All Requests</span><span className="procShortcutDesc">Search demands, view status & download forms</span></div>
-            </div>
-            <div className="procShortcut" onClick={() => switchTab('approvals')}>
-              <div className="procShortcutIcon" style={{ background: '#fef3c7' }}><FileCheck2 size={22} color="#b45309" /></div>
-              <div><span className="procShortcutTitle">Pending Approvals Centre</span><span className="procShortcutDesc">Review demands needing your sign-off</span></div>
-            </div>
-            <div className="procShortcut" onClick={() => switchTab('comparative')}>
-              <div className="procShortcutIcon" style={{ background: '#ecfdf5' }}><Scale size={22} color="#059669" /></div>
-              <div><span className="procShortcutTitle">Price Comparisons & Quotes</span><span className="procShortcutDesc">Review supplier quotations and best price awards</span></div>
-            </div>
-            <div className="procShortcut" onClick={() => switchTab('matching')}>
-              <div className="procShortcutIcon" style={{ background: '#f5f3ff' }}><CreditCard size={22} color="#6366f1" /></div>
-              <div><span className="procShortcutTitle">Invoice & Payment Clearance</span><span className="procShortcutDesc">Disburse payments after matching PO & GRN</span></div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Tab: Requisitions (Form 1 & 2) */}
       {activeTab === 'requisitions' && (
@@ -546,17 +413,6 @@ export const ProcurementWorkspace: React.FC<Props> = ({
       {activeTab === 'vendors' && (
         <VendorManagementTab
           vendors={vendors}
-          onRefresh={loadData}
-          notify={notify}
-        />
-      )}
-
-      {/* Tab: Configuration & Roles */}
-      {activeTab === 'settings' && (
-        <ProcurementSettingsTab
-          settings={settings}
-          categories={categories}
-          roles={roleMatrix}
           onRefresh={loadData}
           notify={notify}
         />

@@ -61,8 +61,8 @@ function getProcurementItemsForUser(user: AuthUser | null, allItems: NavItem[]):
   let allowedLabels: string[] = [];
   if (username === 'cfo' || roles.includes('CFO') || roles.includes('FINANCE_HEAD')) {
     allowedLabels = [
-      'Executive Dashboard', 'Approvals & Sign-offs', 'Finance Funds Lock', 'Invoice & Payment Clearance', 'Audit Trail & Activity Log',
-      'Overview', 'Approval Engine', 'Invoice Clearance', 'Audit & Compliance'
+      'Approvals & Sign-offs', 'Finance Funds Lock', 'Invoice & Payment Clearance', 'Audit Trail & Activity Log',
+      'Approval Engine', 'Invoice Clearance', 'Audit & Compliance'
     ];
   } else if (roles.includes('FINANCE_EMPLOYEE')) {
     allowedLabels = [

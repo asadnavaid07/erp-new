@@ -100,12 +100,12 @@ const PERSONA_ALLOWED_STAGES: Record<string, string[]> = {
 const STAGE_LABELS: Record<string, string> = {
   MY_STAGES: 'All My Stages',
   All: 'All Stages',
-  'Stage 2': 'Stage 2: Admin Gatekeeping',
+  'Stage 2': 'Stage 2: Stock & Budget Review',
   'Stage 3': 'Stage 3: Procurement Sourcing',
   'Stage 4': 'Stage 4: CFO Financial Review',
   'Stage 5': 'Stage 5: Executive Board Approval',
   'Stage 6': 'Stage 6: Finance Funds Lock',
-  'Stage 7': 'Stage 7: Admin Completeness Audit',
+  'Stage 7': 'Stage 7: Final Audit Before PO',
   'Stage 8': 'Stage 8: Ready for Purchase Order',
   'Stage 9': 'Stage 9: Completed Files'
 };
@@ -448,12 +448,12 @@ export const ApprovalEngineTab: React.FC<Props> = ({
                   ? 'Procurement Approvals & Sourcing'
                   : 'Approvals & Sign-off Centre')
                 : ({
-                'Stage 2': 'Admin Gatekeeping',
+                'Stage 2': 'Stock & Budget Review (Stage 2)',
                 'Stage 3': 'Procurement Sourcing',
                 'Stage 4': 'CFO Financial Review',
                 'Stage 5': 'Executive Board Approval',
                 'Stage 6': 'Finance Funds Lock',
-                'Stage 7': 'Admin Completeness Audit',
+                'Stage 7': 'Final Audit Before PO (Stage 7)',
                 'Stage 8': 'Ready for Purchase Order',
                 'Stage 9': 'Completed Files'
               } as Record<string, string>)[stageFilter] || 'Approvals & Sign-off Centre'}
@@ -486,9 +486,10 @@ export const ApprovalEngineTab: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Stage Switcher Pills */}
+        {/* Stage Switcher Pills (hidden when role has only 1 stage, e.g. CEO Stage 5) */}
         {(() => {
           const allowed = persona ? PERSONA_ALLOWED_STAGES[persona] : undefined;
+          if (allowed && allowed.length <= 1) return null;
           const stageOptions = allowed && allowed.length > 1
             ? ['MY_STAGES', ...allowed]
             : allowed
