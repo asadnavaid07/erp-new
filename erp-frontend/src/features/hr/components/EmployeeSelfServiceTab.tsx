@@ -198,7 +198,10 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
   const isEmployeeOnly = currentRole === 'EMPLOYEE';
   const isHrOperator = ['HR_OFFICER', 'HR_MANAGER', 'ADMIN', 'SUPERADMIN', 'CEO', 'CFO', 'FINANCE'].includes(currentRole);
 
-  const currentEmployee = employees.find((e) => e.id === currentUserId);
+  const currentEmployee =
+    employees.find((e) => e.id === currentUserId) ||
+    employees.find((e) => e.name.toLowerCase() === (activeLetter?.employeeName || currentUserName || '').toLowerCase()) ||
+    employees.find((e) => (currentUserName || '').toLowerCase().includes(e.name.toLowerCase().split(' ')[0]));
   const employeeAttendance = attendance.filter((a) => a.employeeId === currentUserId);
   const totalLateCount = employeeAttendance.filter((a) => a.lateMinutes > 0).length;
   const totalLateMinutes = employeeAttendance.reduce((sum, a) => sum + a.lateMinutes, 0);
@@ -758,7 +761,26 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                 <>
                   <div className="hrFormGroup">
                     <label>Document Type *</label>
-                    <select value={letterType} onChange={(e) => setLetterType(e.target.value)}>
+                    <select
+                      value={letterType}
+                      onChange={(e) => {
+                        const nextType = e.target.value;
+                        setLetterType(nextType);
+                        if (nextType === 'Embassy / Visa No Objection Certificate (NOC)') {
+                          setLetterRecipient('The Visa Officer, Concerned Embassy / Consulate');
+                          setLetterReason('Visa application and temporary international travel');
+                        } else if (nextType === 'Employment Certificate (Bonafide)') {
+                          setLetterRecipient('To Whom It May Concern');
+                          setLetterReason('Official employment verification');
+                        } else if (nextType === 'Experience & Relieving Certificate') {
+                          setLetterRecipient('To Whom It May Concern');
+                          setLetterReason('Career record and future employment verification');
+                        } else {
+                          setLetterRecipient('To Whom It May Concern');
+                          setLetterReason('Personal bank account and credit evaluation');
+                        }
+                      }}
+                    >
                       <option value="Salary Verification Letter">Salary Verification Letter</option>
                       <option value="Employment Certificate (Bonafide)">Employment Certificate (Bonafide)</option>
                       <option value="Embassy / Visa No Objection Certificate (NOC)">Embassy / Visa No Objection Certificate (NOC)</option>
@@ -813,15 +835,102 @@ export const EmployeeSelfServiceTab: React.FC<Props> = ({
                     <p style={{ margin: '0 0 10px 0' }}><b>{activeLetter?.recipient || letterRecipient}</b></p>
                     <p style={{ margin: '0 0 16px 0' }}><u><b>SUBJECT: {(activeLetter?.letterType || letterType).toUpperCase()}</b></u></p>
 
-                    <p>
-                      This is to formally certify that <b>{currentEmployee?.name ?? (activeLetter?.employeeName || currentUserName || 'the employee')}</b>{currentEmployee?.cnic ? <> (CNIC: {currentEmployee.cnic})</> : null} is a bonafide {currentEmployee?.employmentType ?? 'current'} employee of <b>{OFFICIAL_COMPANY_NAME}</b>, currently working as <b>{currentEmployee?.designation ?? '—'}</b> in our {currentEmployee?.department ?? (activeLetter?.department || '—')} Department since <b>{currentEmployee?.joiningDate ? new Date(`${currentEmployee.joiningDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</b>.
-                    </p>
-                    <p>
-                      His/her current gross remuneration is <b>PKR {currentEmployee?.baseSalary?.toLocaleString() ?? '—'}/-</b> per month. Employment status with our organization is <b>{currentEmployee?.status ?? 'Active'}</b>.
-                    </p>
-                    <p>
-                      This certificate is being issued upon specific request for <i>{activeLetter?.purpose || letterReason}</i> without any financial liability or third-party guarantee on part of the company.
-                    </p>
+                    {(() => {
+                      const docType = activeLetter?.letterType || letterType;
+                      const empName = currentEmployee?.name ?? (activeLetter?.employeeName || currentUserName || 'the employee');
+                      const empCnic = currentEmployee?.cnic ? ` (CNIC: ${currentEmployee.cnic})` : '';
+                      const empType = currentEmployee?.employmentType ?? 'full-time';
+                      const empRole = currentEmployee?.designation ?? 'Staff Member';
+                      const empDept = currentEmployee?.department ?? (activeLetter?.department || 'Operations');
+                      const empJoin = currentEmployee?.joiningDate
+                        ? new Date(`${currentEmployee.joiningDate}T00:00:00`).toLocaleDateString('en-GB', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })
+                        : 'record date';
+                      const empSalary = currentEmployee?.baseSalary ? `PKR ${currentEmployee.baseSalary.toLocaleString()}/-` : 'on payroll record';
+                      const empStatus = currentEmployee?.status ?? 'Active';
+                      const purposeText = activeLetter?.purpose || letterReason;
+
+                      if (docType.includes('NOC') || docType.includes('Embassy')) {
+                        return (
+                          <>
+                            <p>
+                              This is to formally confirm that <b>{empName}</b>{empCnic} is a bonafide {empType} employee of{' '}
+                              <b>{OFFICIAL_COMPANY_NAME}</b>, currently serving as <b>{empRole}</b> in our <b>{empDept}</b> Department since{' '}
+                              <b>{empJoin}</b>.
+                            </p>
+                            <p>
+                              The management of <b>{OFFICIAL_COMPANY_NAME}</b> has <b>No Objection</b> to {empName} applying for a visa and
+                              undertaking international travel for <i>{purposeText}</i>. His/her leave for the travel period stands approved as per
+                              company policy, and he/she is expected to resume official duties upon return.
+                            </p>
+                            <p>
+                              All travel, accommodation, and personal expenses shall be borne solely by the applicant without any financial liability
+                              or third-party guarantee on the part of {OFFICIAL_COMPANY_NAME}.
+                            </p>
+                          </>
+                        );
+                      }
+
+                      if (docType.includes('Experience')) {
+                        return (
+                          <>
+                            <p>
+                              This is to certify that <b>{empName}</b>{empCnic} served with <b>{OFFICIAL_COMPANY_NAME}</b> in the capacity of{' '}
+                              <b>{empRole}</b> in our <b>{empDept}</b> Department from <b>{empJoin}</b>.
+                            </p>
+                            <p>
+                              During his/her tenure with the organization, {empName} demonstrated strong professional competence, integrity, and
+                              dedication in fulfilling all assigned operational and departmental responsibilities.
+                            </p>
+                            <p>
+                              This certificate is issued upon request for <i>{purposeText}</i>. We wish {empName} continued success in all future
+                              professional endeavors.
+                            </p>
+                          </>
+                        );
+                      }
+
+                      if (docType.includes('Employment Certificate')) {
+                        return (
+                          <>
+                            <p>
+                              This is to formally certify that <b>{empName}</b>{empCnic} is a bonafide {empType} employee of{' '}
+                              <b>{OFFICIAL_COMPANY_NAME}</b>, holding the position of <b>{empRole}</b> in our <b>{empDept}</b> Department since{' '}
+                              <b>{empJoin}</b>.
+                            </p>
+                            <p>
+                              His/her current employment status with the company is <b>{empStatus}</b>, and his/her conduct and performance record
+                              remain in good standing.
+                            </p>
+                            <p>
+                              This employment certificate is issued upon request for <i>{purposeText}</i> without any financial liability or
+                              third-party obligation on the part of the company.
+                            </p>
+                          </>
+                        );
+                      }
+
+                      return (
+                        <>
+                          <p>
+                            This is to formally certify that <b>{empName}</b>{empCnic} is a bonafide {empType} employee of{' '}
+                            <b>{OFFICIAL_COMPANY_NAME}</b>, currently working as <b>{empRole}</b> in our <b>{empDept}</b> Department since{' '}
+                            <b>{empJoin}</b>.
+                          </p>
+                          <p>
+                            His/her current gross monthly remuneration is <b>{empSalary}</b>. Employment status with our organization is{' '}
+                            <b>{empStatus}</b>.
+                          </p>
+                          <p>
+                            This salary verification certificate is issued upon specific request for <i>{purposeText}</i> without any financial
+                            liability or third-party guarantee on the part of the company.
+                          </p>
+                        </>
+                      );
+                    })()}
 
                     <div className="official-print-avoid-break" style={{ marginTop: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
