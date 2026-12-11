@@ -142,20 +142,20 @@ export const HRWorkspace: React.FC<Props> = ({
 
   useEffect(() => {
     const uname = currentUser?.username?.toLowerCase() || '';
-    if (roles.includes('HR_OFFICER') || uname === 'hr_officer') {
-      setPersona('HR_OFFICER');
-    } else if (roles.includes('EMPLOYEE') || roles.some((role) => role.endsWith('_EMPLOYEE')) || uname === 'employee') {
-      setPersona('EMPLOYEE');
-    } else if (roles.includes('DEPT_HEAD') || uname === 'dept_head') {
-      setPersona('DEPT_HEAD');
-    } else if (uname === 'admin_officer') {
-      setPersona('ADMIN');
-    } else if (uname === 'cfo') {
-      setPersona('FINANCE');
-    } else if (uname === 'ceo') {
-      setPersona('CEO');
-    } else {
+    if (uname === 'khizra') {
       setPersona('SUPERADMIN');
+    } else if (roles.includes('HR_OFFICER') || uname === 'hr_officer') {
+      setPersona('HR_OFFICER');
+    } else if (roles.includes('CEO') || uname === 'ceo') {
+      setPersona('CEO');
+    } else if (roles.includes('CFO') || roles.includes('FINANCE_HEAD') || uname === 'cfo') {
+      setPersona('FINANCE');
+    } else if (roles.includes('ADMIN') || uname === 'admin_officer') {
+      setPersona('ADMIN');
+    } else if (roles.includes('DEPT_HEAD') || roles.some((role) => role.endsWith('_HEAD')) || uname === 'dept_head') {
+      setPersona('DEPT_HEAD');
+    } else {
+      setPersona('EMPLOYEE');
     }
   }, [currentUser, roles]);
 
@@ -286,13 +286,24 @@ export const HRWorkspace: React.FC<Props> = ({
         return [
           { key: 'dashboard', label: 'Dashboard', icon: Users },
           { key: 'ess', label: 'My Staff Portal', icon: FileText },
-          { key: 'leaves', label: 'My Leave Requests', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
+          { key: 'directory', label: 'Staff Directory', icon: Users },
           { key: 'attendance', label: 'Team Attendance', icon: Clock },
+          { key: 'leaves', label: 'Leave Requests & Balances', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
+          { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
+          { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
           { key: 'expenses', label: 'Team Expense Claims', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
           { key: 'recruitment', label: 'Job Openings & Hiring', icon: Briefcase },
-          { key: 'directory', label: 'Staff Directory', icon: Users },
           { key: 'performance', label: 'Performance Reviews', icon: Award },
           { key: 'training', label: 'Training & Skills', icon: GraduationCap },
+          { key: 'policies', label: 'Company Policies', icon: Shield },
+        ];
+
+      case 'FINANCE':
+        return [
+          { key: 'dashboard', label: 'Dashboard', icon: Users },
+          { key: 'directory', label: 'Staff Directory & Team', icon: Users },
+          { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
+          { key: 'taxation', label: 'Taxes & Medical Benefits', icon: ShieldCheck },
           { key: 'policies', label: 'Company Policies', icon: Shield },
         ];
 
@@ -314,7 +325,6 @@ export const HRWorkspace: React.FC<Props> = ({
         ];
 
       case 'ADMIN':
-      case 'FINANCE':
       case 'CEO':
       case 'SUPERADMIN':
       default:

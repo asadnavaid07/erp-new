@@ -11,7 +11,7 @@ import {
 import { CompanyPolicyDoc, hrService } from '../hrService';
 import { api } from '../../../services/api';
 import type { HrPersona } from '../HRWorkspace';
-import { HrPageHeader, HrEmptyState } from './HrUiPrimitives';
+import { HrPageHeader, HrMetricStrip, HrSubNav, HrFilterToolbar, HrEmptyState } from './HrUiPrimitives';
 import { OFFICIAL_COMPANY_NAME, openOfficialHtmlPrintWindow } from '../../../components/OfficialLetterhead';
 
 interface Props {
@@ -318,49 +318,43 @@ Head Office:      ${policy.contactInfo.headOffice}
         workspaceControls={workspaceControls}
       />
 
-      <div className="hrPolicyLayout">
-        {/* LEFT NAVIGATION INDEX */}
-        <aside className="hrPolicyNav" aria-label="Policy Categories">
-          <div className="hrPolicyNavTitle">Policy Categories</div>
-          {visibleCategories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              className={`hrPolicyNavBtn ${activeCategory === cat.id ? 'active' : ''}`}
-              onClick={() => setActiveCategory(cat.id)}
-            >
-              <span>{cat.label}</span>
-            </button>
-          ))}
-        </aside>
+      <HrMetricStrip
+        items={[
+          { label: 'Document Ref', value: `${policy.docCode} (${policy.version})`, hint: cleanPolicyText(policy.status), tone: 'primary' },
+          { label: 'Working Hours', value: '10:00 AM – 07:00 PM', hint: cleanPolicyText(policy.applicableTo), tone: 'neutral' },
+          { label: 'Effective Date', value: policy.effectiveDate, hint: 'Group-wide governance', tone: 'success' },
+          { label: 'Scheduled Review', value: policy.reviewDate, hint: cleanPolicyText(policy.issuedBy), tone: 'neutral' },
+        ]}
+      />
 
-        {/* RIGHT OFFICIAL POLICY DOCUMENT VIEW */}
-        <main className="hrPolicyDocShell">
-          <div className="hrPolicyDocBanner">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-              <div style={{ minWidth: 0, flex: '1 1 320px' }}>
-                <h2>{cleanPolicyText(policy.title)}</h2>
-                <div className="hrPolicyMetaLine" style={{ marginTop: 6 }}>
-                  <span>Ref: <strong>{policy.docCode}</strong></span>
-                  <span>Version: <strong>{policy.version}</strong></span>
-                  <span>Effective: <strong>{policy.effectiveDate}</strong></span>
-                  <span>Review Date: <strong>{policy.reviewDate}</strong></span>
-                  <span className="hrBadge success">{policy.status}</span>
-                </div>
-              </div>
+      <HrSubNav
+        tabs={visibleCategories.map((cat) => ({ id: cat.id, label: cat.label }))}
+        activeTab={activeCategory}
+        onChange={(id) => setActiveCategory(id as PolicySectionKey)}
+      />
 
-              <div className="hrSearchField" style={{ maxWidth: 280 }}>
-                <Search size={14} />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search rules or keywords..."
-                  aria-label="Search company policy clauses"
-                />
-              </div>
+      <section className="hrPanel">
+        <HrFilterToolbar
+          left={
+            <div className="hrSearchField">
+              <Search size={14} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search policy rules, keywords (e.g. gossip, dress code, harassment, CCTV)..."
+                aria-label="Search company policy clauses"
+              />
             </div>
-          </div>
+          }
+          right={
+            <span style={{ fontSize: 12, color: 'var(--hr-muted)', fontWeight: 600 }}>
+              {cleanPolicyText(policy.title)}
+            </span>
+          }
+        />
+
+        <div className="hrPanelBody">
 
           {loading ? (
             <div style={{ padding: 32, textAlign: 'center', color: 'var(--hr-muted)' }}>
@@ -575,8 +569,8 @@ Head Office:      ${policy.contactInfo.headOffice}
               )}
             </div>
           )}
-        </main>
-      </div>
+        </div>
+      </section>
 
       {/* EDIT POLICY MODAL (HR ONLY) */}
       {editModal && (
