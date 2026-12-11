@@ -289,8 +289,6 @@ export const HRWorkspace: React.FC<Props> = ({
           { key: 'directory', label: 'Staff Directory', icon: Users },
           { key: 'attendance', label: 'Team Attendance', icon: Clock },
           { key: 'leaves', label: 'Leave Requests & Balances', icon: Calendar, badge: pendingLeavesCount > 0 ? String(pendingLeavesCount) : undefined },
-          { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
-          { key: 'taxation', label: 'Taxes & Health Insurance', icon: ShieldCheck },
           { key: 'expenses', label: 'Team Expense Claims', icon: CreditCard, badge: pendingExpensesCount > 0 ? String(pendingExpensesCount) : undefined },
           { key: 'recruitment', label: 'Job Openings & Hiring', icon: Briefcase },
           { key: 'performance', label: 'Performance Reviews', icon: Award },
@@ -301,7 +299,6 @@ export const HRWorkspace: React.FC<Props> = ({
       case 'FINANCE':
         return [
           { key: 'dashboard', label: 'Dashboard', icon: Users },
-          { key: 'directory', label: 'Staff Directory & Team', icon: Users },
           { key: 'payroll', label: 'Salary & Monthly Payslips', icon: DollarSign },
           { key: 'taxation', label: 'Taxes & Medical Benefits', icon: ShieldCheck },
           { key: 'policies', label: 'Company Policies', icon: Shield },

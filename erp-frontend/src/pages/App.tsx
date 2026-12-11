@@ -127,8 +127,8 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
 
   if (username === 'cfo' || roles.includes('CFO') || roles.includes('FINANCE_HEAD')) {
     return (allItems || []).filter(item => item?.label && [
-      'Dashboard', 'Staff Directory & Team', 'Salary & Monthly Payslips', 'Taxes & Medical Benefits', 'Company Policies',
-      'Employee Directory', 'Payroll & Compensation', 'Taxation & Benefits'
+      'Dashboard', 'Salary & Monthly Payslips', 'Taxes & Medical Benefits', 'Company Policies',
+      'Payroll & Compensation', 'Taxation & Benefits'
     ].includes(item.label));
   }
 
@@ -140,8 +140,6 @@ function getHrItemsForUser(user: AuthUser | null, allItems: NavItem[]): NavItem[
       'Staff Directory & Team', 'Employee Directory',
       'Daily Attendance & Shifts', 'Attendance & Rostering',
       'Leave Requests & Balances', 'Leave Management',
-      'Salary & Monthly Payslips', 'Payroll & Compensation',
-      'Taxes & Medical Benefits', 'Taxation & Benefits',
       'Expense Claims & Travel', 'Expense & Travel',
       'Job Openings & Hiring', 'Recruitment & ATS',
       'Company Policies'
