@@ -14,6 +14,7 @@ interface Props {
   notify: (msg: string) => void;
   onRefresh: () => void;
   currentUserId?: string;
+  onBack?: () => void;
   workspaceControls?: React.ReactNode;
 }
 
@@ -22,6 +23,7 @@ export const TrainingSkillsTab: React.FC<Props> = ({
   notify,
   onRefresh,
   currentUserId = 'emp-001',
+  onBack,
   workspaceControls,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'workshops' | 'skills' | 'certs'>('workshops');
@@ -100,14 +102,21 @@ export const TrainingSkillsTab: React.FC<Props> = ({
         title="Training &amp; Skills"
         subtitle="Competency matrix, scheduled safety/technical workshops, and verified professional credentials."
         actions={
-          <button
-            type="button"
-            className="hrBtnSecondary"
-            disabled={certificateRequesting}
-            onClick={() => void requestCertificateReview()}
-          >
-            <Upload size={14} /> {certificateRequesting ? 'Sending…' : 'Verify Certificate'}
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {onBack && (
+              <button type="button" className="hrBtnSecondary" onClick={onBack}>
+                ← Back to Staff Portal
+              </button>
+            )}
+            <button
+              type="button"
+              className="hrBtnSecondary"
+              disabled={certificateRequesting}
+              onClick={() => void requestCertificateReview()}
+            >
+              <Upload size={14} /> {certificateRequesting ? 'Sending…' : 'Verify Certificate'}
+            </button>
+          </div>
         }
         workspaceControls={workspaceControls}
       />

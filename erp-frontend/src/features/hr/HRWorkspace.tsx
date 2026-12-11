@@ -498,6 +498,7 @@ export const HRWorkspace: React.FC<Props> = ({
           onRefresh={loadData}
           notify={notify}
           currentUserId={activeUserId}
+          onBack={() => switchTab('ess')}
           workspaceControls={workspaceControls}
         />
       )}
@@ -509,6 +510,7 @@ export const HRWorkspace: React.FC<Props> = ({
           onRefresh={loadData}
           notify={notify}
           currentUserId={activeUserId}
+          onBack={() => switchTab('ess')}
           workspaceControls={workspaceControls}
         />
       )}

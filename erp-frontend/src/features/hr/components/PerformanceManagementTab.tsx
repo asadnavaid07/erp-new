@@ -15,6 +15,7 @@ interface Props {
   onRefresh: () => void;
   notify: (msg: string) => void;
   currentUserId?: string;
+  onBack?: () => void;
   workspaceControls?: React.ReactNode;
 }
 
@@ -24,6 +25,7 @@ export const PerformanceManagementTab: React.FC<Props> = ({
   onRefresh,
   notify,
   currentUserId = 'emp-001',
+  onBack,
   workspaceControls,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'goals' | 'competencies'>('goals');
@@ -88,19 +90,26 @@ export const PerformanceManagementTab: React.FC<Props> = ({
         title="Performance Reviews"
         subtitle="Annual goal tracking, 360-degree competency scoring, and merit increment recommendations."
         actions={
-          isManagerOrAdmin && activeAppraisal ? (
-            <button
-              type="button"
-              className="hrBtnPrimary"
-              onClick={() => {
-                setSelectedAppraisal(activeAppraisal);
-                setManagerRatingNote(activeAppraisal.managerComments);
-                setShowReviewModal(true);
-              }}
-            >
-              <Edit3 size={14} /> Manager Evaluation Sign-off
-            </button>
-          ) : undefined
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {onBack && (
+              <button type="button" className="hrBtnSecondary" onClick={onBack}>
+                ← Back to Staff Portal
+              </button>
+            )}
+            {isManagerOrAdmin && activeAppraisal ? (
+              <button
+                type="button"
+                className="hrBtnPrimary"
+                onClick={() => {
+                  setSelectedAppraisal(activeAppraisal);
+                  setManagerRatingNote(activeAppraisal.managerComments);
+                  setShowReviewModal(true);
+                }}
+              >
+                <Edit3 size={14} /> Manager Evaluation Sign-off
+              </button>
+            ) : null}
+          </div>
         }
         workspaceControls={workspaceControls}
       />
