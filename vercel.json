@@ -13,7 +13,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://blaspheme-enjoyer-deviator.ngrok-free.dev/api/:path*"
+      "destination": "https://dispose-flakily-until.ngrok-free.dev/api/:path*"
     },
     {
       "source": "/(.*)",
