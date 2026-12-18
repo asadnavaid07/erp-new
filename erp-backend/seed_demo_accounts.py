@@ -82,7 +82,7 @@ DEMO_USERS = [
     {
         "username": "hr_emp",
         "email": "hr.emp@arg.com",
-        "password": "HREmp@1234",
+        "password": "HREmp@123456",
         "roles": ["EMPLOYEE"]
     },
 
@@ -96,7 +96,7 @@ DEMO_USERS = [
     {
         "username": "buying_emp",
         "email": "buying.emp@arg.com",
-        "password": "Buying@1234",
+        "password": "Buying@12345",
         "roles": ["BUYING_EMPLOYEE", "EMPLOYEE"]
     },
 
@@ -124,7 +124,7 @@ DEMO_USERS = [
     {
         "username": "mfg_emp",
         "email": "mfg.emp@arg.com",
-        "password": "MfgEmp@1234",
+        "password": "MfgEmp@12345",
         "roles": ["MANUFACTURING_EMPLOYEE", "EMPLOYEE"]
     },
 
@@ -138,7 +138,7 @@ DEMO_USERS = [
     {
         "username": "quality_emp",
         "email": "quality.emp@arg.com",
-        "password": "QAEmp@1234",
+        "password": "QAEmp@123456",
         "roles": ["EMPLOYEE"]
     },
 
